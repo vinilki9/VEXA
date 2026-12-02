@@ -14,46 +14,145 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy VEXA to VPS
+  check-build-deploy:
+    name: Test, build and deploy VEXA
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: production
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: vexa_ci
+          POSTGRES_USER: vexa_ci
+          POSTGRES_PASSWORD: vexa_ci_only_password_2026
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vexa_ci -d vexa_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      CI_DATABASE_URL: postgresql+psycopg://vexa_ci:vexa_ci_only_password_2026@127.0.0.1:5432/vexa_ci
+      CI_SECRET_KEY: ci-only-secret-key-not-used-in-production-0123456789
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check project structure
-        run: |
-          test -d backend
-          test -d dispatcher
-          test -d platform-admin
-          test -f infrastructure/docker-compose.yml
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
 
-      - name: Configure SSH
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt pytest PyYAML
+
+      - name: Static production preflight
+        run: python tools/release_preflight.py --source-only
+
+      - name: Backend tests
         env:
+          PYTHONPATH: backend
+        run: |
+          pytest -q backend/tests tests VEXA_MAP/tests
+
+      - name: Build Docker images on GitHub runner
+        run: |
+          set -Eeuo pipefail
+          docker build --pull -f backend/Dockerfile -t "vexa-backend:$GITHUB_SHA" backend
+          docker build --pull -f dispatcher/Dockerfile -t "vexa-dispatcher:$GITHUB_SHA" dispatcher
+          docker build --pull -f platform-admin/Dockerfile -t "vexa-platform-admin:$GITHUB_SHA" platform-admin
+          docker build --pull -f VEXA_MAP/Dockerfile -t "vexa-map:$GITHUB_SHA" VEXA_MAP
+
+      - name: Fresh PostgreSQL migrations and service smoke test
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: ${{ env.CI_DATABASE_URL }}
+          SECRET_KEY: ${{ env.CI_SECRET_KEY }}
+          ENVIRONMENT: production
+          LEGAL_DISPATCH_ENFORCEMENT: "true"
+          DEFAULT_CITY_ID: obolensk
+          REDIS_URL: redis://127.0.0.1:6379/0
+          VEXA_CI_SMOKE: "1"
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e SECRET_KEY="$SECRET_KEY" \
+            -e ENVIRONMENT="$ENVIRONMENT" \
+            -e LEGAL_DISPATCH_ENFORCEMENT="$LEGAL_DISPATCH_ENFORCEMENT" \
+            -e DEFAULT_CITY_ID="$DEFAULT_CITY_ID" \
+            "vexa-backend:$GITHUB_SHA" alembic upgrade head
+
+          docker run -d --name vexa-ci-api --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e SECRET_KEY="$SECRET_KEY" \
+            -e ENVIRONMENT="$ENVIRONMENT" \
+            -e LEGAL_DISPATCH_ENFORCEMENT="$LEGAL_DISPATCH_ENFORCEMENT" \
+            -e DEFAULT_CITY_ID="$DEFAULT_CITY_ID" \
+            "vexa-backend:$GITHUB_SHA"
+
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 40 ]; then
+              docker logs vexa-ci-api
+              exit 1
+            fi
+            sleep 3
+          done
+
+          python tools/ci_smoke.py
+
+      - name: Send tested images and deploy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
+          set -Eeuo pipefail
+          : "${VPS_HOST:?Add VPS_HOST to GitHub Actions secrets}"
+          : "${VPS_USER:?Add VPS_USER to GitHub Actions secrets}"
+          : "${SSH_KEY:?Add VPS_SSH_KEY to GitHub Actions secrets}"
+          : "${KNOWN_HOSTS:?Add VPS_KNOWN_HOSTS to GitHub Actions secrets}"
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/vexa_deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/vexa_deploy
-          chmod 600 ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
 
-      - name: Deploy
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: |
+          docker save \
+            "vexa-backend:$GITHUB_SHA" \
+            "vexa-dispatcher:$GITHUB_SHA" \
+            "vexa-platform-admin:$GITHUB_SHA" \
+            "vexa-map:$GITHUB_SHA" \
+            | gzip -1 \
+            | ssh -i ~/.ssh/vexa_deploy \
+                -o IdentitiesOnly=yes \
+                -o BatchMode=yes \
+                -o StrictHostKeyChecking=yes \
+                "$VPS_USER@$VPS_HOST" 'gzip -dc | docker load'
+
           ssh -i ~/.ssh/vexa_deploy \
             -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            /opt/vexa-deploy/deploy.sh "$GITHUB_SHA"
+            "/opt/vexa-deploy/deploy.sh '$GITHUB_SHA'"
 
-      - name: Cleanup SSH key
+      - name: Cleanup CI API and SSH key
         if: always()
-        run: rm -f ~/.ssh/vexa_deploy
+        run: |
+          docker rm -f vexa-ci-api >/dev/null 2>&1 || true
+          rm -f ~/.ssh/vexa_deploy
