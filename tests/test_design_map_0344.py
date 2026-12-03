@@ -18,7 +18,8 @@ def test_fixed_home_and_five_tabs():
     assert src.index("if (currentOffer != null && online) {") < src.index("DriverHomeMapCard(")
     assert "DriverFinancePanel(" in src
     badge = (D / "DriverDashboardWidgets.kt").read_text()
-    assert "0xFF39FF14" in badge and "0xFFFFD600" in badge
+    assert "MaterialTheme.colorScheme.tertiary" in badge
+    assert "MaterialTheme.colorScheme.secondary" in badge
 
 
 def test_map_theme_and_import():
@@ -27,7 +28,9 @@ def test_map_theme_and_import():
                  "volga", "ural", "siberian", "far-eastern"):
         assert f'"{name}" to' in rules
     screen = (S / "OfflineMapsScreen.kt").read_text()
-    assert "importRegionId = id" in screen
+    assert 'var importRegionId by remember { mutableStateOf("central") }' in screen
+    assert 'importRegionId = "central"' in screen
+    assert "filePicker.launch(" in screen
     assert "ActivityResultContracts.OpenDocument()" in screen
     assert "OfflineMapMode.selectRegion(context, region)" in screen
     assert "навигационного индекса VEXA v1" in screen
