@@ -27,7 +27,8 @@ class OfflineNavContracts(unittest.TestCase):
         self.assertIn('не для расчёта тарифа',main)
     def test_driver_routes_locally_in_offline_mode(self):
         driver=(ROOT/'android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt').read_text()
-        self.assertIn('OfflineNavigation(context).route(',driver)
+        self.assertIn('val navigation = OfflineNavigation(context)',driver)
+        self.assertIn('navigation.route(',driver)
         self.assertIn('if (offlineSelected)',driver)
         self.assertIn('fetchDriverRoute(pickup, destination)',driver)
         self.assertIn('не для расчёта тарифа',driver)
