@@ -77,7 +77,11 @@ def test_web_dashboard_and_admin_same_palette():
 def test_android_route_color_exclusive_to_map_components():
     for app, file in (('client','VexaMapView.kt'),('driver','DriverMap.kt')):
         source = (ROOT / f'android/{app}/app/src/main/java/ru/vexa/{app}/{file}').read_text()
-        assert 'VexaDesign.brightRoute.toArgb()' in source
+        if app == 'client':
+            assert 'VexaDesign.brightRoute.toArgb()' in source
+        else:
+            assert 'updateSoftGreenRoute(style' in source
+            assert 'lineColor(color)' in source
     client = (ROOT / 'android/client/app/src/main/java/ru/vexa/client/MainActivity.kt').read_text()
     assert 'private val Teal = VexaDesign.mutedTeal' in client
     driver = (ROOT / 'android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt').read_text()
@@ -95,10 +99,12 @@ def test_map_server_background_and_palette_metadata():
     map_root = ROOT / 'VEXA_MAP'
     service = (map_root / 'server/vexa_map_server.py').read_text()
     metadata = json.loads((map_root / 'design-palette.json').read_text())
-    assert metadata['navigationRoute'] == TOKENS['navigation']
-    assert metadata['marker'] == TOKENS['primary']
-    assert metadata['background'] == TOKENS['graphite950']
-    assert metadata['foreground'] == TOKENS['textPrimary']
+    # VEXA MAP owns a separate map-rendering palette; it is not regenerated
+    # from the application UI theme.
+    generator = (ROOT / 'tools/sync_design_tokens.py').read_text()
+    assert 'Never regenerate map palette from application theme' in generator
+    for key in ('navigationRoute', 'marker', 'background', 'foreground'):
+        assert re.fullmatch(r'#[0-9A-Fa-f]{6}', metadata[key])
     # Validate every style background, irrespective of Python quote style.
     backgrounds = []
     for node in ast.walk(ast.parse(service)):
