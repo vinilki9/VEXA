@@ -11,7 +11,7 @@ WHERE o.id = :order_id AND o.passenger_user_id = :passenger_id
   AND (p.branch_id = o.branch_id OR p.branch_id IS NULL)
   AND loc.latitude BETWEEN -90 AND 90 AND loc.longitude BETWEEN -180 AND 180
   AND loc.recorded_at >= o.updated_at
-  AND loc.recorded_at BETWEEN :oldest AND :now
+  AND loc.recorded_at <= :now
 """
 
 

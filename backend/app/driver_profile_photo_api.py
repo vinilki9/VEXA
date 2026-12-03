@@ -126,11 +126,11 @@ def get_order_driver_card(order_id: UUID, response: Response, passenger: User = 
     query = text(PASSENGER_LOCATION_SQL).bindparams(
         bindparam("order_id", type_=Uuid()), bindparam("passenger_id", type_=Uuid()),
         bindparam("driver_id", type_=Uuid()),
-        bindparam("oldest", type_=DateTime(timezone=True)), bindparam("now", type_=DateTime(timezone=True)),
+        bindparam("now", type_=DateTime(timezone=True)),
     ).columns(latitude=Float(), longitude=Float(), recorded_at=DateTime(timezone=True))
     location = db.execute(query, {
         "order_id": order_id, "passenger_id": passenger.id, "driver_id": driver.id,
-        "oldest": now - timedelta(seconds=LOCATION_MAX_AGE_SECONDS), "now": now,
+        "now": now,
     }).one_or_none()
     fix = None
     if location is not None:
@@ -140,11 +140,17 @@ def get_order_driver_card(order_id: UUID, response: Response, passenger: User = 
         fix = {"latitude": location.latitude, "longitude": location.longitude,
                "recorded_at": recorded.isoformat(),
                "valid_for_ms": position_ttl_ms(recorded, now, LOCATION_MAX_AGE_SECONDS)}
+    location_state = "no_fix"
+    if not profile.is_online:
+        location_state = "offline"
+    elif fix is not None:
+        location_state = "fresh" if fix["valid_for_ms"] > 0 else "stale"
     public = db.get(DriverPublicProfile, driver.id)
     # Never publish username, phone, email, documents or other private data.
     name = (public.display_name if public else None) or "Водитель"
     return {
-        "location": fix, "driver_id": str(driver.id), "name": name, "rating": str(profile.rating),
+        "location": fix, "location_state": location_state, "driver_online": bool(profile.is_online),
+        "driver_id": str(driver.id), "name": name, "rating": str(profile.rating),
         "photo_base64": photo_value(public),
         "vehicle": ({"make": vehicle.make, "model": vehicle.model, "color": vehicle.color,
                      "license_plate": vehicle.license_plate} if vehicle else None),

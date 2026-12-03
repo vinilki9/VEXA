@@ -4,6 +4,7 @@ Authentication identity is injected; JWT signature validation belongs to securit
 import base64
 from io import BytesIO
 from decimal import Decimal
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
@@ -16,7 +17,7 @@ from sqlalchemy.pool import StaticPool
 
 from app import organization_models  # noqa: F401
 from app.database import Base, get_db
-from app.models import Branch, City, DriverProfile, Order, PassengerProfile, User, Vehicle
+from app.models import Branch, City, DriverLocation, DriverProfile, Order, PassengerProfile, User, Vehicle
 from app.driver_profile_photo_api import router, get_current_driver, get_current_passenger
 
 
@@ -125,3 +126,47 @@ def test_no_contact_as_public_name(setup):
     c, _, _, _ = setup
     assert c.put('/api/v1/driver/me/public-name', json={'display_name': '+79990000001'}).status_code == 422
     assert c.put('/api/v1/driver/me/public-name', json={'display_name': 'mail@example.org'}).status_code == 422
+
+
+def test_passenger_driver_card_exposes_gps_freshness_and_connection_state(setup):
+    c, _, ids, engine = setup
+    now = datetime.now(timezone.utc)
+    with Session(engine) as db:
+        order = db.get(Order, ids["order"])
+        order.updated_at = now - timedelta(minutes=5)
+        profile = db.get(DriverProfile, ids["driver"])
+        profile.is_online = True
+        db.add(DriverLocation(
+            driver_user_id=ids["driver"],
+            latitude=55.75,
+            longitude=37.61,
+            recorded_at=now,
+            updated_at=now,
+        ))
+        db.commit()
+
+    path = f'/api/v1/passenger/orders/{ids["order"]}/driver-card'
+    fresh = c.get(path).json()
+    assert fresh["driver_online"] is True
+    assert fresh["location_state"] == "fresh"
+    assert fresh["location"]["valid_for_ms"] > 0
+
+    with Session(engine) as db:
+        fix = db.get(DriverLocation, ids["driver"])
+        stale_at = datetime.now(timezone.utc) - timedelta(seconds=120)
+        fix.recorded_at = stale_at
+        fix.updated_at = stale_at
+        db.commit()
+
+    stale = c.get(path).json()
+    assert stale["location_state"] == "stale"
+    assert stale["location"] is not None
+    assert stale["location"]["valid_for_ms"] == 0
+
+    with Session(engine) as db:
+        db.get(DriverProfile, ids["driver"]).is_online = False
+        db.commit()
+
+    offline = c.get(path).json()
+    assert offline["location_state"] == "offline"
+    assert offline["driver_online"] is False

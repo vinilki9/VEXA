@@ -14,7 +14,8 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base
 from app.dispatch_engine import dispatch_tick, process_automatic_dispatch
 from app.driver_api import (accept_driver_order_offer, reject_driver_order_offer,
-                            update_driver_order_status, DriverOrderStatusRequest)
+                            update_driver_order_status, DriverOrderStatusRequest,
+                            calculate_commission, get_driver_commission_rate)
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import (City, Branch, DriverProfile, DriverLocation, Order,
                         OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWalletTransaction)
@@ -197,6 +198,20 @@ def test_full_cash_trip_lifecycle_and_exactly_once_finance(state):
         DriverFinanceTransaction.order_id == order.id)) == 1
     assert db.scalar(select(func.count()).select_from(DriverWalletTransaction).where(
         DriverWalletTransaction.order_id == order.id)) == 1
+    finance = db.scalar(select(DriverFinanceTransaction).where(
+        DriverFinanceTransaction.order_id == order.id))
+    expected_commission = calculate_commission(
+        30000,
+        get_driver_commission_rate(db.get(DriverProfile, driver.id).rating),
+    )
+    assert finance.fare_kopecks == 30000
+    assert finance.commission_kopecks == expected_commission
+    assert finance.driver_earning_kopecks == 30000 - expected_commission
+    wallet_entry = db.scalar(select(DriverWalletTransaction).where(
+        DriverWalletTransaction.order_id == order.id))
+    assert wallet_entry.transaction_type == "commission_debit"
+    assert wallet_entry.balance_change_kopecks == -expected_commission
+    assert wallet_entry.idempotency_key == f"trip:{order.id}:completed"
 
 
 def test_pending_offer_not_duplicated_across_different_orders(state):

@@ -14,12 +14,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+
+internal enum class PassengerDriverGpsState {
+    LOADING, FRESH, CONNECTION_LOST, STALE, NO_FIX, COMPLETED
+}
+
+@Composable
+internal fun DriverGpsIndicator(state: PassengerDriverGpsState) {
+    val (label, color) = when (state) {
+        PassengerDriverGpsState.LOADING -> "Проверяем GPS" to MaterialTheme.colorScheme.onSurfaceVariant
+        PassengerDriverGpsState.FRESH -> "GPS актуален" to Color(0xFF168A62)
+        PassengerDriverGpsState.CONNECTION_LOST -> "Водитель временно потерял связь" to MaterialTheme.colorScheme.error
+        PassengerDriverGpsState.STALE -> "Координаты устарели" to Color(0xFFB7791F)
+        PassengerDriverGpsState.NO_FIX -> "Ожидаем первую GPS-координату" to MaterialTheme.colorScheme.onSurfaceVariant
+        PassengerDriverGpsState.COMPLETED -> "Водитель завершил поездку" to MaterialTheme.colorScheme.primary
+    }
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(Modifier.size(7.dp).background(color, CircleShape))
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
 
 /**
  * Публичная карточка водителя только для активного заказа текущего пассажира.
@@ -33,8 +64,10 @@ internal fun PassengerDriverCard(
 ) {
     var card by remember(orderId, driverId) { mutableStateOf<JSONObject?>(null) }
     var failed by remember(orderId, driverId) { mutableStateOf(false) }
+    var gpsState by remember(orderId, driverId) { mutableStateOf(PassengerDriverGpsState.LOADING) }
+    val latestLocationCallback by rememberUpdatedState(onLocationChange)
 
-    LaunchedEffect(orderId, driverId, onLocationChange) {
+    LaunchedEffect(orderId, driverId) {
         while (true) {
             try {
                 val result = JSONObject(ApiClient.getOrderDriverCard(orderId))
@@ -42,20 +75,30 @@ internal fun PassengerDriverCard(
                 card = accepted
                 failed = accepted == null
                 val fix = accepted?.optJSONObject("location")
-                val point = if (fix != null && fix.optLong("valid_for_ms", 0L) > 0L) {
+                val online = accepted?.optBoolean("driver_online", true) ?: false
+                val validForMs = fix?.optLong("valid_for_ms", 0L) ?: 0L
+                val point = if (online && validForMs > 0L && fix != null) {
                     val latitude = fix.optDouble("latitude", Double.NaN)
                     val longitude = fix.optDouble("longitude", Double.NaN)
                     if (latitude.isFinite() && latitude in -90.0..90.0 &&
                         longitude.isFinite() && longitude in -180.0..180.0
                     ) MapPoint(latitude, longitude) else null
                 } else null
-                onLocationChange(point)
+                gpsState = when {
+                    accepted == null || !online -> PassengerDriverGpsState.CONNECTION_LOST
+                    fix == null && accepted.optString("location_state") == "no_fix" ->
+                        PassengerDriverGpsState.NO_FIX
+                    validForMs > 0L && point != null -> PassengerDriverGpsState.FRESH
+                    else -> PassengerDriverGpsState.STALE
+                }
+                latestLocationCallback(point)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 card = null
                 failed = true
-                onLocationChange(null)
+                gpsState = PassengerDriverGpsState.CONNECTION_LOST
+                latestLocationCallback(null)
             }
             delay(15_000L)
         }
@@ -108,6 +151,7 @@ internal fun PassengerDriverCard(
                     current?.optString("name", "Водитель") ?: "Водитель",
                     fontWeight = FontWeight.Bold
                 )
+                DriverGpsIndicator(gpsState)
                 val rating = current?.optString("rating").orEmpty()
                 if (rating.isNotBlank()) {
                     Text("★ ${rating.replace('.', ',')} / 5", color = MaterialTheme.colorScheme.primary)

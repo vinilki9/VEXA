@@ -200,6 +200,9 @@ fun PassengerOrderStatusPanel(
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (status == "completed") {
+                DriverGpsIndicator(PassengerDriverGpsState.COMPLETED)
+            }
 
             currentOrder?.let { item ->
                 val driverId = item.optString("driver_user_id")
