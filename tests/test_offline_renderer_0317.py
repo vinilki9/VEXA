@@ -32,7 +32,7 @@ class RasterOfflineContracts(unittest.TestCase):
             txt=p.read_text()
             for line in ('OfflineMbtilesServer(context)', 'Style.Builder().fromJson(json)',
                          'offlineSource.start()', 'OfflineMapMode.load(context)',
-                         ('Карта: ${mapMode.label}' if app == 'client' else 'MapControl(mapMode.label'), 'styleVersion++'):
+                         ('Карта: ${mapMode.label}' if app == 'client' else 'MapSideControl(appearance.label'), 'styleVersion++'):
                 with self.subTest(app=app,line=line): self.assertIn(line, txt)
 
     def test_offline_driver_does_not_fetch_online_route(self):
