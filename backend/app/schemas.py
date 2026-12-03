@@ -153,6 +153,8 @@ class OrderCreate(APIModel):
 
 
 class OrderResponse(APIModel):
+    search_phase: str | None = None
+    support_state: str | None = None
     id: UUID
     public_number: str
 

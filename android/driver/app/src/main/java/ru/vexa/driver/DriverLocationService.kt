@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -74,6 +75,26 @@ class DriverLocationService : Service() {
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    private val orderOverlay by lazy { DriverOrderOverlay(this) { id, expires, accept, completed ->
+        val token = DriverApiClient.getAccessToken()
+        try {
+            offersExecutor.execute {
+                val result = runCatching {
+                    check(serviceStarted && driverOnlineConfirmed && !token.isNullOrBlank() &&
+                        token == DriverApiClient.getAccessToken() && System.currentTimeMillis() < expires) {
+                        "Предложение больше недоступно"
+                    }
+                    if (accept) DriverApiClient.acceptOrderOffer(id) else DriverApiClient.rejectOrderOffer(id)
+                }
+                handler.post {
+                    if (serviceStarted && driverOnlineConfirmed && token == DriverApiClient.getAccessToken()) {
+                        completed(result)
+                        if (result.isSuccess) refreshActiveOrders()
+                    }
+                }
+            }
+        } catch (e: Exception) { completed(Result.failure(e)) }
+    } }
 
     private val networkExecutor = Executors.newSingleThreadExecutor()
     private val offersExecutor = Executors.newSingleThreadExecutor()
@@ -85,9 +106,25 @@ class DriverLocationService : Service() {
 
     private var locationListener: LocationListener? = null
     private var currentIntervalMs = 0L
+    private var subscribedProviders = emptySet<String>()
+    private var latestFix: Location? = null
+    private var lastSentFixTime = 0L
+    private var lastSendAttempt = -30_000L
+    private val locationSendInProgress = AtomicBoolean(false)
+    private val gpsWatchdog = object : Runnable {
+        override fun run() {
+            if (!serviceStarted || !driverOnlineConfirmed) return
+            updateLocationInterval(if (hasActiveTrip) TRIP_INTERVAL_MS else IDLE_INTERVAL_MS)
+            if (!serviceStarted || !driverOnlineConfirmed) return
+            val fix = latestFix?.takeIf { DriverPositionFix.valid(it) }
+            setGpsState(fix != null && subscribedProviders.isNotEmpty())
+            if (fix != null) maybeSendLatest()
+            handler.postDelayed(this, 5_000L)
+        }
+    }
     private var hasActiveTrip = false
-    private var serviceStarted = false
-    private var driverOnlineConfirmed = false
+    @Volatile private var serviceStarted = false
+    @Volatile private var driverOnlineConfirmed = false
     private var lastGpsWarningState: Boolean? = null
     private var lastServerWarningState: Boolean? = null
 
@@ -118,10 +155,15 @@ class DriverLocationService : Service() {
                 try {
                     offersExecutor.execute {
                         try {
+                            val pollToken = DriverApiClient.getAccessToken()
                             val response = DriverApiClient.refreshOrderOffers()
                             // Звук, вибрация и уведомление только для нового ID.
                             if (serviceStarted && driverOnlineConfirmed) {
                                 DriverOfferAlerts.onPoll(this@DriverLocationService, response)
+                                handler.post {
+                                    if (serviceStarted && driverOnlineConfirmed && !pollToken.isNullOrBlank() &&
+                                        pollToken == DriverApiClient.getAccessToken()) orderOverlay.update(response)
+                                }
                             }
                             setServerState(true)
 
@@ -130,6 +172,7 @@ class DriverLocationService : Service() {
                                 "Предложения заказов обновлены"
                             )
                         } catch (e: Exception) {
+                            handler.post { orderOverlay.clear() }
                             setServerState(false)
                             Log.e(
                                 TAG,
@@ -195,9 +238,10 @@ class DriverLocationService : Service() {
     }
 
     private fun setGpsState(ok: Boolean) {
+        if (lastGpsWarningState == ok) return
         updateHealth(gpsOk = ok)
 
-        if (lastGpsWarningState == null || lastGpsWarningState == ok) {
+        if (lastGpsWarningState == null) {
             lastGpsWarningState = ok
             return
         }
@@ -389,6 +433,8 @@ class DriverLocationService : Service() {
         if (!serviceStarted || driverOnlineConfirmed) return
 
         driverOnlineConfirmed = true
+        lastGpsWarningState = null
+        setGpsState(false)
         updateHealth(authOk = true)
 
         Log.i(
@@ -397,11 +443,13 @@ class DriverLocationService : Service() {
         )
 
         updateNotification(
-            "Вы на линии. GPS обновляется каждые 30 секунд"
+            "Вы на линии. Координаты отправляются каждые 30 секунд"
         )
 
         // Начальный GPS-интервал для свободного водителя.
         updateLocationInterval(IDLE_INTERVAL_MS)
+        handler.removeCallbacks(gpsWatchdog)
+        handler.postDelayed(gpsWatchdog, 5_000L)
 
         // Проверяем наличие активной поездки.
         refreshActiveOrders()
@@ -532,9 +580,9 @@ class DriverLocationService : Service() {
 
                     if (tripStateChanged) {
                         val message = if (active) {
-                            "Заказ выполняется. GPS обновляется каждые 5 секунд"
+                            "Заказ выполняется. Координаты отправляются каждые 5 секунд"
                         } else {
-                            "Вы на линии. GPS обновляется каждые 30 секунд"
+                            "Вы на линии. Координаты отправляются каждые 30 секунд"
                         }
 
                         updateNotification(message)
@@ -559,115 +607,46 @@ class DriverLocationService : Service() {
     }
 
     private fun updateLocationInterval(intervalMs: Long) {
-        if (
-            !serviceStarted ||
-            !driverOnlineConfirmed ||
-            currentIntervalMs == intervalMs
-        ) {
-            return
-        }
-
-        if (!hasLocationPermission()) {
-            stopGpsService()
-            return
-        }
-
-        removeLocationUpdates()
-
-        val provider = selectProvider()
-
-        if (provider == null) {
-            setGpsState(false)
-            Log.w(TAG, "Нет доступного провайдера местоположения")
-            return
-        }
-
+        if (!serviceStarted || !driverOnlineConfirmed) return
+        if (!hasLocationPermission()) { stopGpsService(); return }
+        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { (it != LocationManager.GPS_PROVIDER || fine) &&
+                runCatching { locationManager.isProviderEnabled(it) }.getOrDefault(false) }.toSet()
+        // Only upload cadence changes with a trip; do not restart the GNSS receiver.
+        currentIntervalMs = intervalMs
+        if (latestFix?.provider !in providers) latestFix = null
+        if (locationListener != null && providers == subscribedProviders) return
+        removeLocationUpdates(clearFix = false)
+        currentIntervalMs = intervalMs
+        if (providers.isEmpty()) { latestFix = null; setGpsState(false); return }
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                sendLocationToServer(location)
+                if (locationListener !== this || !serviceStarted || !driverOnlineConfirmed) return
+                if (!DriverPositionFix.accept(location, latestFix)) return
+                latestFix = Location(location)
+                setGpsState(true)
+                maybeSendLatest()
             }
-
             @Deprecated("Deprecated by Android")
-            override fun onStatusChanged(
-                provider: String?,
-                status: Int,
-                extras: Bundle?
-            ) {
-            }
-
-            override fun onProviderEnabled(provider: String) {
-                handler.post {
-                    if (serviceStarted && driverOnlineConfirmed) {
-                        updateLocationInterval(
-                            if (hasActiveTrip) TRIP_INTERVAL_MS else IDLE_INTERVAL_MS
-                        )
-                    }
-                }
-            }
-
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            override fun onProviderEnabled(provider: String) = Unit // watchdog reconciles providers
             override fun onProviderDisabled(provider: String) {
-                currentIntervalMs = 0L
-                setGpsState(false)
+                if (latestFix?.provider == provider) latestFix = null
+                setGpsState(latestFix?.let { DriverPositionFix.valid(it) } == true)
             }
         }
-
-        try {
-            locationManager.requestLocationUpdates(
-                provider,
-                intervalMs,
-                0f,
-                listener,
-                Looper.getMainLooper()
-            )
-
-            locationListener = listener
-            currentIntervalMs = intervalMs
-
-            locationManager.getLastKnownLocation(provider)?.let {
-                sendLocationToServer(it)
-            }
-
-            Log.i(
-                TAG,
-                "GPS-интервал установлен: ${intervalMs / 1000} секунд"
-            )
-        } catch (e: SecurityException) {
-            setGpsState(false)
-            Log.e(TAG, "Нет разрешения на получение координат", e)
-            stopGpsService()
-        } catch (e: Exception) {
-            setGpsState(false)
-            Log.e(TAG, "Ошибка запуска GPS", e)
+        locationListener = listener
+        for (provider in providers) {
+            try {
+                locationManager.requestLocationUpdates(provider,
+                    if (provider == LocationManager.GPS_PROVIDER) 1000L else 2000L,
+                    0f, listener, Looper.getMainLooper())
+                subscribedProviders = subscribedProviders + provider
+            } catch (e: Exception) { Log.w(TAG, "Не удалось включить источник $provider", e) }
         }
-    }
-
-    private fun selectProvider(): String? {
-        val fineGranted = checkSelfPermission(
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        val coarseGranted = checkSelfPermission(
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (!fineGranted && !coarseGranted) return null
-
-        return try {
-            when {
-                fineGranted && locationManager.isProviderEnabled(
-                    LocationManager.GPS_PROVIDER
-                ) -> LocationManager.GPS_PROVIDER
-
-                locationManager.isProviderEnabled(
-                    LocationManager.NETWORK_PROVIDER
-                ) -> LocationManager.NETWORK_PROVIDER
-
-                else -> null
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Ошибка выбора GPS-провайдера", e)
-            null
-        }
+        if (subscribedProviders.isEmpty()) { locationListener = null; setGpsState(false) }
+        // No cached position is uploaded as a new live fix.
     }
 
     private fun hasLocationPermission(): Boolean {
@@ -682,51 +661,55 @@ class DriverLocationService : Service() {
         return fineGranted || coarseGranted
     }
 
-    private fun sendLocationToServer(location: Location) {
-        if (!serviceStarted || !driverOnlineConfirmed) return
-
-        networkExecutor.execute {
-            try {
-                DriverApiClient.sendLocation(
-                    latitude = location.latitude,
-                    longitude = location.longitude,
-                    accuracyMeters = if (location.hasAccuracy()) {
-                        location.accuracy.toDouble()
-                    } else {
-                        null
+    private fun maybeSendLatest() {
+        if (!serviceStarted || !driverOnlineConfirmed || currentIntervalMs <= 0L) return
+        val fix = latestFix?.takeIf { DriverPositionFix.valid(it) } ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (fix.elapsedRealtimeNanos <= lastSentFixTime || now - lastSendAttempt < currentIntervalMs) return
+        val token = DriverApiClient.getAccessToken()?.takeIf { it.isNotBlank() } ?: return
+        if (!locationSendInProgress.compareAndSet(false, true)) return
+        lastSendAttempt = now
+        val snapshot = Location(fix)
+        try {
+            networkExecutor.execute {
+                try {
+                    // Network queue may have been blocked by another request; never send stale data.
+                    if (!serviceStarted || !driverOnlineConfirmed || token != DriverApiClient.getAccessToken() ||
+                        !DriverPositionFix.valid(snapshot)) return@execute
+                    DriverApiClient.sendLocation(latitude = snapshot.latitude, longitude = snapshot.longitude,
+                        accuracyMeters = snapshot.accuracy.toDouble())
+                    handler.post {
+                        if (serviceStarted && driverOnlineConfirmed && token == DriverApiClient.getAccessToken()) {
+                            lastSentFixTime = maxOf(lastSentFixTime, snapshot.elapsedRealtimeNanos)
+                            setServerState(true)
+                        }
                     }
-                )
-
-                setServerState(true)
-                setGpsState(true)
-
-                Log.d(
-                    TAG,
-                    "Координаты переданы: " +
-                        "${location.latitude}, ${location.longitude}"
-                )
-            } catch (e: Exception) {
-                setServerState(false)
-                setGpsState(false)
-                Log.e(TAG, "Ошибка передачи координат", e)
+                } catch (e: Exception) {
+                    handler.post {
+                        if (serviceStarted && driverOnlineConfirmed && token == DriverApiClient.getAccessToken()) setServerState(false)
+                    }
+                    Log.e(TAG, "Ошибка передачи координат", e)
+                } finally { locationSendInProgress.set(false) }
             }
-        }
+        } catch (e: Exception) { locationSendInProgress.set(false); Log.w(TAG, "GPS upload unavailable", e) }
     }
 
-    private fun removeLocationUpdates() {
+    private fun removeLocationUpdates(clearFix: Boolean = true) {
         locationListener?.let { listener ->
-            try {
-                locationManager.removeUpdates(listener)
-            } catch (e: Exception) {
-                Log.e(TAG, "Ошибка остановки GPS-обновлений", e)
-            }
+            runCatching { locationManager.removeUpdates(listener) }
         }
-
         locationListener = null
+        subscribedProviders = emptySet()
         currentIntervalMs = 0L
+        if (clearFix) {
+            latestFix = null
+            lastSentFixTime = 0L
+            lastSendAttempt = -30_000L
+        }
     }
 
     private fun stopGpsService() {
+        orderOverlay.clear()
         DriverOfferAlerts.clearNotification(this)
         serviceStarted = false
         driverOnlineConfirmed = false
@@ -735,6 +718,7 @@ class DriverLocationService : Service() {
         handler.removeCallbacks(profileCheckRunnable)
         handler.removeCallbacks(orderRefreshRunnable)
         handler.removeCallbacks(offerRefreshRunnable)
+        handler.removeCallbacks(gpsWatchdog)
 
         removeLocationUpdates()
 
@@ -753,6 +737,8 @@ class DriverLocationService : Service() {
     }
 
     override fun onDestroy() {
+        orderOverlay.clear()
+        DriverOfferAlerts.clearNotification(this)
         serviceStarted = false
         driverOnlineConfirmed = false
 

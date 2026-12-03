@@ -41,6 +41,7 @@ object DriverApiClient {
 
     private val tokenLock = Any()
     private val offersCacheLock = Any()
+    private val offerActionGate = DriverOfferActionGate()
 
     @Volatile
     private var accessToken: String? = null
@@ -66,6 +67,7 @@ object DriverApiClient {
     fun initialize(context: Context) {
         synchronized(tokenLock) {
             applicationContext = context.applicationContext
+            if (BuildConfig.DEBUG && BuildConfig.VEXA_PREVIEW) { accessToken = null; return }
 
             try {
                 val prefs = getTokenPreferences()
@@ -341,6 +343,7 @@ object DriverApiClient {
         connectTimeoutMs: Int = 20000,
         readTimeoutMs: Int = 30000
     ): String {
+        check(!(BuildConfig.DEBUG && BuildConfig.VEXA_PREVIEW)) { "Тестовый режим: запросы водителя отключены" }
         val connection = URL("$BASE_URL$path")
             .openConnection() as HttpURLConnection
 
@@ -462,6 +465,18 @@ object DriverApiClient {
     /**
      * Получить профиль водителя.
      */
+    fun getProfilePhoto(): JSONObject = JSONObject(request(path = "/api/v1/driver/me/photo"))
+
+    fun updateProfilePhoto(photoBase64: String?): JSONObject = JSONObject(request(
+        path = "/api/v1/driver/me/photo", method = "PUT",
+        body = JSONObject().put("photo_base64", photoBase64 ?: JSONObject.NULL).toString()
+    ))
+
+    fun updatePublicName(name: String?): JSONObject = JSONObject(request(
+        path = "/api/v1/driver/me/public-name", method = "PUT",
+        body = JSONObject().put("display_name", name ?: JSONObject.NULL).toString()
+    ))
+
     fun getProfile(): JSONObject {
         val response = request(
             path = "/api/v1/driver/me"
@@ -579,44 +594,33 @@ object DriverApiClient {
      *
      * POST /api/v1/driver/orders/offers/{offer_id}/accept
      */
-    fun acceptOrderOffer(offerId: String): JSONObject {
-        require(offerId.isNotBlank()) {
-            "Не указан идентификатор предложения"
-        }
-
-        // Даже при потере ответа сервер мог уже обработать действие.
-        // Скрываем старый список и ждём следующего опроса.
-        try {
-            val response = request(
-                path = "/api/v1/driver/orders/offers/$offerId/accept",
-                method = "POST"
-            )
-            return JSONObject(response)
-        } finally {
-            clearCachedOrderOffers()
-        }
-    }
+    fun acceptOrderOffer(offerId: String): JSONObject = respondToOrderOffer(offerId, "accept")
 
     /**
      * Отклонить предложение заказа.
      *
      * POST /api/v1/driver/orders/offers/{offer_id}/reject
      */
-    fun rejectOrderOffer(offerId: String): JSONObject {
-        require(offerId.isNotBlank()) {
-            "Не указан идентификатор предложения"
-        }
+    fun rejectOrderOffer(offerId: String): JSONObject = respondToOrderOffer(offerId, "reject")
 
-        // Даже при потере ответа сервер мог уже обработать действие.
-        // Скрываем старый список и ждём следующего опроса.
+    private fun respondToOrderOffer(offerId: String, action: String): JSONObject {
+        require(offerId.isNotBlank()) { "Не указан идентификатор предложения" }
+        check(offerActionGate.begin(offerId)) { "Предложение уже обрабатывается или обработано" }
+        var confirmed = false
         try {
             val response = request(
-                path = "/api/v1/driver/orders/offers/$offerId/reject",
-                method = "POST"
+                path = "/api/v1/driver/orders/offers/$offerId/$action",
+                method = "POST",
+                connectTimeoutMs = 5000,
+                readTimeoutMs = 5000
             )
-            return JSONObject(response)
+            return JSONObject(response).also { confirmed = true }
+        } catch (e: DriverApiHttpException) {
+            confirmed = e.statusCode == 404 || e.statusCode == 409
+            throw e
         } finally {
             clearCachedOrderOffers()
+            offerActionGate.finish(offerId, confirmed)
         }
     }
 
@@ -790,4 +794,35 @@ object DriverApiClient {
 
         return JSONObject(response)
     }
+
+    fun getSettlementProfile(): JSONObject = JSONObject(
+        request(path = "/api/v1/driver/settlement-profile")
+    )
+
+    fun updateSettlementProfile(type: String, fleetOrganizationId: String? = null): JSONObject {
+        val payload = JSONObject().put("payment_type", type)
+        if (fleetOrganizationId != null) payload.put("fleet_organization_id", fleetOrganizationId)
+        return JSONObject(request(path = "/api/v1/driver/settlement-profile", method = "PUT", body = payload.toString()))
+    }
+
+    fun getPayoutMethods(): JSONObject = JSONObject(
+        request(path = "/api/v1/driver/payout-methods")
+    )
+
+    fun createMockPayoutMethod(): JSONObject = JSONObject(
+        request(path = "/api/v1/driver/payout-methods/mock", method = "POST", body = "{}")
+    )
+
+    fun getPayoutRequests(): JSONObject = JSONObject(
+        request(path = "/api/v1/driver/payout-requests")
+    )
+
+    fun createPayoutRequest(amountKopecks: Long, methodId: String, idempotencyKey: String): JSONObject {
+        val payload = JSONObject()
+            .put("amount_kopecks", amountKopecks)
+            .put("payout_method_id", methodId)
+            .put("idempotency_key", idempotencyKey)
+        return JSONObject(request(path = "/api/v1/driver/payout-requests", method = "POST", body = payload.toString()))
+    }
+
 }

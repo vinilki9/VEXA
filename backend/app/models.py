@@ -4,7 +4,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import (
+    text,
     Boolean,
+    BigInteger,
     CheckConstraint,
     DateTime,
     Float,
@@ -15,6 +17,7 @@ from sqlalchemy import (
     String,
     Text,
     JSON,
+    LargeBinary,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -416,6 +419,22 @@ class DriverProfile(Base):
 
 
 # ============================================================
+# DRIVER PUBLIC PROFILE
+# ============================================================
+
+class DriverPublicProfile(Base):
+    """Passenger-facing name and photo, served only by authorized endpoints."""
+    __tablename__ = "driver_public_profiles"
+
+    driver_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("driver_profiles.user_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    jpeg: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    display_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+
+# ============================================================
 # DRIVER LOCATIONS
 # Последнее известное местоположение водителя
 # ============================================================
@@ -681,6 +700,10 @@ class Order(Base):
             """,
             name="orders_fare_breakdown_consistent",
         ),
+        Index("ix_orders_passenger_created_id", "passenger_user_id", "created_at", "id"),
+        Index("ix_orders_passenger_active_created", "passenger_user_id", "created_at", "id",
+              postgresql_where=text("status IN ('new','accepted','assigned','arrived','in_progress')"),
+              sqlite_where=text("status IN ('new','accepted','assigned','arrived','in_progress')")),
         Index(
             "ix_orders_city_status_created",
             "city_id",
@@ -1481,13 +1504,13 @@ class DriverWallet(Base):
     )
 
     balance_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
         default=0,
     )
 
     reserved_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
         default=0,
     )
@@ -1568,23 +1591,23 @@ class DriverWalletTransaction(Base):
     )
 
     balance_change_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
     )
 
     reserved_change_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
         default=0,
     )
 
     balance_after_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
     )
 
     reserved_after_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
     )
 
@@ -1755,7 +1778,7 @@ class DriverPayoutRequest(Base):
     )
 
     amount_kopecks: Mapped[int] = mapped_column(
-        Integer,
+        BigInteger,
         nullable=False,
     )
 
@@ -1801,4 +1824,49 @@ class DriverPayoutRequest(Base):
     completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
+    )
+
+
+# VEXA Wallet v0.3.43: status of the actual payee must be separate from the driver.
+class DriverSettlementProfile(Base):
+    __tablename__ = "driver_settlement_profiles"
+    __table_args__ = (
+        CheckConstraint("payment_type IN ('self_employed', 'sole_proprietor', 'fleet_driver')", name="ck_driver_settlement_type"),
+        CheckConstraint("verification_status IN ('pending', 'verified', 'rejected')", name="ck_driver_settlement_verification"),
+    )
+    driver_user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("driver_profiles.user_id", ondelete="RESTRICT"), primary_key=True)
+    payment_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    fleet_organization_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=True)
+    verification_status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    provider_recipient_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now_utc)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now_utc, onupdate=now_utc)
+
+
+class TripPaymentConfirmation(Base):
+    """A payment is recorded ONLY by a trusted provider adapter, not the Driver app."""
+    __tablename__ = "trip_payment_confirmations"
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_payment_id", name="uq_trip_payment_provider_ref"),
+        CheckConstraint("amount_kopecks > 0", name="ck_trip_payment_positive"),
+    )
+    order_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("orders.id", ondelete="RESTRICT"), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(40), nullable=False)
+    provider_payment_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    amount_kopecks: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now_utc)
+
+
+# Creating a DriverProfile in ORM also creates the zero-balance accounting wallet.
+# Historical driver rows are backfilled by migration 0021.
+from sqlalchemy import event
+
+@event.listens_for(DriverProfile, "after_insert")
+def create_wallet_for_new_driver(mapper, connection, target):
+    connection.execute(
+        DriverWallet.__table__.insert().values(
+            driver_user_id=target.user_id, city_id=target.city_id,
+            branch_id=target.branch_id, balance_kopecks=0,
+            reserved_kopecks=0, created_at=now_utc(), updated_at=now_utc(),
+        )
     )

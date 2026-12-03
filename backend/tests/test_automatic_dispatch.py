@@ -241,3 +241,54 @@ def test_timeout_after_expired_offer_never_creates_late_offer(state):
     assert order.status == "no_driver_found"
     assert len(offers(db, order)) == 1
     assert offers(db, order)[0].status == "expired"
+
+
+def test_backlog_rotates_even_when_oldest_order_has_no_driver(state):
+    from app.dispatch_engine import DispatchSweep
+    db, city, branch, passenger = state
+    first = make_order(db, city, branch, passenger, age_seconds=3)
+    second = make_order(db, city, branch, passenger, age_seconds=2)
+    third = make_order(db, city, branch, passenger, age_seconds=1)
+    sweep = DispatchSweep()
+    for expected in [first, second, third]:
+        result = process_automatic_dispatch(db, limit=1, sweep=sweep)
+        assert result["started"] == 1
+        db.refresh(expected)
+        assert expected.status == "accepted"
+    assert sweep.cutoff is None
+    assert process_automatic_dispatch(db, limit=1, sweep=sweep)["waiting"] == 1
+
+
+def test_operations_attention_details_match_counts_and_scope(state):
+    from app.config import settings
+    from app.dispatch_monitoring import operational_snapshot
+
+    db, city, branch, passenger = state
+    other_branch = Branch(city_id=city.id, name="Другой филиал")
+    db.add(other_branch)
+    db.commit()
+    age = settings.dispatch_search_timeout_seconds + 120
+    late_orders = [make_order(db, city, branch, passenger, status="accepted", age_seconds=age + i)
+                   for i in range(11)]
+    make_order(db, city, other_branch, passenger, status="accepted", age_seconds=age)
+    make_order(db, city, branch, passenger, status="new")
+    make_order(db, city, branch, passenger, status="completed", age_seconds=age)
+    missing = make_order(db, city, branch, passenger, status="assigned")
+    fresh = make_order(db, city, branch, passenger, status="assigned")
+    driver, profile, _ = make_driver(db, city, branch)
+    profile.branch_id = None
+    now = datetime.now(timezone.utc)
+    fresh.driver_user_id = driver.id
+    fresh.updated_at = now - timedelta(seconds=2)
+    db.get(DriverLocation, driver.id).recorded_at = now - timedelta(seconds=1)
+    db.commit()
+
+    snapshot = operational_snapshot(db, city.code, branch.id, restrict_branch=True, now=now)
+    assert snapshot["searching"] == 12
+    assert snapshot["late_searches"] == 11
+    assert snapshot["active"] == 2
+    assert snapshot["awaiting_location"] == 1
+    assert [row["id"] for row in snapshot["attention"]["late_searches"]] == [
+        order.id for order in reversed(late_orders[1:])
+    ]
+    assert [row["id"] for row in snapshot["attention"]["awaiting_location"]] == [missing.id]

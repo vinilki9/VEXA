@@ -4,7 +4,9 @@ The database is the queue of truth. A new order is never dependent on an
 in-memory task, and a restart recovers orders left in new/accepted states.
 PostgreSQL order locks allow more than one worker, though normally one is enough.
 """
+from dataclasses import dataclass
 from datetime import datetime, timezone
+from uuid import UUID
 import logging
 
 from sqlalchemy import and_, exists, or_, select
@@ -48,7 +50,15 @@ def mark_no_driver_found(db: Session, order: Order, now: datetime) -> bool:
     return True
 
 
-def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: datetime | None = None) -> dict:
+@dataclass
+class DispatchSweep:
+    """Per-worker position in a bounded pass over the persistent order queue."""
+    cutoff: datetime | None = None
+    created: datetime | None = None
+    order_id: UUID | None = None
+
+
+def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: datetime | None = None, sweep: DispatchSweep | None = None) -> dict:
     """Process at most `limit` unassigned orders. Idempotent on every poll.
 
     If no eligible driver currently exists, keep searching for a bounded
@@ -61,14 +71,26 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
         DriverOrderOffer.status == "pending",
         DriverOrderOffer.expires_at > now,
     ))
-    order_ids = db.scalars(
-        select(Order.id).where(
-            or_(Order.status == "new", and_(Order.status == "accepted", ~pending_live)),
-            Order.driver_user_id.is_(None),
-        ).order_by(Order.created_at, Order.id).limit(batch_size)
-    ).all()
-    stats = {"scanned": 0, "started": 0, "offered": 0, "waiting": 0, "no_driver_found": 0}
-    for order_id in order_ids:
+    query = select(Order.id, Order.created_at).where(
+        or_(Order.status == "new", and_(Order.status == "accepted", ~pending_live)),
+        Order.driver_user_id.is_(None),
+    )
+    if sweep is not None:
+        if sweep.cutoff is None:
+            sweep.cutoff = now
+        query = query.where(Order.created_at <= sweep.cutoff)
+        if sweep.created is not None and sweep.order_id is not None:
+            query = query.where(or_(Order.created_at > sweep.created,
+                                    and_(Order.created_at == sweep.created, Order.id > sweep.order_id)))
+    rows = db.execute(query.order_by(Order.created_at, Order.id).limit(batch_size + 1)).all()
+    batch = rows[:batch_size]
+    if sweep is not None:
+        if len(rows) > batch_size and batch:
+            sweep.created, sweep.order_id = batch[-1].created_at, batch[-1].id
+        else:
+            sweep.cutoff = sweep.created = sweep.order_id = None
+    stats = {"scanned": 0, "started": 0, "offered": 0, "waiting": 0, "no_driver_found": 0, "failed": 0}
+    for order_id, _ in batch:
         try:
             # Consistent lock order: ORDER first, OFFER second, like Driver accept/cancel.
             order = db.scalar(select(Order).where(Order.id == order_id)
@@ -109,6 +131,7 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
             db.rollback()
             logger.info("Dispatch concurrency conflict for order %s; retry on next tick", order_id)
         except Exception:
+            stats["failed"] += 1
             db.rollback()
             logger.exception("Dispatch failed for order %s", order_id)
         finally:
@@ -119,7 +142,7 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
     return stats
 
 
-def dispatch_tick(db: Session, *, now: datetime | None = None) -> dict:
+def dispatch_tick(db: Session, *, now: datetime | None = None, sweep: DispatchSweep | None = None) -> dict:
     expired = process_expired_driver_offers(db, limit=settings.dispatch_batch_size, advance_to_next=False)
-    counts = process_automatic_dispatch(db, now=now)
+    counts = process_automatic_dispatch(db, now=now, sweep=sweep)
     return {"expired_handled": expired, **counts}

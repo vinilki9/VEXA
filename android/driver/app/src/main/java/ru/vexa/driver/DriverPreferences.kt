@@ -6,11 +6,11 @@ import android.content.Context
 internal object DriverPreferences {
     private const val PREFS = "vexa_driver_ui_preferences_v1"
     private val themes = setOf("system", "light", "dark")
-    private val soundProfiles = setOf("classic", "modern", "soft", "dynamic", "calm", "premium")
+    private val soundProfiles = setOf("original", "sprint", "pulse", "custom")
 
     data class State(
         val theme: String = "dark",
-        val soundProfile: String = "classic",
+        val soundProfile: String = "pulse",
         val alertsEnabled: Boolean = true,
         val vibrationEnabled: Boolean = true,
         val volume: Int = 70,
@@ -20,8 +20,8 @@ internal object DriverPreferences {
     fun load(context: Context): State {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val theme = prefs.getString("theme", "dark").orEmpty().takeIf { it in themes } ?: "dark"
-        val sound = prefs.getString("sound_profile", "classic").orEmpty()
-            .takeIf { it in soundProfiles } ?: "classic"
+        val sound = prefs.getString("sound_profile", "pulse").orEmpty()
+            .takeIf { it in soundProfiles } ?: "pulse"
         return State(
             theme = theme,
             soundProfile = sound,
@@ -36,7 +36,7 @@ internal object DriverPreferences {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString("theme", value.theme.takeIf { it in themes } ?: "dark")
-            .putString("sound_profile", value.soundProfile.takeIf { it in soundProfiles } ?: "classic")
+            .putString("sound_profile", value.soundProfile.takeIf { it in soundProfiles } ?: "pulse")
             .putBoolean("alerts_enabled", value.alertsEnabled)
             .putBoolean("vibration_enabled", value.vibrationEnabled)
             .putInt("alert_volume", value.volume.coerceIn(0, 100))
