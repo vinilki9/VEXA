@@ -169,9 +169,9 @@ def test_all_mobile_http_paths_exist_in_backend():
     # f-string route templates, so the top-level literal-route AST scan above
     # cannot discover them. Include the two verified templates explicitly.
     legal_documents = (ROOT / 'backend' / 'app' / 'legal_documents.py').read_text(encoding='utf-8')
-    if '@router.get("/roles/{role}")' in legal_documents:
+    if '@router.get(f"/roles/{role}")' in legal_documents:
         backend_paths.append('/api/v1/legal/roles/{role}')
-    if '@router.get("/roles/{role}/{document_id}")' in legal_documents:
+    if '@router.get(f"/roles/{role}/{document_id}")' in legal_documents:
         backend_paths.append('/api/v1/legal/roles/{role}/{document_id}')
 
     missing = []
