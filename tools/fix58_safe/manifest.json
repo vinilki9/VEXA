@@ -1,0 +1,7 @@
+[
+  {
+    "kind": "edit",
+    "path": "android/driver/app/build.gradle.kts",
+    "data": "build.gradle.kts.diff"
+  }
+]

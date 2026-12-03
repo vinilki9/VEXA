@@ -1,0 +1,31 @@
+--- a/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMbtilesServer.kt
++++ b/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMbtilesServer.kt
+@@ -393,17 +393,17 @@
+                         db.rawQuery("SELECT f.id,f.geojson FROM vexa_detail_cells c JOIN vexa_detail_features f ON f.id=c.feature_id WHERE c.cy=? AND c.cx BETWEEN ? AND ? AND $filter LIMIT 2400",
+                             arrayOf(y.toString(), x0.toString(), x1.toString()) + args).use { cursor ->
+                             while (features.length() < limit && cursor.moveToNext()) {
+-                if (seen.add(cursor.getLong(0))) {
+-                    val feature = JSONObject(cursor.getString(1))
+-                    feature.optJSONObject("properties")?.let { properties ->
+-                        if (properties.optString("kind") == "entrance") {
+-                            val label = properties.optString("label")
+-                            if (label.startsWith("Вход ", ignoreCase = true))
+-                                properties.put("label", "Подъезд " + label.substring(5))
+-                        }
+-                    }
+-                    features.put(feature)
+-                }
++                                if (seen.add(cursor.getLong(0))) {
++                                    val feature = JSONObject(cursor.getString(1))
++                                    feature.optJSONObject("properties")?.let { properties ->
++                                        if (properties.optString("kind") == "entrance") {
++                                            val label = properties.optString("label")
++                                            if (label.startsWith("Вход ", ignoreCase = true))
++                                                properties.put("label", "Подъезд " + label.substring(5))
++                                        }
++                                    }
++                                    features.put(feature)
++                                }
+                             }
+                         }
+                     }

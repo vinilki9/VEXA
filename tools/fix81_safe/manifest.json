@@ -1,0 +1,12 @@
+[
+  {
+    "kind": "edit",
+    "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt",
+    "data": "DriverMap.kt.diff"
+  },
+  {
+    "kind": "edit",
+    "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMbtilesServer.kt",
+    "data": "OfflineMbtilesServer.kt.diff"
+  }
+]

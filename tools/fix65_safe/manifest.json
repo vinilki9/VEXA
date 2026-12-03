@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "edit",
+    "path": "android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt",
+    "data": "MainActivity.kt.diff"
+  },
+  {
+    "kind": "edit",
+    "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderOverlay.kt",
+    "data": "DriverOrderOverlay.kt.diff"
+  },
+  {
+    "kind": "create",
+    "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderDetails.kt",
+    "data": "DriverOrderDetails.kt"
+  }
+]

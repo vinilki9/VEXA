@@ -21,7 +21,7 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         driver = DRIVER.read_text()
         for marker in ('DriverMapPerspective', 'DriverMapPreference.load',
                        'DriverMapPreference.save', 'perspective.next()',
-                       'Навигация: ${perspective.label}', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
+                       'MapControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
                        '?view=3d', 'buildings3d = perspective == DriverMapPerspective.THREE_D',
                        'followDriver = !followDriver', 'location?.let { DriverPoint'):
             self.assertIn(marker, driver)
@@ -38,8 +38,8 @@ class MapCameraAndVectorContracts(unittest.TestCase):
     def test_same_version_and_shared_module_both_apps(self):
         for app in ('client', 'driver'):
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
-            self.assertIn('versionCode = 19', gradle)
-            self.assertIn('versionName = "0.3.19"', gradle)
+            self.assertIn('versionCode = 44', gradle)
+            self.assertIn('versionName = "0.3.44"', gradle)
             self.assertIn('implementation(project(":vexa-map-offline"))', gradle)
 
     def test_driver_maneuvers_are_not_misrepresented_as_voice_navigation(self):

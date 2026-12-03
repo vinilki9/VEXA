@@ -1,0 +1,59 @@
+--- a/android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt
++++ b/android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt
+@@ -1063,9 +1063,12 @@
+         Surface(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp), shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant) {
+          Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+-          Text("Новый заказ · $offerSecondsLeft сек. · ${offerOrder.optString("price_rub", "—")} ₽", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
++          Text("Новый заказ · $offerSecondsLeft сек. · ${driverOrderFare(offerOrder)} ₽", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+           Text(offerOrder.optJSONObject("pickup")?.optString("address") ?: "Адрес подачи не указан", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+           Text(offerOrder.optJSONObject("destination")?.optString("address") ?: "Адрес назначения не указан", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
++          val offerRequirements = driverOrderRequirements(offerOrder).joinToString(" · ")
++          if (offerRequirements.isNotBlank()) Text(offerRequirements, fontSize = 12.sp,
++           color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+           Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            OutlinedButton(onClick = { respondToOffer(false) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Отказаться", fontSize = 12.sp) }
+            Button(onClick = { respondToOffer(true) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Принять", fontSize = 12.sp) }
+@@ -1152,7 +1155,7 @@
+         "public_number",
+         order.optString("id", "—")
+        )
+-       val price = order.optString("price_rub", "")
++       val price = driverOrderFare(order)
+        val distanceMeters = offer.optInt("distance_to_pickup_meters", -1)
+        val distanceText = when {
+         distanceMeters < 0 -> ""
+@@ -1214,6 +1217,12 @@
+          else Color.Black.copy(alpha = 0.06f)
+         )
+ 
++        driverOrderRequirements(order).forEach { requirement ->
++         Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
++        }
++        if (!order.isNull("comment") && order.optString("comment").isNotBlank()) {
++         Text("Подача: ${order.optString("comment")}", color = secondaryText, fontSize = 12.sp)
++        }
+         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+           text = "ОТКУДА",
+@@ -1424,7 +1433,7 @@
+         else -> null
+        }
+ 
+-       val price = order.optString("price_rub", "")
++       val price = driverOrderFare(order)
+ 
+        VexaCard(dark = dark) {
+         Row(
+@@ -1477,7 +1486,10 @@
+           fontSize = 14.sp,
+           fontWeight = FontWeight.Medium
+          )
+-         val pickupInstructions = order.optString("comment").trim()
++         driverOrderRequirements(order).forEach { requirement ->
++          Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
++         }
++         val pickupInstructions = if (order.isNull("comment")) "" else order.optString("comment").trim()
+          if (pickupInstructions.isNotBlank()) {
+           Text("Ориентир / комментарий: $pickupInstructions",
+            color = secondaryText, fontSize = 12.sp)

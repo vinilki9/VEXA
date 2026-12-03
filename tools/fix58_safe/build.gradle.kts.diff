@@ -1,0 +1,21 @@
+--- a/android/driver/app/build.gradle.kts
++++ b/android/driver/app/build.gradle.kts
+@@ -29,8 +29,17 @@
+ 
+     buildTypes {
+         getByName("debug") {
++            if (providers.gradleProperty("vexaDirectLocal").orElse("false").get().toBooleanStrict()) {
++                val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
++                require(host.matches(Regex("[a-zA-Z0-9.-]+"))) { "For direct mode set vexaServerHost without a port" }
++                val apiPort = providers.gradleProperty("vexaApiPort").orElse("8000").get().toInt()
++                val mapPort = providers.gradleProperty("vexaMapPort").orElse("8090").get().toInt()
++                require(apiPort in 1..65535 && mapPort in 1..65535) { "Invalid local server port" }
++                buildConfigField("String", "VEXA_API_BASE_URL", "\"http://${host}:${apiPort}\"")
++                buildConfigField("String", "VEXA_MAP_BASE_URL", "\"http://${host}:${mapPort}\"")
++            }
+             manifestPlaceholders["vexaCleartext"] = "true"
+-            buildConfigField("boolean", "VEXA_PREVIEW", "true")
++            buildConfigField("boolean", "VEXA_PREVIEW", providers.gradleProperty("vexaPreview").orElse("true").get().toBooleanStrict().toString())
+         }
+         getByName("release") {
+             manifestPlaceholders["vexaCleartext"] = "false"

@@ -1,0 +1,19 @@
+--- a/android/driver/app/src/main/java/ru/vexa/driver/DriverOrderOverlay.kt
++++ b/android/driver/app/src/main/java/ru/vexa/driver/DriverOrderOverlay.kt
+@@ -156,11 +156,15 @@
+             elevation = dp(8).toFloat()
+         }
+         card.addView(text("VEXA · Новый заказ", 17f, orange, true))
+-        val price = order.optString("price_rub").trim().takeIf { it.isNotEmpty() && it != "null" }
++        val price = driverOrderFare(order).takeUnless { it == "—" }
+         val distance = offer.optInt("distance_to_pickup_meters", -1)
+         card.addView(text(listOfNotNull(price?.let { "$it ₽" }, distance.takeIf { it >= 0 }?.let { "Подача: $it м" }).joinToString("  ·  ").ifBlank { "Стоимость не указана" }, 19f, ink, true))
+         card.addView(text("Откуда: " + (order.optJSONObject("pickup")?.optString("address")?.takeIf { it.isNotBlank() } ?: "Не указано"), 14f, ink))
+         card.addView(text("Куда: " + (order.optJSONObject("destination")?.optString("address")?.takeIf { it.isNotBlank() } ?: "Не указано"), 14f, ink))
++        val requirements = driverOrderRequirements(order).joinToString(" · ")
++        if (requirements.isNotBlank()) card.addView(text(requirements, 13f, teal, true))
++        val comment = if (order.isNull("comment")) "" else order.optString("comment").trim()
++        if (comment.isNotBlank()) card.addView(text("Подача: $comment", 13f, muted))
+         countdown = text("", 13f, orange, true).also { card.addView(it) }
+         status = text(if (pendingId == id) "Отправляем ответ…" else "", 12f, muted).also { card.addView(it) }
+         val actions = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }

@@ -69,7 +69,7 @@ services:
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
       OSRM_BASE_URL: ${OSRM_BASE_URL:-}
-      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-https://45.143.139.162}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}
     depends_on:
       db:
         condition: service_healthy
@@ -96,6 +96,12 @@ services:
       dockerfile: Dockerfile
     image: vexa-backend:dev-0.3.5
     command: ["python", "-m", "app.dispatch_worker"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import time,tempfile; from pathlib import Path; assert time.time()-(Path(tempfile.gettempdir())/'vexa-dispatch-worker.heartbeat').stat().st_mtime < 120"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     init: true
     environment: *backend_env
     depends_on:

@@ -3,6 +3,7 @@ import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 import { useEffect, useState } from "react";
 import Organizations from "./Organizations";
 import Cities from "./Cities";
+import Orders from "./Orders";
 
 type AdminUser = {
   username: string;
@@ -10,7 +11,7 @@ type AdminUser = {
 
 const API_BASE = "/api/v1/platform-admin";
 
-type Section = "organizations" | "cities" | null;
+type Section = "organizations" | "cities" | "orders" | null;
 
 function App() {
   const [username, setUsername] = useState("");
@@ -189,6 +190,10 @@ function App() {
     );
   }
 
+  if (admin && activeSection === "orders") {
+    return <Orders token={token} onBack={() => setActiveSection(null)} />;
+  }
+
   if (admin) {
     return (
       <main className="admin-screen">
@@ -224,6 +229,11 @@ function App() {
           </div>
 
           <div className="module-grid">
+            <button type="button" className="module-card module-card-clickable" onClick={() => setActiveSection("orders")}>
+              <h3>Заказы платформы</h3>
+              <p>Поиск поездок, автомобили, пожелания, история и поддержка.</p>
+              <span className="module-status">Открыть заказы →</span>
+            </button>
             <button
               type="button"
               className="module-card module-card-clickable"
