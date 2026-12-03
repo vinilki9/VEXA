@@ -11,7 +11,7 @@ from app.models import Branch, City, Order, Tariff, User
 from app.schemas import OrderCreate
 
 
-class OrderIdempotencyTests:
+class TestOrderIdempotency:
     def setup_method(self):
         engine = create_engine("sqlite://", connect_args={"check_same_thread": False},
                                poolclass=StaticPool)
