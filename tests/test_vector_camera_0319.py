@@ -40,7 +40,7 @@ class MapCameraAndVectorContracts(unittest.TestCase):
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
             import re
             version_code = re.search(r'versionCode\s*=\s*(\d+)', gradle)
-            version_name = re.search(r'versionName\\s*=\\s*"(\\d+\\.\\d+\\.\\d+)"', gradle)
+            version_name = re.search(r'versionName\s*=\s*"(\d+\.\d+\.\d+)"', gradle)
             self.assertIsNotNone(version_code)
             self.assertIsNotNone(version_name)
             self.assertGreaterEqual(int(version_code.group(1)), 45)
