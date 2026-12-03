@@ -39,9 +39,20 @@ internal object DriverOfferAlerts {
         main.post {
             val offers = response.optJSONArray("offers")
             val now = System.currentTimeMillis()
-            val offer = (0 until (offers?.length() ?: 0)).mapNotNull { offers?.optJSONObject(it) }.firstOrNull { it.optString("offer_id").isNotBlank() && expiry(it) > now }
-            if (offer == null) { clearNow(app); return@post }
-            val id = offer.optString("offer_id")
+            val validOffers = (0 until (offers?.length() ?: 0))
+                .mapNotNull { offers?.optJSONObject(it) }
+                .filter { it.optString("offer_id").isNotBlank() && expiry(it) > now }
+            if (validOffers.isEmpty()) { clearNow(app); return@post }
+            val id = DriverOfferAlertPolicy.newOfferId(
+                activeId,
+                validOffers.map { it.optString("offer_id") }
+            )
+            if (id == null) {
+                validOffers.firstOrNull { it.optString("offer_id") == activeId }
+                    ?.let { deadline = expiry(it) }
+                return@post
+            }
+            val offer = validOffers.first { it.optString("offer_id") == id }
             if (id != activeId) {
                 clearNow(app); activeId = id; deadline = expiry(offer); lastPlay = 0L
                 if (DriverPreferences.load(app).alertsEnabled) showNotification(app)
