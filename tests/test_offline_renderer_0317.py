@@ -38,7 +38,8 @@ class RasterOfflineContracts(unittest.TestCase):
     def test_offline_driver_does_not_fetch_online_route(self):
         src=(ROOT/'android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt').read_text()
         self.assertIn('if (offlineSelected)', src)
-        self.assertIn('OfflineNavigation(context).route(', src)
+        self.assertIn('val navigation = OfflineNavigation(context)', src)
+        self.assertIn('navigation.route(', src)
         self.assertIn('routeLine = fetchDriverRoute(pickup, destination)', src)
 
     def test_raster_mode_selection_in_downloads(self):
