@@ -8,7 +8,11 @@ class OfflineNavContracts(unittest.TestCase):
         self.assertTrue((SHARED/'OfflineNavigation.kt').is_file())
         for app in ('client','driver'):
             self.assertIn('implementation(project(":vexa-map-offline"))', (ROOT/f'android/{app}/app/build.gradle.kts').read_text())
-            self.assertIn('versionCode = 44', (ROOT/f'android/{app}/app/build.gradle.kts').read_text())
+            gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
+            import re
+            version = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
+            self.assertIsNotNone(version)
+            self.assertGreaterEqual(int(version.group(1)), 45)
     def test_client_uses_online_and_local_search_and_route(self):
         search=(ROOT/'android/client/app/src/main/java/ru/vexa/client/AddressSearch.kt').read_text()
         route=(ROOT/'android/client/app/src/main/java/ru/vexa/client/VexaRouting.kt').read_text()
