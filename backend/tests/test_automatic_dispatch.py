@@ -69,6 +69,7 @@ def make_driver(db, city, branch, *, lat=55.75, lon=37.61, online=True):
                               recorded_at=datetime.now(timezone.utc),
                               updated_at=datetime.now(timezone.utc))
     db.add_all([car, position])
+    db.flush()  # Materialize the vehicle UUID before creating its verification row.
     # Explicit synthetic verification fixture: production dispatch remains fail-closed.
     db.add(LegalDispatchVerification(
         driver_user_id=driver.id,
