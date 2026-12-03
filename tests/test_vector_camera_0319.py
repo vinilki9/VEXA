@@ -22,8 +22,8 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         for marker in ('DriverMapPerspective', 'DriverMapPreference.load',
                        'DriverMapPreference.save', 'perspective.next()',
                        'MapSideControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
-                       'buildings3d = perspective == DriverMapPerspective.THREE_D',
-                       'followDriver = !followDriver', 'location?.let { DriverPoint'):
+                       'visual.buildings3d && !economy && perspective == DriverMapPerspective.THREE_D',
+                       'followDriver = false', 'followDriver = true', '&view=3d'):
             self.assertIn(marker, driver)
 
     def test_local_renderer_vector_tiles_and_local_glyphs_only(self):
