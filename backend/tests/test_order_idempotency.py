@@ -32,7 +32,7 @@ class TestOrderIdempotency:
             price_per_km_kopecks=600, price_per_minute_kopecks=300,
             is_active=True,
         )
-        self.passenger = User(username="passenger-idem", phone="+79990000000", is_active=True)
+        self.passenger = User(username="passenger-idem", phone="79990000000", is_active=True)
         self.db.add_all([self.tariff, self.passenger])
         self.db.commit()
 
@@ -40,7 +40,7 @@ class TestOrderIdempotency:
             city_code="obolensk",
             tariff_id=self.tariff.id,
             customer_name="Тестовый пассажир",
-            customer_phone="+79990000000",
+            customer_phone="79990000000",
             pickup_address="Улица 1",
             destination_address="Улица 2",
             pickup_latitude=54.9,
