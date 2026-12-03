@@ -40,7 +40,8 @@ class RasterOfflineContracts(unittest.TestCase):
         self.assertIn('if (offlineSelected)', src)
         self.assertIn('val navigation = OfflineNavigation(context)', src)
         self.assertIn('navigation.route(', src)
-        self.assertIn('routeLine = fetchDriverRoute(pickup, destination)', src)
+        self.assertIn('routeLine = points', src)
+        self.assertIn('fetchDriverRoute(start, target)', src)
 
     def test_raster_mode_selection_in_downloads(self):
         src=(SHARED/'OfflineMapsScreen.kt').read_text()
