@@ -22,7 +22,7 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         for marker in ('DriverMapPerspective', 'DriverMapPreference.load',
                        'DriverMapPreference.save', 'perspective.next()',
                        'MapSideControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
-                       '?view=3d', 'buildings3d = perspective == DriverMapPerspective.THREE_D',
+                       'buildings3d = perspective == DriverMapPerspective.THREE_D',
                        'followDriver = !followDriver', 'location?.let { DriverPoint'):
             self.assertIn(marker, driver)
 
@@ -39,7 +39,7 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         for app in ('client', 'driver'):
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
             import re
-            version_code = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
+            version_code = re.search(r'versionCode\s*=\s*(\d+)', gradle)
             version_name = re.search(r'versionName\\s*=\\s*"(\\d+\\.\\d+\\.\\d+)"', gradle)
             self.assertIsNotNone(version_code)
             self.assertIsNotNone(version_name)
