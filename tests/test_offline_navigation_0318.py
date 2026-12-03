@@ -10,7 +10,7 @@ class OfflineNavContracts(unittest.TestCase):
             self.assertIn('implementation(project(":vexa-map-offline"))', (ROOT/f'android/{app}/app/build.gradle.kts').read_text())
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
             import re
-            version = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
+            version = re.search(r'versionCode\s*=\s*(\d+)', gradle)
             self.assertIsNotNone(version)
             self.assertGreaterEqual(int(version.group(1)), 45)
     def test_client_uses_online_and_local_search_and_route(self):
@@ -30,7 +30,7 @@ class OfflineNavContracts(unittest.TestCase):
         self.assertIn('val navigation = OfflineNavigation(context)',driver)
         self.assertIn('navigation.route(',driver)
         self.assertIn('if (offlineSelected)',driver)
-        self.assertIn('fetchDriverRoute(pickup, destination)',driver)
+        self.assertIn('else fetchDriverRoute(start, target)',driver)
         self.assertIn('не для расчёта тарифа',driver)
     def test_index_bounds_and_no_shortest_line_fallback(self):
         nav=(SHARED/'OfflineNavigation.kt').read_text()
