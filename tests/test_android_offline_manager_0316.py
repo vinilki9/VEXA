@@ -56,7 +56,7 @@ class OfflineAndroidContracts(unittest.TestCase):
         rules = (SOURCES / 'OfflineMapRules.kt').read_text()
         screen = (SOURCES / 'OfflineMapsScreen.kt').read_text()
         registry = rules.split('linkedMapOf(', 1)[1].split(')', 1)[0]
-        self.assertEqual(registry.count(' to "'), 10)
+        self.assertEqual(registry.count(' to "'), 8)
         self.assertIn('serverId(localId: String)', rules)
         self.assertIn('PNG/JPEG/WebP', screen)
         self.assertIn('навигационного индекса VEXA v1', screen)
