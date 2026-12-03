@@ -16,9 +16,10 @@ from app.dispatch_engine import dispatch_tick, process_automatic_dispatch
 from app.driver_api import (accept_driver_order_offer, reject_driver_order_offer,
                             update_driver_order_status, DriverOrderStatusRequest,
                             calculate_commission, get_driver_commission_rate)
+from app.wallet_service import record_verified_electronic_payment
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import (City, Branch, DriverProfile, DriverLocation, Order,
-                        OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWalletTransaction)
+                        OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWallet, DriverWalletTransaction)
 
 
 @pytest.fixture
@@ -212,6 +213,63 @@ def test_full_cash_trip_lifecycle_and_exactly_once_finance(state):
     assert wallet_entry.transaction_type == "commission_debit"
     assert wallet_entry.balance_change_kopecks == -expected_commission
     assert wallet_entry.idempotency_key == f"trip:{order.id}:completed"
+
+
+def test_full_electronic_trip_waits_for_verified_payment_and_credits_once(state):
+    db, city, branch, passenger = state
+    driver, _, _ = make_driver(db, city, branch)
+    order = make_order(db, city, branch, passenger)
+    order.payment_method = "card"
+    order.price_kopecks = 30000
+    db.commit()
+
+    process_automatic_dispatch(db)
+    offer = offers(db, order)[0]
+    accept_driver_order_offer(offer.id, driver=driver, db=db)
+    for step in ("arrived", "in_progress", "completed"):
+        result = update_driver_order_status(
+            order.id, DriverOrderStatusRequest(status=step), driver=driver, db=db
+        )
+        assert result["success"] is True
+        db.refresh(order)
+
+    finance = db.scalar(select(DriverFinanceTransaction).where(
+        DriverFinanceTransaction.order_id == order.id
+    ))
+    expected_commission = calculate_commission(
+        30000,
+        get_driver_commission_rate(db.get(DriverProfile, driver.id).rating),
+    )
+    assert finance.commission_kopecks == expected_commission
+    assert finance.driver_earning_kopecks == 30000 - expected_commission
+
+    wallet = db.scalar(select(DriverWallet).where(DriverWallet.driver_user_id == driver.id))
+    assert wallet.balance_kopecks == 0
+    assert db.scalar(select(func.count()).select_from(DriverWalletTransaction).where(
+        DriverWalletTransaction.order_id == order.id
+    )) == 0
+
+    assert record_verified_electronic_payment(
+        db, order_id=order.id, provider="test-gateway",
+        provider_payment_id=f"payment-{order.id}", amount_kopecks=30000,
+    ) is True
+    db.commit()
+    assert record_verified_electronic_payment(
+        db, order_id=order.id, provider="test-gateway",
+        provider_payment_id=f"payment-{order.id}", amount_kopecks=30000,
+    ) is False
+    db.commit()
+
+    db.refresh(wallet)
+    assert wallet.balance_kopecks == 30000 - expected_commission
+    credit = db.scalar(select(DriverWalletTransaction).where(
+        DriverWalletTransaction.order_id == order.id
+    ))
+    assert credit.transaction_type == "electronic_earning_credit"
+    assert credit.balance_change_kopecks == 30000 - expected_commission
+    assert db.scalar(select(func.count()).select_from(DriverWalletTransaction).where(
+        DriverWalletTransaction.order_id == order.id
+    )) == 1
 
 
 def test_pending_offer_not_duplicated_across_different_orders(state):
