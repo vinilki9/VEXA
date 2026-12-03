@@ -5,6 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
+internal data class PassengerTariff(val id: String, val name: String, val cargo: Boolean)
+
 object PassengerOrderRepository {
 
     private val CITY_CODE = BuildConfig.VEXA_CITY_CODE
@@ -296,6 +298,22 @@ object PassengerOrderRepository {
         return null
     }
 
+    /** Загружает актуальный каталог тарифов выбранного города. */
+    internal suspend fun cityTariffs(): List<PassengerTariff> {
+        val rows = JSONObject(ApiClient.getTariffs(CITY_CODE)).optJSONArray("tariffs")
+            ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                val name = row.optString("name").ifBlank { row.optString("code") }
+                if (id.isNotBlank() && id != "null" && name.isNotBlank()) {
+                    add(PassengerTariff(id, name, isCargoTariff(row)))
+                }
+            }
+        }.distinctBy { it.id }
+    }
+
     /**
      * Найти тариф по названию или коду,
      * полученным из интерфейса пассажира.
@@ -315,6 +333,7 @@ object PassengerOrderRepository {
             val code = normalize(item.optString("code"))
 
             if (
+                requested == normalize(item.optString("id")) ||
                 requested == name ||
                 requested == code
             ) {

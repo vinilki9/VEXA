@@ -303,9 +303,10 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
   }
  }
 
- var tariff by remember {
-  mutableStateOf("Economy")
- }
+ var tariff by remember { mutableStateOf("") }
+ var catalog by remember { mutableStateOf<List<PassengerTariff>>(emptyList()) }
+ var catalogStatus by remember { mutableStateOf("") }
+ var catalogAttempt by remember { mutableIntStateOf(0) }
 
  var customerName by remember {
   mutableStateOf("")
@@ -342,6 +343,21 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
  var savedPlaceMessage by remember { mutableStateOf("") }
  val signedInPhone = if (ApiClient.getAccessToken().isNullOrBlank()) ""
      else ApiClient.getPassengerPhone().orEmpty()
+ LaunchedEffect(signedInPhone, catalogAttempt) {
+  catalog = emptyList()
+  catalogStatus = "Загрузка тарифов…"
+  try {
+   val items = PassengerOrderRepository.cityTariffs()
+   catalog = items
+   tariff = items.firstOrNull { it.id == tariff }?.id ?: items.firstOrNull()?.id.orEmpty()
+   catalogStatus = if (items.isEmpty()) "В городе пока нет доступных тарифов" else ""
+  } catch (error: kotlinx.coroutines.CancellationException) {
+   throw error
+  } catch (_: Exception) {
+   tariff = ""
+   catalogStatus = "Не удалось загрузить тарифы города"
+  }
+ }
  LaunchedEffect(signedInPhone, settingsRevision) {
   home = VexaSavedPlaces.load(context, VexaSavedPlaces.HOME)
   work = VexaSavedPlaces.load(context, VexaSavedPlaces.WORK)
@@ -814,44 +830,52 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
       fontSize = 11.sp
      )
 
-     Text(
-      "Тариф",
-      color = Ink,
-      style = MaterialTheme.typography.titleMedium
-     )
+     Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(
+       "Тариф",
+       modifier = Modifier.weight(1f),
+       color = Ink,
+       style = MaterialTheme.typography.titleMedium
+      )
+      if (catalog.isNotEmpty()) {
+       androidx.compose.material3.TextButton(
+        enabled = !orderSubmitting,
+        onClick = { catalogAttempt++ }
+       ) { Text("Обновить") }
+      }
+     }
 
      Row(
-      modifier = Modifier.horizontalScroll(
-       rememberScrollState()
-      ),
+      modifier = Modifier.horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(6.dp)
      ) {
-      listOf(
-       "Economy",
-       "Comfort",
-       "Comfort+",
-       "Business",
-       "Premier",
-       "Грузовой"
-      ).forEach { item ->
+      catalog.forEach { item ->
        FilterChip(
-        selected = tariff == item,
+        selected = tariff == item.id,
         onClick = {
-         tariff = item
+         tariff = item.id
          orderError = null
+         pricePreview = null
+         pricePreviewSignature = null
         },
-        label = {
-         Text(item, fontSize = 11.sp)
-        },
+        label = { Text(item.name, fontSize = 11.sp) },
         colors = FilterChipDefaults.filterChipColors(
-         selectedContainerColor =
-          Teal.copy(alpha = 0.18f)
+         selectedContainerColor = Teal.copy(alpha = 0.18f)
         )
        )
       }
      }
 
-     if (tariff == "Грузовой") {
+     if (catalogStatus.isNotBlank()) {
+      Text(catalogStatus, color = secondaryText, fontSize = 11.sp)
+      if (catalogStatus != "Загрузка тарифов…") {
+       OutlinedButton(onClick = { catalogAttempt++ }, modifier = Modifier.fillMaxWidth()) {
+        Text("Обновить тарифы")
+       }
+      }
+     }
+
+     if (catalog.firstOrNull { it.id == tariff }?.cargo == true) {
       Text(
        "Тип грузового автомобиля",
        color = Ink,
@@ -1149,6 +1173,11 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
 
        if (customerName.isBlank()) {
         orderError = "Укажите ваше имя."
+        return@Button
+       }
+
+       if (tariff.isBlank()) {
+        orderError = catalogStatus.ifBlank { "Загрузите доступные тарифы города." }
         return@Button
        }
 
