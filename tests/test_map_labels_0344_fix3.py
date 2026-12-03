@@ -27,12 +27,11 @@ class MapLabels(unittest.TestCase):
             self.assertEqual(before,p.read_bytes())
     def test_wiring(self):
         s = (COMMON/'OfflineMbtilesServer.kt').read_text()
-        for token in ('LocalMapGlyphs.range(start)', 'LocalMapGlyphs.FONT_STACK', 'house-numbers', 'poi-labels', 'water-labels', 'street-labels', 'place-labels', 'symbol-placement', '127.0.0.1'):
-            self.assertIn(token,s)
-        self.assertNotIn('if (pack.labelsAvailable) style.put',s)
-        g = (COMMON/'LocalMapGlyphs.kt').read_text()
-        for token in ('Typeface.create("sans-serif"','paint.hasGlyph', 'BORDER = 3','sint(5, bounds.left)', 'sint(6, -bounds.top)', 'size > 12'):
-            self.assertIn(token,g)
-        self.assertNotIn('http',g)
+        for token in ('vexa_glyphs', 'private fun readGlyph', 'SELECT pbf FROM vexa_glyphs',
+                      'FONT_STACK', 'glyphParts', '127.0.0.1', 'street-labels',
+                      'place-labels', 'Content-Encoding: gzip'):
+            self.assertIn(token, s)
+        self.assertIn('if (pack.labelsAvailable) style.put("glyphs"', s)
+        self.assertNotIn('fonts.googleapis', s)
 
 if __name__ == '__main__': unittest.main()
