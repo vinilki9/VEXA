@@ -31,7 +31,8 @@ class OfflineNavContracts(unittest.TestCase):
         self.assertIn('navigation.route(',driver)
         self.assertIn('if (offlineSelected)',driver)
         self.assertIn('else fetchDriverRoute(start, target)',driver)
-        self.assertIn('не для расчёта тарифа',driver)
+        self.assertNotIn('price-preview',driver)
+        self.assertNotIn('calculate_order_route_price',driver)
     def test_index_bounds_and_no_shortest_line_fallback(self):
         nav=(SHARED/'OfflineNavigation.kt').read_text()
         graph=(SHARED/'OfflineGraph.kt').read_text()
