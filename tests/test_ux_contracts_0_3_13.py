@@ -57,7 +57,7 @@ class UXContracts(unittest.TestCase):
         self.assertIn('DriverDutyRules.canStartBreak(',s)
         self.assertIn('DriverLocationService.stop(context)',s)
         self.assertIn('setOnline(value)', s)
-        self.assertIn('!online || canBreak', s)
+        self.assertIn('onBreakToggle = { if (onBreak) changeOnlineStatus(true) else if (canBreak) changeOnlineStatus(false, true) }', s)
 
     def test_no_new_gis_dependency(self):
         for app in ('client','driver'):
