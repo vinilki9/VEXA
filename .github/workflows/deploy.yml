@@ -52,7 +52,7 @@ jobs:
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            /opt/vexa-deploy/deploy.sh "$GITHUB_SHA"
+            /opt/vexa/deploy.sh "$GITHUB_SHA"
 
       - name: Cleanup SSH key
         if: always()
