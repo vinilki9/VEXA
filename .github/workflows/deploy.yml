@@ -80,6 +80,7 @@ jobs:
           ENVIRONMENT: production
           LEGAL_DISPATCH_ENFORCEMENT: "true"
           DEFAULT_CITY_ID: obolensk
+          PUBLIC_API_BASE_URL: https://ci.vexa.example
           REDIS_URL: redis://127.0.0.1:6379/0
           VEXA_CI_SMOKE: "1"
         run: |
@@ -90,6 +91,7 @@ jobs:
             -e ENVIRONMENT="$ENVIRONMENT" \
             -e LEGAL_DISPATCH_ENFORCEMENT="$LEGAL_DISPATCH_ENFORCEMENT" \
             -e DEFAULT_CITY_ID="$DEFAULT_CITY_ID" \
+            -e PUBLIC_API_BASE_URL="$PUBLIC_API_BASE_URL" \
             "vexa-backend:$GITHUB_SHA" alembic upgrade head
 
           docker run -d --name vexa-ci-api --network host \
@@ -98,6 +100,7 @@ jobs:
             -e ENVIRONMENT="$ENVIRONMENT" \
             -e LEGAL_DISPATCH_ENFORCEMENT="$LEGAL_DISPATCH_ENFORCEMENT" \
             -e DEFAULT_CITY_ID="$DEFAULT_CITY_ID" \
+            -e PUBLIC_API_BASE_URL="$PUBLIC_API_BASE_URL" \
             "vexa-backend:$GITHUB_SHA"
 
           for attempt in $(seq 1 40); do
