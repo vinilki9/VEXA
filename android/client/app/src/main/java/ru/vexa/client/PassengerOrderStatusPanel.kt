@@ -33,6 +33,7 @@ fun PassengerOrderStatusPanel(
     orderIdentifier: String,
     modifier: Modifier = Modifier,
     onTerminal: () -> Unit = {},
+    onDriverLocationChanged: (MapPoint?) -> Unit = {},
     onNewTrip: () -> Unit = {}
 ) {
     var order by remember(orderIdentifier) {
@@ -53,6 +54,17 @@ fun PassengerOrderStatusPanel(
     var cancelling by remember(orderIdentifier) { mutableStateOf(false) }
     var cancellationError by remember(orderIdentifier) { mutableStateOf<String?>(null) }
     val coroutineScope = rememberCoroutineScope()
+
+    val currentStatusForLocation = order?.optString("status").orEmpty()
+    val currentDriverForLocation = order?.optString("driver_user_id").orEmpty()
+    LaunchedEffect(orderIdentifier, currentStatusForLocation, currentDriverForLocation, connectionError) {
+        if (connectionError ||
+            currentStatusForLocation !in setOf("assigned", "arrived", "in_progress") ||
+            currentDriverForLocation.isBlank()
+        ) {
+            onDriverLocationChanged(null)
+        }
+    }
 
     LaunchedEffect(orderIdentifier) {
         while (true) {
@@ -198,7 +210,8 @@ fun PassengerOrderStatusPanel(
                 ) {
                     PassengerDriverCard(
                         orderId = item.optString("id"),
-                        driverId = driverId
+                        driverId = driverId,
+                        onLocationChange = onDriverLocationChanged
                     )
                 }
                 val pickup = item.optString("pickup_address")

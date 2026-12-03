@@ -26,21 +26,36 @@ import org.json.JSONObject
  * Сетевые ошибки не блокируют обновление статуса поездки.
  */
 @Composable
-internal fun PassengerDriverCard(orderId: String, driverId: String) {
+internal fun PassengerDriverCard(
+    orderId: String,
+    driverId: String,
+    onLocationChange: (MapPoint?) -> Unit = {}
+) {
     var card by remember(orderId, driverId) { mutableStateOf<JSONObject?>(null) }
     var failed by remember(orderId, driverId) { mutableStateOf(false) }
 
-    LaunchedEffect(orderId, driverId) {
+    LaunchedEffect(orderId, driverId, onLocationChange) {
         while (true) {
             try {
                 val result = JSONObject(ApiClient.getOrderDriverCard(orderId))
-                card = result.takeIf { it.optString("driver_id") == driverId }
-                failed = card == null
+                val accepted = result.takeIf { it.optString("driver_id") == driverId }
+                card = accepted
+                failed = accepted == null
+                val fix = accepted?.optJSONObject("location")
+                val point = if (fix != null && fix.optLong("valid_for_ms", 0L) > 0L) {
+                    val latitude = fix.optDouble("latitude", Double.NaN)
+                    val longitude = fix.optDouble("longitude", Double.NaN)
+                    if (latitude.isFinite() && latitude in -90.0..90.0 &&
+                        longitude.isFinite() && longitude in -180.0..180.0
+                    ) MapPoint(latitude, longitude) else null
+                } else null
+                onLocationChange(point)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 card = null
                 failed = true
+                onLocationChange(null)
             }
             delay(15_000L)
         }

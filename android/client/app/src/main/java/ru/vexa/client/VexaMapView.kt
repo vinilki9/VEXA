@@ -39,7 +39,13 @@ import ru.vexa.offline.OfflineMapConnectivity
 import ru.vexa.offline.NavigationCameraRules
 
 @Composable
-fun VexaMapView(pickup: AddressResult?, destination: AddressResult?, route: List<MapPoint>, modifier: Modifier = Modifier) {
+fun VexaMapView(
+    pickup: AddressResult?,
+    destination: AddressResult?,
+    route: List<MapPoint>,
+    driverLocation: MapPoint? = null,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val offlineSource = remember(context) { OfflineMbtilesServer(context) }
@@ -151,20 +157,51 @@ fun VexaMapView(pickup: AddressResult?, destination: AddressResult?, route: List
             }
         } catch (_: Exception) { "Нет связи с VEXA MAP — проверьте адрес сервера" }
     }
-    LaunchedEffect(map, styleVersion, pickup, destination, route) {
+    LaunchedEffect(map, styleVersion, pickup, destination, route, driverLocation) {
         val active = map ?: return@LaunchedEffect
         active.clear()
-        pickup?.let { active.addMarker(MarkerOptions().position(LatLng(it.latitude,it.longitude)).title("Подача")) }
-        destination?.let { active.addMarker(MarkerOptions().position(LatLng(it.latitude,it.longitude)).title("Назначение")) }
+        pickup?.let {
+            active.addMarker(MarkerOptions().position(LatLng(it.latitude, it.longitude)).title("Подача"))
+        }
+        destination?.let {
+            active.addMarker(MarkerOptions().position(LatLng(it.latitude, it.longitude)).title("Назначение"))
+        }
         if (route.size >= 2) {
-            active.addPolyline(PolylineOptions().addAll(route.map { LatLng(it.latitude, it.longitude) })
-                .color(VexaDesign.brightRoute.toArgb()).width(5f))
+            active.addPolyline(
+                PolylineOptions().addAll(route.map { LatLng(it.latitude, it.longitude) })
+                    .color(VexaDesign.brightRoute.toArgb()).width(5f)
+            )
+        }
+        driverLocation?.let {
+            active.addMarker(
+                MarkerOptions()
+                    .position(LatLng(it.latitude, it.longitude))
+                    .title("Автомобиль VEXA · GPS")
+            )
+        }
+    }
+
+    // Не перемещаем камеру вслед за каждым GPS-пакетом: пассажир сохраняет
+    // выбранный масштаб и обзор маршрута.
+    LaunchedEffect(map, pickup, destination, route) {
+        val active = map ?: return@LaunchedEffect
+        if (route.size >= 2) {
             val center = route[route.size / 2]
-            active.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
-                .target(LatLng(center.latitude, center.longitude)).zoom(12.0).tilt(0.0).bearing(0.0).build()))
+            active.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(LatLng(center.latitude, center.longitude))
+                        .zoom(12.0).tilt(0.0).bearing(0.0).build()
+                )
+            )
         } else (destination ?: pickup)?.let {
-            active.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
-                .target(LatLng(it.latitude, it.longitude)).zoom(14.0).tilt(0.0).bearing(0.0).build()))
+            active.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(LatLng(it.latitude, it.longitude))
+                        .zoom(14.0).tilt(0.0).bearing(0.0).build()
+                )
+            )
         }
     }
     Box(modifier) {

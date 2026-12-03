@@ -189,6 +189,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
  var routeSummary by remember { mutableStateOf<String?>(null) }
  var routeError by remember { mutableStateOf<String?>(null) }
  var routeLine by remember { mutableStateOf<List<MapPoint>>(emptyList()) }
+ var passengerDriverLocation by remember { mutableStateOf<MapPoint?>(null) }
 
  LaunchedEffect(selectedPickup, selectedDestination, OfflineMapMode.changeCounter.intValue) {
   routeLine = emptyList()
@@ -498,6 +499,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
    pickup = selectedPickup,
    destination = selectedDestination,
    route = routeLine,
+   driverLocation = passengerDriverLocation,
    modifier = Modifier.fillMaxSize()
   )
 
@@ -1140,7 +1142,9 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
       PassengerOrderStatusPanel(
        orderIdentifier = number,
        onTerminal = { orderTerminal = true },
+       onDriverLocationChanged = { passengerDriverLocation = it },
        onNewTrip = {
+        passengerDriverLocation = null
         orderPublicNumber = null
         orderCreated = false
         orderTerminal = false
@@ -1156,7 +1160,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
        },
        modifier = Modifier.fillMaxWidth()
       ) { Text("Поделиться информацией о поездке") }
-      Text("В реальном времени поездка через эту кнопку пока не отслеживается.",
+      Text("Метка автомобиля на карте обновляется по GPS водителя.",
        color = secondaryText, fontSize = 10.sp)
      }
 
