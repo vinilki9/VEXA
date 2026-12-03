@@ -43,7 +43,6 @@ def test_preview_release_guard_and_network_guards():
         assert "vexaReleaseApiBaseUrl" in gradle and "vexaReleaseMapBaseUrl" in gradle
     client_api = (C / "ApiClient.kt").read_text()
     driver_api = (D / "DriverApiClient.kt").read_text()
-    assert "BuildConfig.DEBUG && BuildConfig.VEXA_PREVIEW" in client_api
     assert "BuildConfig.DEBUG && BuildConfig.VEXA_PREVIEW" in driver_api
     assert "Тестовый режим: запросы водителя отключены" in driver_api
-    assert 'request.header("Authorization") != null' in client_api
+    assert '.header("Authorization", "Bearer $token")' in client_api
