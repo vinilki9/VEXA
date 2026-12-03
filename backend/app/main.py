@@ -7,6 +7,7 @@ from app.passenger_auth import router as passenger_auth_router
 from app.legal_documents import router as legal_documents_router
 from app.legal_account_api import router as legal_account_router
 from app.driver_api import router as driver_router
+from app.driver_profile_photo_api import router as driver_profile_photo_router
 from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
@@ -28,6 +29,7 @@ from app.price_breakdown import PriceBreakdownError, build_price_breakdown
 
 from app.config import settings
 from app.database import get_db
+from app.dispatch_monitoring import live_driver_offer
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import (
     Branch,
@@ -71,6 +73,9 @@ app.include_router(passenger_auth_router)
 app.include_router(legal_documents_router)
 app.include_router(legal_account_router)
 app.include_router(driver_router)
+from app.trip_feedback import TripFeedback, router as trip_feedback_router
+app.include_router(trip_feedback_router)
+app.include_router(driver_profile_photo_router)
 app.include_router(driver_transfer_router)
 app.include_router(dispatch_order_router)
 app.include_router(dynamic_pricing_router)
@@ -1888,38 +1893,43 @@ def list_passenger_orders(
         default=0,
         ge=0,
     ),
+    support_only: bool = False,
+    active_only: bool = False,
     passenger: User = Depends(get_current_passenger),
     db: Session = Depends(get_db),
 ):
-    orders = db.scalars(
-        select(Order)
-        .where(
-            Order.passenger_user_id == passenger.id
-        )
-        .order_by(
-            Order.created_at.desc()
-        )
-        .limit(limit)
-        .offset(offset)
-    ).all()
-
+    query = (select(Order, City, TripFeedback.message, TripFeedback.reply, TripFeedback.reply_seen).select_from(Order)
+             .join(City, City.id == Order.city_id)
+             .outerjoin(TripFeedback, TripFeedback.order_id == Order.id)
+             .where(Order.passenger_user_id == passenger.id))
+    if active_only:
+        query = query.where(Order.status.in_(("new", "accepted", "assigned", "arrived", "in_progress")))
+    if support_only:
+        query = query.where(TripFeedback.message.is_not(None))
+    rows = db.execute(query.order_by(Order.created_at.desc(), Order.id.desc())
+                      .limit(limit).offset(offset))
     result = []
-
-    for order in orders:
-        city = db.get(
-            City,
-            order.city_id,
-        )
-
-        if city is not None:
-            result.append(
-                order_to_response(
-                    order,
-                    city,
-                )
-            )
+    for order, city, message, reply, seen in rows:
+        item = order_to_response(order, city)
+        item["support_state"] = ("answered" if seen else "new_reply") if reply else "waiting" if message else None
+        result.append(item)
 
     return result
+
+
+@app.get("/api/v1/passenger/order-requests/{request_key}", response_model=OrderResponse)
+def passenger_order_by_request(request_key: str, city_code: str,
+                               passenger: User = Depends(get_current_passenger), db: Session = Depends(get_db)):
+    if not request_key or len(request_key) > 128:
+        raise HTTPException(404, "Заказ не найден")
+    row = db.execute(select(Order, City).join(City, City.id == Order.city_id).where(
+        Order.passenger_user_id == passenger.id, City.code == city_code,
+        Order.idempotency_key == request_key,
+    )).first()
+    if row is None:
+        raise HTTPException(404, "Заказ не найден")
+    order, city = row
+    return order_to_response(order, city)
 
 
 @app.get(
@@ -1958,7 +1968,11 @@ def get_passenger_order(
     if city is None:
         raise HTTPException(404, "Заказ не найден")
 
-    return order_to_response(order, city)
+    response = order_to_response(order, city)
+    if order.status == "accepted":
+        live_offer = live_driver_offer(db, order.id, datetime.now(timezone.utc))
+        response["search_phase"] = "awaiting_driver" if live_offer is not None else "searching"
+    return response
 
 
 @app.post(
@@ -1997,7 +2011,7 @@ def cancel_passenger_order(
     if order.status not in {"new", "accepted"}:
         raise HTTPException(
             409,
-            "После назначения водителя отмена доступна через диспетчера",
+            "На этом этапе отмена из приложения недоступна",
         )
 
     now = datetime.now(timezone.utc)

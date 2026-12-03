@@ -3,12 +3,13 @@ from datetime import datetime, timedelta, timezone
 from math import asin, cos, radians, sin, sqrt
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import or_, select, func
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dispatch_monitoring import operational_snapshot, order_diagnostics
 from app.legal_dispatch_gate import legal_eligibility
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import (
@@ -22,6 +23,7 @@ from app.models import (
     User,
     Vehicle,
 )
+from app.trip_feedback import TripFeedback, feedback_data, support_timestamp
 from app.security import get_current_dispatcher
 
 
@@ -430,7 +432,9 @@ def get_dispatch_order(
         "comment": order.comment,
         "created_at": order.created_at,
         "updated_at": order.updated_at,
+        "diagnostics": order_diagnostics(db, order),
         "timeline": build_order_timeline(db, order),
+        "feedback": feedback_data(db, order.id),
     }
 
 
@@ -1327,7 +1331,7 @@ def accept_order_and_assign_driver(
                 "assigned": False,
                 "message": (
                     "Заказ принят. Свободных водителей нет, "
-                    "ожидается вмешательство диспетчера."
+                    "автопоиск продолжается."
                 ),
                 "order_id": str(order.id),
                 "public_number": order.public_number,
@@ -1337,3 +1341,62 @@ def accept_order_and_assign_driver(
             }
 
         raise
+
+class FeedbackReply(BaseModel):
+    turn: int | None = Field(default=None, ge=0)
+    message: str = Field(min_length=1, max_length=1500)
+    reply: str = Field(min_length=1, max_length=1500)
+
+
+@router.put("/orders/{order_id}/feedback/reply")
+def reply_to_feedback(order_id: UUID, data: FeedbackReply,
+                      dispatcher: User = Depends(get_current_dispatcher), db: Session = Depends(get_db)):
+    profile = get_dispatcher_profile(db, dispatcher)
+    order = db.scalar(select(Order).where(Order.id == order_id).with_for_update())
+    if order is None:
+        raise HTTPException(404, "Заказ не найден")
+    ensure_order_access(profile, order)
+    row = db.get(TripFeedback, order_id)
+    if data.turn is not None and feedback_data(db, order_id)["turn"] != data.turn:
+        raise HTTPException(409, "Переписка обновилась. Откройте заказ повторно.")
+    if row is None or row.message != data.message:
+        raise HTTPException(409, "Обращение изменилось. Откройте заказ повторно.")
+    reply = data.reply.strip()
+    if not reply:
+        raise HTTPException(422, "Введите ответ")
+    if row.reply and row.reply != reply:
+        raise HTTPException(409, "На обращение уже ответили. Откройте заказ повторно.")
+    if not row.reply:
+        row.reply_at = datetime.now(timezone.utc)
+        row.reply_seen = False
+    row.reply = reply
+    db.commit()
+    return feedback_data(db, order_id)
+
+@router.get("/support/inbox")
+def support_inbox(city_code: str, answered: bool = False, offset: int = Query(0, ge=0),
+                  number: str = Query("", max_length=80),
+                  dispatcher: User = Depends(get_current_dispatcher), db: Session = Depends(get_db)):
+    profile = get_dispatcher_profile(db, dispatcher)
+    query = (select(Order.id, Order.public_number, TripFeedback.message, TripFeedback.message_at, Order.created_at)
+             .join(TripFeedback, TripFeedback.order_id == Order.id)
+             .join(City, City.id == Order.city_id)
+             .where(City.code == city_code, City.is_active.is_(True), TripFeedback.message.is_not(None)))
+    if profile.role == "dispatcher":
+        query = query.where(Order.branch_id == profile.branch_id)
+    if number.strip():
+        query = query.where(Order.public_number.contains(number.strip().upper(), autoescape=True))
+    state = TripFeedback.reply.is_not(None) if answered else TripFeedback.reply.is_(None)
+    rows = db.execute(query.where(state).order_by(func.coalesce(TripFeedback.message_at, Order.created_at), Order.id).offset(offset).limit(26)).all()
+    return {"items": [{"id": row.id, "number": row.public_number, "message": row.message, "message_at": support_timestamp(row.message_at or row.created_at)}
+                      for row in rows[:25]], "has_more": len(rows) > 25}
+
+@router.get("/operations")
+def support_operations(city_code: str, dispatcher: User = Depends(get_current_dispatcher),
+                       db: Session = Depends(get_db)):
+    profile = get_dispatcher_profile(db, dispatcher)
+    city = db.scalar(select(City).where(City.code == city_code, City.is_active.is_(True)))
+    if city is None:
+        raise HTTPException(404, "Город не найден")
+    return operational_snapshot(db, city_code, profile.branch_id,
+                                restrict_branch=profile.role == "dispatcher")

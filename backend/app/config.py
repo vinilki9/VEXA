@@ -11,6 +11,10 @@ class Settings(BaseSettings):
 
     access_token_minutes: int = Field(default=60, gt=0)
 
+    # VEXA Wallet: disabled (default) or mock for local-only testing.
+    wallet_provider: str = "disabled"
+    wallet_commission_percent: int = Field(default=10, ge=0, le=100)
+
     # Маршрутизация
     routing_provider: str = "osrm"
     osrm_base_url: str = ""
@@ -37,7 +41,7 @@ class Settings(BaseSettings):
     # Fail-closed by default; dev-only opt-out is explicit and forbidden in production.
     legal_dispatch_enforcement: bool = True
 
-    public_api_base_url: str = "https://45.143.139.162"
+    public_api_base_url: str = "http://127.0.0.1:8000"
 
     # SMS Aero
     sms_aero_email: str = ""
@@ -80,7 +84,13 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "Production must use PostgreSQL, not SQLite."
                 )
+            if not self.public_api_base_url.startswith("https://") or "127.0.0.1" in self.public_api_base_url or "localhost" in self.public_api_base_url:
+                raise ValueError("Production requires an explicit public HTTPS API URL")
 
+        if self.wallet_provider not in {"disabled", "mock"}:
+            raise ValueError("WALLET_PROVIDER must be disabled or mock")
+        if environment in {"production", "prod"} and self.wallet_provider == "mock":
+            raise ValueError("Mock wallet payouts are forbidden in production")
         if not self.default_city_id.strip():
             raise ValueError("DEFAULT_CITY_ID cannot be empty.")
 
