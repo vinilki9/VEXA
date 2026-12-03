@@ -12,12 +12,24 @@ def test_immutable_images_and_health():
         assert '${VEXA_IMAGE_TAG' in s[k]['image'] and s[k]['healthcheck']
     assert all(s[k].get('logging') for k in s)
 
-def test_ci_builds_and_tests_before_transfer():
-    steps = yaml.safe_load(read('.github/workflows/deploy.yml'))['jobs']['check-build-deploy']['steps']
-    labels = [x.get('name','') for x in steps]
-    assert labels.index('Backend tests') < labels.index('Build Docker images on GitHub runner') < labels.index('Fresh PostgreSQL migrations and service smoke test') < labels.index('Send tested images and deploy')
-    assert 'docker save' in steps[labels.index('Send tested images and deploy')]['run']
-    assert 'docker load' in steps[labels.index('Send tested images and deploy')]['run']
+def test_ci_builds_and_tests_before_manual_production_transfer():
+    workflow = yaml.safe_load(read('.github/workflows/deploy.yml'))
+    jobs = workflow['jobs']
+    ci = jobs['ci']['steps']
+    labels = [x.get('name','') for x in ci]
+    assert labels.index('Backend tests') < labels.index('Build Docker images on GitHub runner') < labels.index('Fresh PostgreSQL migrations and service smoke test')
+    assert 'docker save' in ci[labels.index('Package tested Docker images')]['run']
+    assert ci[labels.index('Upload tested Docker images')]['uses'] == 'actions/upload-artifact@v4'
+
+    deploy = jobs['deploy-production']
+    assert deploy['needs'] == 'ci'
+    assert "github.event_name == 'workflow_dispatch'" in deploy['if']
+    assert 'inputs.deploy_production' in deploy['if']
+    deploy_steps = deploy['steps']
+    deploy_labels = [x.get('name','') for x in deploy_steps]
+    transfer = deploy_steps[deploy_labels.index('Transfer tested images and deploy')]['run']
+    assert 'docker load' in transfer and 'docker save' in transfer
+    assert '/opt/vexa-deploy/deploy_vps.sh' in transfer
 
 def test_deploy_backup_before_migration_no_local_build():
     s=read('tools/deploy_vps.sh')
