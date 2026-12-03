@@ -18,6 +18,7 @@ from app.driver_api import (accept_driver_order_offer, reject_driver_order_offer
                             calculate_commission, get_driver_commission_rate)
 from app.wallet_service import record_verified_electronic_payment
 from app.driver_order_offer_models import DriverOrderOffer
+from app.legal_dispatch_models import LegalDispatchVerification
 from app.models import (City, Branch, DriverProfile, DriverLocation, Order,
                         OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWallet, DriverWalletTransaction)
 
@@ -68,6 +69,25 @@ def make_driver(db, city, branch, *, lat=55.75, lon=37.61, online=True):
                               recorded_at=datetime.now(timezone.utc),
                               updated_at=datetime.now(timezone.utc))
     db.add_all([car, position])
+    # Explicit synthetic verification fixture: production dispatch remains fail-closed.
+    db.add(LegalDispatchVerification(
+        driver_user_id=driver.id,
+        vehicle_id=car.id,
+        checked_at=datetime.now(timezone.utc) - timedelta(minutes=1),
+        valid_until=datetime.now(timezone.utc) + timedelta(days=1),
+        source_reference="test-fixture:verified-driver-vehicle",
+        verified_by="automated-test",
+        carrier_registry_confirmed=True,
+        carrier_permission_active=True,
+        vehicle_registry_confirmed=True,
+        vehicle_registered_to_carrier=True,
+        driver_qualified=True,
+        driver_shift_compliant=True,
+        waybill_compliant=True,
+        insurance_verified=True,
+        carrier_identity_ready_for_passenger=True,
+        child_seats_compliant=True,
+    ))
     db.commit()
     return driver, profile, car
 
