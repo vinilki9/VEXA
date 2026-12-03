@@ -1,10 +1,19 @@
-name: VEXA Auto Deploy
+name: VEXA CI and Manual Production Deploy
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Разрешить production-деплой после успешных проверок"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,11 +23,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-build-deploy:
-    name: Test, build and deploy VEXA
+  ci:
+    name: Test and build VEXA
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: production
 
     services:
       postgres:
@@ -116,7 +124,21 @@ jobs:
 
           python tools/ci_smoke.py
 
-      - name: Send tested images and deploy
+      - name: Cleanup CI API
+        if: always()
+        run: |
+          docker rm -f vexa-ci-api >/dev/null 2>&1 || true
+
+  deploy-production:
+    name: Deploy approved VEXA release
+    needs: ci
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+
+    steps:
+      - name: Deploy tested commit to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -135,27 +157,9 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
 
-          docker save \
-            "vexa-backend:$GITHUB_SHA" \
-            "vexa-dispatcher:$GITHUB_SHA" \
-            "vexa-platform-admin:$GITHUB_SHA" \
-            "vexa-map:$GITHUB_SHA" \
-            | gzip -1 \
-            | ssh -i ~/.ssh/vexa_deploy \
-                -o IdentitiesOnly=yes \
-                -o BatchMode=yes \
-                -o StrictHostKeyChecking=yes \
-                "$VPS_USER@$VPS_HOST" 'gzip -dc | docker load'
-
           ssh -i ~/.ssh/vexa_deploy \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
             "/opt/vexa/deploy.sh '$GITHUB_SHA'"
-
-      - name: Cleanup CI API and SSH key
-        if: always()
-        run: |
-          docker rm -f vexa-ci-api >/dev/null 2>&1 || true
-          rm -f ~/.ssh/vexa_deploy
