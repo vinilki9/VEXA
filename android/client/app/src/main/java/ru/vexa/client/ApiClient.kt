@@ -347,6 +347,29 @@ object ApiClient {
         return executeRequest(request)
     }
 
+    /**
+     * Получить безопасную карточку водителя, назначенного на заказ пассажира.
+     * GET /api/v1/passenger/orders/{order_id}/driver-card
+     * Backend проверяет владение заказом и раскрывает только публичные данные.
+     */
+    suspend fun getOrderDriverCard(orderId: String): String {
+        val token = accessToken
+            ?: throw IllegalStateException("Требуется авторизация")
+        val normalizedId = UUID.fromString(orderId).toString()
+        val url = BASE_URL.toHttpUrl()
+            .newBuilder()
+            .addPathSegments("api/v1/passenger/orders")
+            .addPathSegment(normalizedId)
+            .addPathSegment("driver-card")
+            .build()
+        val request = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        return executeRequest(request)
+    }
+
     /** Отменить свой ещё не назначенный заказ (POST, идемпотентно). */
     suspend fun cancelPassengerOrder(orderIdentifier: String): String {
         val token = accessToken

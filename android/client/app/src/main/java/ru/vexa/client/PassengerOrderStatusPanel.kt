@@ -190,6 +190,17 @@ fun PassengerOrderStatusPanel(
             )
 
             currentOrder?.let { item ->
+                val driverId = item.optString("driver_user_id")
+                if (!connectionError &&
+                    status in setOf("assigned", "arrived", "in_progress") &&
+                    driverId.isNotBlank() &&
+                    item.optString("id").isNotBlank()
+                ) {
+                    PassengerDriverCard(
+                        orderId = item.optString("id"),
+                        driverId = driverId
+                    )
+                }
                 val pickup = item.optString("pickup_address")
                 val destination = item.optString("destination_address")
                 val number = item.optString("public_number")
