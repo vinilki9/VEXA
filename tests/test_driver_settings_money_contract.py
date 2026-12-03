@@ -48,7 +48,8 @@ class DriverSettingsMoneyContract(unittest.TestCase):
         self.assertIn('DriverSettingsScreen(', self.main)
         self.assertIn('onValueChange = ::updatePreferences', self.main)
         self.assertIn('DriverPreferences.save(context, next)', self.main)
-        self.assertIn('"Настройки водителя"', self.settings)
+        self.assertIn('section.ifEmpty { "Настройки" }', self.settings)
+        self.assertIn('VexaCompactSettings {', self.settings)
 
     def test_offer_notification_is_deduplicated_by_id(self):
         alerts = (SRC / "DriverOfferAlerts.kt").read_text(encoding="utf-8")
