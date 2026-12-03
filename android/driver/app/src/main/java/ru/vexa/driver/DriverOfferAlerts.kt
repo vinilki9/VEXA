@@ -8,8 +8,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.MediaPlayer
+import android.media.AudioAttributes
+import java.time.OffsetDateTime
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -22,38 +23,72 @@ import org.json.JSONObject
 internal object DriverOfferAlerts {
     private const val CHANNEL = "vexa_driver_new_offer_v1"
     private const val NOTIFICATION_ID = 2402
-    private const val ALERT_STATE = "vexa_driver_offer_alerts_state"
-    private const val LAST_ID = "last_alerted_offer_id"
+
+    private val main = Handler(Looper.getMainLooper())
+    private var player: MediaPlayer? = null
+    private var previewPlayer: MediaPlayer? = null
+    private var activeId: String? = null
+    private var deadline = 0L
+    @Volatile private var playing = false
+    fun isPlaying() = playing
+    private var lastPlay = 0L
+    private var ticker: Runnable? = null
 
     fun onPoll(context: Context, response: JSONObject) {
-        val offers = response.optJSONArray("offers")
-        if (offers == null || offers.length() == 0) {
-            clearNotification(context)
-            return
-        }
-        val ids = buildList {
-            for (i in 0 until offers.length()) {
-                offers.optJSONObject(i)?.optString("offer_id")?.let { add(it) }
-            }
-        }
-        val prefs = context.getSharedPreferences(ALERT_STATE, Context.MODE_PRIVATE)
-        val newId = DriverOfferAlertPolicy.newOfferId(prefs.getString(LAST_ID, null), ids) ?: return
-        // commit() не даёт повторно озвучить то же предложение при быстром рестарте сервиса.
-        if (!prefs.edit().putString(LAST_ID, newId).commit()) return
-        val settings = DriverPreferences.load(context)
-        if (settings.alertsEnabled) {
-            showNotification(context)
-            playAlert(context, settings)
+        val app = context.applicationContext
+        main.post {
+            val offers = response.optJSONArray("offers")
+            val now = System.currentTimeMillis()
+            val offer = (0 until (offers?.length() ?: 0)).mapNotNull { offers?.optJSONObject(it) }.firstOrNull { it.optString("offer_id").isNotBlank() && expiry(it) > now }
+            if (offer == null) { clearNow(app); return@post }
+            val id = offer.optString("offer_id")
+            if (id != activeId) {
+                clearNow(app); activeId = id; deadline = expiry(offer); lastPlay = 0L
+                if (DriverPreferences.load(app).alertsEnabled) showNotification(app)
+                val job = object : Runnable {
+                    override fun run() {
+                        if (activeId != id) return
+                        val cached = runCatching { DriverApiClient.getOrderOffers().optJSONArray("offers") }.getOrNull()
+                        val stillPending = (0 until (cached?.length() ?: 0)).any { cached?.optJSONObject(it)?.optString("offer_id") == id }
+                        if (!stillPending || System.currentTimeMillis() >= deadline) { clearNow(app); return }
+                        val options = DriverPreferences.load(app)
+                        if (!options.alertsEnabled) stopOrder()
+                        else if (lastPlay == 0L || (DriverCustomSound.repeat(app) && android.os.SystemClock.elapsedRealtime() - lastPlay >= 4000)) {
+                            playAlert(app, options); lastPlay = android.os.SystemClock.elapsedRealtime()
+                        }
+                        main.postDelayed(this, 250L)
+                    }
+                }
+                ticker = job; job.run()
+            } else deadline = expiry(offer)
         }
     }
-
-    fun preview(context: Context, settings: DriverPreferences.State) {
-        playAlert(context, settings)
+    private fun expiry(offer: JSONObject): Long = runCatching { OffsetDateTime.parse(offer.optString("expires_at")).toInstant().toEpochMilli() }.getOrDefault(0L)
+    fun preview(context: Context, settings: DriverPreferences.State) { main.post { if (!playing) { release(previewPlayer); previewPlayer = createPlayer(context.applicationContext, settings, true) } } }
+    fun stopPreview() { main.post { release(previewPlayer); previewPlayer = null } }
+    private fun release(p: MediaPlayer?) { runCatching { p?.release() } }
+    private fun stopOrder() { release(player); player = null; playing = false }
+    fun clearNotification(context: Context) { main.post { clearNow(context.applicationContext) } }
+    private fun clearNow(context: Context) {
+        ticker?.let { main.removeCallbacks(it) }; ticker = null; activeId = null; stopOrder()
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
     }
 
-    fun clearNotification(context: Context) {
-        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-            .cancel(NOTIFICATION_ID)
+    private fun createPlayer(context: Context, settings: DriverPreferences.State, preview: Boolean): MediaPlayer? {
+        if (!settings.alertsEnabled || settings.volume == 0) return null
+        fun prepare(custom: Boolean, resource: Int): MediaPlayer? {
+            val p = MediaPlayer()
+            return try {
+                p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                if (custom) p.setDataSource(DriverCustomSound.file(context).absolutePath)
+                else context.resources.openRawResourceFd(resource).use { fd -> p.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+                p.prepare(); val volume = settings.volume / 100f; p.setVolume(volume, volume)
+                p.setOnCompletionListener { if (preview) { if (previewPlayer === it) previewPlayer = null } else if (player === it) { player = null; playing = false }; release(it) }
+                p.start(); p
+            } catch (_: Exception) { release(p); null }
+        }
+        val res = when(settings.soundProfile) { "original" -> R.raw.vexa_order_original; "sprint" -> R.raw.vexa_order_sprint; else -> R.raw.vexa_order_pulse }
+        return (if (settings.soundProfile == "custom") prepare(true, res) else null) ?: prepare(false, res)
     }
 
     private fun showNotification(context: Context) {
@@ -95,24 +130,8 @@ internal object DriverOfferAlerts {
 
     private fun playAlert(context: Context, settings: DriverPreferences.State) {
         if (!settings.alertsEnabled) return
-        if (settings.volume > 0) {
-            // Никаких внешних аудиофайлов: используются системные тоны Android.
-            val tone = when (settings.soundProfile) {
-                "modern" -> ToneGenerator.TONE_PROP_ACK
-                "soft" -> ToneGenerator.TONE_PROP_PROMPT
-                "dynamic" -> ToneGenerator.TONE_PROP_BEEP2
-                "calm" -> ToneGenerator.TONE_SUP_PIP
-                "premium" -> ToneGenerator.TONE_SUP_RADIO_ACK
-                else -> ToneGenerator.TONE_PROP_BEEP
-            }
-            try {
-                val generator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, settings.volume)
-                generator.startTone(tone, 300)
-                Handler(Looper.getMainLooper()).postDelayed({ generator.release() }, 450)
-            } catch (_: RuntimeException) {
-                // Без звукового устройства приложение не должно падать.
-            }
-        }
+        release(previewPlayer); previewPlayer = null
+        stopOrder(); player = createPlayer(context, settings, false); playing = player != null
         if (settings.vibrationEnabled) {
             try {
                 val vibrator = if (Build.VERSION.SDK_INT >= 31) {

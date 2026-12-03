@@ -9,6 +9,7 @@ class VexaApplication : Application() {
 
         // Восстанавливаем защищённую сессию водителя.
         DriverApiClient.initialize(this)
+        registerActivityLifecycleCallbacks(DriverOverlayVisibility)
 
     }
 }

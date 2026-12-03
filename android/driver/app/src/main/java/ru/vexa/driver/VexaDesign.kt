@@ -6,49 +6,65 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** Shared VEXA graphite + calm turquoise; navigation line uses brightRoute only. */
+/** VEXA Design 2.0: shared app colors; map rendering stays independent. */
 internal object VexaDesign {
-    val graphite = Color(0xFF151D21)
-    val surfaceDark = Color(0xFF202A2F)
-    val surfaceElevated = Color(0xFF2B383E)
-    val mutedTeal = Color(0xFF54B6AA)
+    val graphite = Color(0xFF20262C)
+    val surfaceDark = Color(0xFF252E36)
+    val surfaceElevated = Color(0xFF303A43)
+    val mutedTeal = Color(0xFF16B8AC)
     val brightRoute = Color(0xFF18E8D2)
-    val lightCanvas = Color(0xFFF3F6F5)
+    val lightCanvas = Color(0xFFF4F5F5)
     val lightSurface = Color(0xFFFFFFFF)
-    val textDark = Color(0xFFEDF5F4)
-    val textLight = Color(0xFF17292C)
+    val textDark = Color(0xFFE3E6E8)
+    val textLight = Color(0xFF20262C)
+    val warmOrange = Color(0xFFE89A48)
+    val lightOrange = Color(0xFF965014)
+    val calmGreen = Color(0xFF78B78B)
+    val lightGreen = Color(0xFF356E47)
 
     fun darkScheme(): ColorScheme = darkColorScheme(
         primary = mutedTeal,
-        onPrimary = Color(0xFF0E2828),
-        primaryContainer = Color(0xFF2B383E),
+        onPrimary = Color(0xFF102D2B),
+        primaryContainer = Color(0xFF303A43),
         onPrimaryContainer = textDark,
-        secondary = mutedTeal,
-        onSecondary = Color(0xFF0E2828),
+        secondary = warmOrange,
+        onSecondary = Color(0xFF2D2015),
+        secondaryContainer = Color(0xFF47382C),
+        onSecondaryContainer = warmOrange,
+        tertiary = calmGreen,
+        onTertiary = Color(0xFF182E20),
+        tertiaryContainer = Color(0xFF253D30),
+        onTertiaryContainer = calmGreen,
         background = graphite,
         onBackground = textDark,
         surface = surfaceDark,
         onSurface = textDark,
         surfaceVariant = surfaceElevated,
-        onSurfaceVariant = Color(0xFFAABDBC),
-        outline = Color(0xFF3C5053),
+        onSurfaceVariant = Color(0xFFB0BCC6),
+        outline = Color(0xFF4A5862),
         error = Color(0xFFFF858D)
     )
 
     fun lightScheme(): ColorScheme = lightColorScheme(
-        primary = Color(0xFF187F76),
+        primary = Color(0xFF08756E),
         onPrimary = Color(0xFFFFFFFF),
         primaryContainer = Color(0xFFD8F3EE),
         onPrimaryContainer = textLight,
-        secondary = Color(0xFF187F76),
+        secondary = lightOrange,
         onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFF4E2CE),
+        onSecondaryContainer = lightOrange,
+        tertiary = lightGreen,
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFDDECE0),
+        onTertiaryContainer = lightGreen,
         background = lightCanvas,
         onBackground = textLight,
         surface = lightSurface,
         onSurface = textLight,
-        surfaceVariant = Color(0xFFE9F0EE),
-        onSurfaceVariant = Color(0xFF536B6C),
-        outline = Color(0xFFD6E2DF),
+        surfaceVariant = Color(0xFFE8EDF0),
+        onSurfaceVariant = Color(0xFF4E5C67),
+        outline = Color(0xFFD0D9DF),
         error = Color(0xFFB93540)
     )
 }

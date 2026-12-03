@@ -1,23 +1,41 @@
 
 package ru.vexa.driver
 
+import kotlinx.coroutines.flow.collect
+
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -26,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -49,6 +69,20 @@ private val VexaNavy = VexaDesign.surfaceDark
 private val VexaBackground = VexaDesign.lightCanvas
 private val VexaMuted = VexaDesign.lightScheme().onSurfaceVariant
 private val VexaRed = Color(0xFFD5444D)
+
+@Composable
+private fun DriverMapLineLamp(online: Boolean) {
+ val accent = if (online) Color(0xFF28E768) else Color(0xFFFF4B55)
+ val description = if (online) "На линии" else "Не на линии"
+ Canvas(Modifier.padding(start = 9.dp).size(28.dp).semantics { contentDescription = description }) {
+  val r = size.minDimension / 2f
+  drawCircle(accent.copy(alpha = 0.12f), radius = r)
+  drawCircle(accent.copy(alpha = 0.28f), radius = r * 0.76f)
+  drawCircle(accent, radius = r * 0.48f)
+  drawCircle(Color.White.copy(alpha = 0.75f), radius = r * 0.14f,
+   center = Offset(center.x - r * 0.13f, center.y - r * 0.13f))
+ }
+}
 
 private fun formatWalletRubles(kopecks: Long): String {
  val formatter = NumberFormat.getNumberInstance(Locale("ru", "RU"))
@@ -85,6 +119,27 @@ private fun parseServerTimestampMillis(value: String): Long? {
 }
 
 class MainActivity : ComponentActivity() {
+ private var lastTouch by mutableStateOf(SystemClock.elapsedRealtime())
+ private var touching by mutableStateOf(false)
+ private var activityResumed by mutableStateOf(false)
+ override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+  lastTouch = SystemClock.elapsedRealtime()
+  when (event.actionMasked) {
+   MotionEvent.ACTION_DOWN -> touching = true
+   MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching = false
+  }
+  return super.dispatchTouchEvent(event)
+ }
+ override fun onPause() {
+  activityResumed = false
+  touching = false
+  super.onPause()
+ }
+ override fun onResume() {
+  super.onResume()
+  activityResumed = true
+  lastTouch = SystemClock.elapsedRealtime()
+ }
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
   setContent {
@@ -93,7 +148,7 @@ class MainActivity : ComponentActivity() {
    val systemDark = isSystemInDarkTheme()
    val dark = preferences.theme == "dark" || (preferences.theme == "system" && systemDark)
    MaterialTheme(colorScheme = if (dark) VexaDesign.darkScheme() else VexaDesign.lightScheme()) {
-    DriverScreen()
+    DriverScreen(lastTouch = lastTouch, touching = touching, activityResumed = activityResumed)
    }
   }
  }
@@ -263,17 +318,18 @@ private fun DriverSignalGlyph(color: Color) {
 }
 
 @Composable
-fun DriverScreen() {
+fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResumed: Boolean = true) {
  val context = androidx.compose.ui.platform.LocalContext.current
+ val preview = BuildConfig.DEBUG && BuildConfig.VEXA_PREVIEW
  var login by remember { mutableStateOf("") }
  var password by remember { mutableStateOf("") }
 
  var authorized by remember {
-  mutableStateOf(DriverApiClient.getAccessToken() != null)
+  mutableStateOf(preview || DriverApiClient.getAccessToken() != null)
  }
 
  var initialSessionRestorePending by remember {
-  mutableStateOf(DriverApiClient.getAccessToken() != null)
+  mutableStateOf(!preview && DriverApiClient.getAccessToken() != null)
  }
 
  var loading by remember { mutableStateOf(false) }
@@ -281,7 +337,7 @@ fun DriverScreen() {
  // Visual break mode is session-local; the server's is_online flag is authoritative.
  var onBreak by remember { mutableStateOf(false) }
 
- var driverName by remember { mutableStateOf("Водитель") }
+ var driverName by remember { mutableStateOf(if (preview) "Тестовый водитель" else "Водитель") }
  var phone by remember { mutableStateOf("") }
  var cityName by remember { mutableStateOf("Оболенск") }
  var branchName by remember { mutableStateOf("") }
@@ -311,21 +367,31 @@ fun DriverScreen() {
  var driverPreferences by remember(context) {
   mutableStateOf(DriverPreferences.load(context))
  }
- var settingsOpen by remember { mutableStateOf(false) }
- BackHandler(enabled = settingsOpen) { settingsOpen = false }
+  var mainTab by remember { mutableStateOf(0) }
+  var mapGuidanceActive by remember { mutableStateOf(false) }
+  val mapTab = mainTab == 2
+  var supportOpen by remember { mutableStateOf(false) }
+  var shiftClock by remember { mutableStateOf(DriverShiftClock()) }
+  LaunchedEffect(authorized, online, onBreak) {
+   shiftClock = shiftClock.transition(authorized, online, onBreak, SystemClock.elapsedRealtime(), System.currentTimeMillis())
+  }
+  LaunchedEffect(mainTab) { if (mainTab != 2) mapGuidanceActive = false }
+  var settingsReturnTab by remember { mutableStateOf(0) }
+  BackHandler(enabled = mainTab != 0) { mainTab = if (mainTab == 5) settingsReturnTab else 0 }
  fun updatePreferences(next: DriverPreferences.State) {
   driverPreferences = next
   DriverPreferences.save(context, next)
  }
 
  DriverGpsReporter(
-  enabled = authorized,
+  enabled = authorized && !preview,
   onMessage = { message ->
    infoMessage = message
   }
  )
 
  LaunchedEffect(context, authorized) {
+  if (preview) return@LaunchedEffect
   val healthPrefs = context.getSharedPreferences(
    DriverLocationService.STATUS_PREFS,
    Context.MODE_PRIVATE
@@ -369,7 +435,7 @@ fun DriverScreen() {
  }
 
  LaunchedEffect(authorized, online) {
-  if (!authorized || !online) {
+  if (preview || !authorized || !online) {
    currentOffer = null
    offerDeadlineMillis = 0L
    offerSecondsLeft = 0
@@ -483,6 +549,7 @@ fun DriverScreen() {
  val cardColor = if (dark) VexaDesign.surfaceDark else VexaDesign.lightSurface
 
  fun loadDriverData() {
+  if (preview) return
   loading = true
   errorMessage = ""
 
@@ -566,6 +633,7 @@ fun DriverScreen() {
  }
 
  fun changeOnlineStatus(value: Boolean, startBreak: Boolean = false) {
+  if (preview) return
   if (loading) return
 
   loading = true
@@ -604,6 +672,7 @@ fun DriverScreen() {
  }
 
  fun refreshOrders(announce: Boolean = true) {
+  if (preview) return
   if (loading) return
 
   loading = true
@@ -637,7 +706,46 @@ fun DriverScreen() {
   )
  }
 
+ LaunchedEffect(authorized) {
+  if (!authorized || preview) return@LaunchedEffect
+  DriverOrderOverlayEvents.revision.collect { revision ->
+   if (revision > 0L) refreshOrders(announce = false)
+  }
+ }
+
+ // One-shot event shared by in-app acceptance and the overlay service. Do not relaunch
+ // on polling or recomposition; only process while the Activity is resumed.
+ val acceptedEvent by DriverAcceptedOrder.pending.collectAsState()
+ LaunchedEffect(authorized, activityResumed, acceptedEvent) {
+  val event = acceptedEvent ?: return@LaunchedEffect
+  if (!authorized || preview || !activityResumed) return@LaunchedEffect
+  if (!DriverAcceptedOrder.take(event)) return@LaunchedEffect
+  DriverAcceptedOrder.clearNotification(context)
+  if (event.session != DriverApiClient.getAccessToken()) return@LaunchedEffect
+  if (SystemClock.elapsedRealtime() - event.createdAt !in 0L..120_000L) {
+   refreshOrders(announce = false)
+   return@LaunchedEffect
+  }
+  val order = event.order
+  val id = order.optString("id")
+  orders = listOf(order) + orders.filterNot { it.optString("id") == id }
+  currentOffer?.let { lastResolvedOfferId = it.optString("offer_id") }
+  currentOffer = null
+  offerDeadlineMillis = 0L
+  offerSecondsLeft = 0
+  mainTab = 2
+  infoMessage = "Заказ принят · маршрут к пассажиру"
+  val choice = DriverNavigator.load(context)
+  val pickup = order.optJSONObject("pickup")
+  val lat = pickup?.optDouble("latitude", Double.NaN) ?: Double.NaN
+  val lon = pickup?.optDouble("longitude", Double.NaN) ?: Double.NaN
+  if (choice != DriverNavigator.BUILTIN && !choice.launch(context, lat, lon)) {
+   infoMessage = "${choice.title} недоступен · маршрут в VEXA MAP"
+  }
+ }
+
  fun respondToOffer(accept: Boolean) {
+  if (preview) return
   val offer = currentOffer ?: return
   if (offerActionInProgress) return
 
@@ -647,6 +755,8 @@ fun DriverScreen() {
    return
   }
 
+  val actionSession = DriverApiClient.getAccessToken()
+  val offeredOrderId = offer.optJSONObject("order")?.optString("id").orEmpty()
   offerActionInProgress = true
   errorMessage = ""
 
@@ -666,6 +776,7 @@ fun DriverScreen() {
      return@runApiCall
     }
 
+    if (actionSession != DriverApiClient.getAccessToken()) return@runApiCall
     val response = result as JSONObject
     val failed = !response.optBoolean("success", true) ||
      response.optBoolean("expired", false) ||
@@ -687,8 +798,10 @@ fun DriverScreen() {
      offerSecondsLeft = 0
 
      if (accept) {
-      infoMessage = "Заказ принят. Загружаем карточку поездки"
-      refreshOrders()
+      if (!DriverAcceptedOrder.publish(response, offeredOrderId, actionSession)) {
+       infoMessage = "Проверяем подтверждение заказа"
+       refreshOrders()
+      }
      } else {
       infoMessage = "Вы отказались от заказа"
      }
@@ -698,10 +811,12 @@ fun DriverScreen() {
  }
 
  fun advanceOrder(order: JSONObject) {
+  if (preview) return
   if (loading) return
 
   val orderId = order.optString("id")
   val currentStatus = order.optString("status")
+  val statusSession = DriverApiClient.getAccessToken()
 
   val nextStatus = when (currentStatus) {
    "assigned" -> "arrived"
@@ -728,6 +843,7 @@ fun DriverScreen() {
    },
    onResult = { result, error ->
     loading = false
+    if (statusSession != DriverApiClient.getAccessToken()) return@runApiCall
 
     if (error != null) {
      errorMessage = error
@@ -735,6 +851,15 @@ fun DriverScreen() {
      refreshOrders(announce = false)
     } else {
      val data = result as Pair<*, *>
+     val statusResponse = data.first as? JSONObject
+     val confirmedOrder = statusResponse?.optJSONObject("order")?.takeIf {
+      statusResponse?.optBoolean("success", false) == true && it.optString("id") == orderId && it.optString("status") == nextStatus
+     }
+     if (confirmedOrder != null) {
+      orders = orders.filterNot { it.optString("id") == orderId }
+      if (nextStatus != "completed") orders = listOf(confirmedOrder) + orders
+      if (nextStatus == "in_progress") mainTab = 2
+     }
      val wallet = data.second as? JSONObject
      if (wallet != null) {
       walletBalanceKopecks = wallet.optLong("balance_kopecks", 0L)
@@ -880,152 +1005,153 @@ fun DriverScreen() {
       )
      }
     }
-   } else if (settingsOpen) {
+   } else {
+    val canBreak = DriverDutyRules.canStartBreak(orders.map { it.optString("status") }, currentOffer != null)
+    val activeOrder = orders.firstOrNull { it.optString("status") in setOf("assigned", "arrived", "in_progress") }
+    Scaffold(
+     modifier = Modifier.fillMaxSize(),
+     containerColor = backgroundColor,
+     bottomBar = {
+      NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+       val labels = listOf("Смена", "Заказы", "Навигатор", "Деньги", "Профиль")
+       val icons = listOf(Icons.Default.AccessTime, Icons.Default.List, Icons.Default.Navigation, Icons.Default.AccountBalanceWallet, Icons.Default.Person)
+       labels.forEachIndexed { index, label ->
+        NavigationBarItem(selected = mainTab == index, onClick = { mainTab = index }, icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(28.dp)) },
+         label = { Text(label, fontSize = 9.sp, maxLines = 1, softWrap = false) },
+         colors = NavigationBarItemDefaults.colors(
+          selectedIconColor = when (index) { 1 -> MaterialTheme.colorScheme.secondary; 3 -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.primary },
+          selectedTextColor = when (index) { 1 -> MaterialTheme.colorScheme.secondary; 3 -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.primary },
+          unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+          unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+          indicatorColor = when (index) { 1 -> MaterialTheme.colorScheme.secondaryContainer; 3 -> MaterialTheme.colorScheme.tertiaryContainer; else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.13f) }))
+       }
+      }
+     }
+    ) { innerPadding ->
+     val settingsMenu: @Composable () -> Unit = {
+       var headerMenu by remember { mutableStateOf(false) }
+       Box {
+        IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.Settings, contentDescription = "Настройки", tint = if (mapTab) Color(0xFFE89A48) else MaterialTheme.colorScheme.secondary, modifier = Modifier.size(26.dp)) }
+        DropdownMenu(expanded = headerMenu, onDismissRequest = { headerMenu = false }) {
+         DropdownMenuItem(text = { Text("Настройки") }, onClick = { headerMenu = false; settingsReturnTab = mainTab; mainTab = 5 })
+         DropdownMenuItem(text = { Text("Служба поддержки") }, onClick = { headerMenu = false; supportOpen = true })
+         DropdownMenuItem(text = { Text("Диагностика") }, onClick = {
+          headerMenu = false
+          selectedStatusDetails = "Диагностика VEXA" to "GPS сервера: ${if (gpsHealthy) "OK" else "не подтверждён"}\nСервер: ${if (serverHealthy) "OK" else "не подтверждён"}\nАвторизация: ${if (authHealthy) "OK" else "не подтверждена"}"
+         })
+        }
+       }
+     }
+     Column(Modifier.fillMaxSize().padding(innerPadding)) {
+      AnimatedVisibility(visible = mainTab != 5 && !mapTab,
+       enter = fadeIn(tween(250)) + expandVertically(tween(250)),
+       exit = fadeOut(tween(350)) + shrinkVertically(tween(350))) {
+       Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+       Column(Modifier.weight(1f)) {
+        Text("VEXA", color = VexaTeal, fontWeight = FontWeight.ExtraBold, fontSize = 25.sp, letterSpacing = 2.sp)
+        Text(if (preview) "ВОДИТЕЛЬ · DEBUG" else "ВОДИТЕЛЬ", color = secondaryText, fontSize = 9.sp, letterSpacing = 1.sp)
+       }
+       DriverLineBadge(online)
+       settingsMenu()
+      }
+      }
+      if (mainTab == 2) {
+       Box(Modifier.fillMaxWidth().weight(1f)) {
+        DriverHomeMapCard(cityName = cityName, followGps = driverPreferences.followGps, activeOrder = activeOrder,
+         modifier = Modifier.fillMaxSize(), onGuidanceChanged = { mapGuidanceActive = it })
+        // Floating controls do not reserve vertical space above the map.
+        Surface(modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 8.dp),
+         shape = RoundedCornerShape(24.dp), color = Color(0xE820262C)) {
+         Row(verticalAlignment = Alignment.CenterVertically) {
+          DriverMapLineLamp(online = online)
+          settingsMenu()
+         }
+        }
+       }
+       if (currentOffer != null && online) {
+        val offer = currentOffer!!
+        val offerOrder = offer.optJSONObject("order") ?: JSONObject()
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp), shape = RoundedCornerShape(12.dp),
+         color = MaterialTheme.colorScheme.surfaceVariant) {
+         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text("Новый заказ · $offerSecondsLeft сек. · ${driverOrderFare(offerOrder)} ₽", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+          Text(offerOrder.optJSONObject("pickup")?.optString("address") ?: "Адрес подачи не указан", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+          Text(offerOrder.optJSONObject("destination")?.optString("address") ?: "Адрес назначения не указан", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+          val offerRequirements = driverOrderRequirements(offerOrder).joinToString(" · ")
+          if (offerRequirements.isNotBlank()) Text(offerRequirements, fontSize = 12.sp,
+           color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+          Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+           OutlinedButton(onClick = { respondToOffer(false) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Отказаться", fontSize = 12.sp) }
+           Button(onClick = { respondToOffer(true) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Принять", fontSize = 12.sp) }
+          }
+         }
+        }
+       }
+       if (activeOrder != null) {
+        Button(onClick = { mainTab = 1 }, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) { Text("Активный заказ · открыть") }
+       }
+       if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
+       if (errorMessage.isNotBlank() || offerPollStatusMessage.isNotBlank() || infoMessage.isNotBlank()) {
+        TextButton(onClick = { selectedStatusDetails = "Состояние VEXA" to listOf(errorMessage, offerPollStatusMessage, infoMessage).filter { it.isNotBlank() }.joinToString("\n") },
+         modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+         Text(errorMessage.ifBlank { offerPollStatusMessage.ifBlank { infoMessage } }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+        }
+       }
+       } else if (mainTab == 0) {
+        DriverShiftScreen(
+         preview = preview, online = online, onBreak = onBreak, loading = loading,
+         canBreak = canBreak, clock = shiftClock, city = cityName, rating = rating,
+         activeCount = orders.count { it.optString("status") in setOf("assigned", "arrived", "in_progress") },
+         offerSeconds = if (online && currentOffer != null) offerSecondsLeft else 0,
+         balance = walletBalanceKopecks,
+         statusMessage = errorMessage.ifBlank { offerPollStatusMessage.ifBlank { infoMessage } },
+         onToggle = {
+          if (preview) { online = !online; onBreak = false } else changeOnlineStatus(!online)
+         },
+         onBreakToggle = { if (onBreak) changeOnlineStatus(true) else if (canBreak) changeOnlineStatus(false, true) },
+         onOrders = { mainTab = 1 }, onNavigate = { mainTab = 2 }
+        )
+       } else if (mainTab == 4) {
+       DriverProfileScreen(driverName, phone, cityName, vehicleDescription, branchName, rating)
+      } else if (mainTab == 5) {
     DriverSettingsScreen(
      value = driverPreferences,
      onValueChange = ::updatePreferences,
-     onBack = { settingsOpen = false },
+     onBack = { mainTab = settingsReturnTab },
      onLogout = {
       DriverApiClient.clearAccessToken()
       DriverLocationService.stop(context)
       authorized = false
+      supportOpen = false
       online = false
       onBreak = false
       orders = emptyList()
-      settingsOpen = false
+      mainTab = 0
       errorMessage = ""
       infoMessage = "Вы вышли из профиля"
      },
      driverName = driverName,
      phone = phone,
      cityName = cityName,
-     vehicleDescription = vehicleDescription
+     vehicleDescription = vehicleDescription,
+     branchName = branchName, rating = rating
     )
-   } else {
-    LazyColumn(
-     modifier = Modifier
-      .fillMaxSize()
-      .padding(horizontal = 16.dp),
-     verticalArrangement = Arrangement.spacedBy(14.dp),
-     contentPadding = PaddingValues(
-      top = 16.dp,
-      bottom = 30.dp
-     )
-    ) {
-     item {
-      Row(
-       modifier = Modifier.fillMaxWidth(),
-       horizontalArrangement = Arrangement.spacedBy(4.dp),
-       verticalAlignment = Alignment.CenterVertically
-      ) {
-       IconButton(
-        onClick = {
-         selectedStatusDetails = Pair(
-          "GPS",
-          when {
-           gpsHealthy -> "GPS работает. Последние координаты успешно передаются серверу VEXA."
-           !online -> "Водитель не на линии. Передача координат остановлена."
-           else -> "GPS недоступен или передача координат не подтверждена. Проверьте разрешение на местоположение и настройки геолокации."
+      } else if (mainTab == 3) {
+       Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Деньги", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        if (preview) {
+         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+          Column(Modifier.padding(16.dp)) {
+           Text("Демонстрационный баланс", color = secondaryText, fontSize = 13.sp)
+           DriverMoneyAmount("0 ₽", dark)
           }
-         )
-        },
-        modifier = Modifier.size(40.dp)
-       ) {
-        DriverSatelliteGlyph(
-         color = if (gpsHealthy) VexaTeal else VexaRed
-        )
+         }
+         Text("Тестовый режим. Реальные финансовые операции отключены.")
+         OutlinedButton(onClick = { selectedStatusDetails = "Выплаты" to "В тестовой сборке деньги не выводятся." }) { Text("О выплатах") }
+        } else DriverFinancePanel(dark = dark, foregroundColor = foregroundColor, secondaryText = secondaryText)
        }
-
-       IconButton(
-        onClick = {
-         selectedStatusDetails = Pair(
-          "Связь с сервером",
-          if (serverHealthy) {
-           "Соединение с сервером VEXA подтверждено."
-          } else {
-           "Нет подтверждённого соединения с сервером VEXA. Приложение продолжит проверять связь автоматически."
-          }
-         )
-        },
-        modifier = Modifier.size(40.dp)
-       ) {
-        DriverSignalGlyph(
-         color = if (serverHealthy) VexaTeal else VexaRed
-        )
-       }
-
-       IconButton(
-        onClick = {
-         selectedStatusDetails = Pair(
-          "Авторизация",
-          if (authHealthy) {
-           "Авторизация водителя подтверждена сервером VEXA."
-          } else {
-           "Авторизация не подтверждена. Проверьте вход в профиль водителя."
-          }
-         )
-        },
-        modifier = Modifier.size(40.dp)
-       ) {
-        DriverKeyGlyph(
-         color = if (authHealthy) VexaTeal else VexaRed
-        )
-       }
-      }
-     }
-
-     item {
-      Row(
-       modifier = Modifier
-        .fillMaxWidth()
-        .padding(vertical = 4.dp),
-       verticalAlignment = Alignment.CenterVertically
-      ) {
-       Column {
-        Text(
-         text = "VEXA",
-         color = VexaTeal,
-         fontSize = 27.sp,
-         fontWeight = FontWeight.ExtraBold,
-         letterSpacing = 2.sp
-        )
-        Text(
-         text = "ВОДИТЕЛЬ",
-         color = secondaryText,
-         fontSize = 10.sp,
-         fontWeight = FontWeight.Bold,
-         letterSpacing = 3.sp
-        )
-       }
-
-       Spacer(Modifier.weight(1f))
-
-       Surface(
-        color = if (online) {
-         VexaTeal.copy(alpha = 0.16f)
-        } else {
-         Color.Gray.copy(alpha = 0.14f)
-        },
-        shape = RoundedCornerShape(50)
-       ) {
-        Text(
-         text = if (online) "● НА ЛИНИИ" else "● НЕ НА ЛИНИИ",
-         modifier = Modifier.padding(
-          horizontal = 12.dp,
-          vertical = 8.dp
-         ),
-         color = if (online) VexaTeal else secondaryText,
-         fontSize = 10.sp,
-         fontWeight = FontWeight.Bold
-        )
-       }
-
-       IconButton(onClick = { settingsOpen = true }) {
-        Icon(Icons.Default.MoreVert, contentDescription = "Настройки VEXA Driver", tint = foregroundColor)
-       }
-      }
-     }
-
+      } else {
+       LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
      if (currentOffer != null && online) {
       item {
        val offer = currentOffer!!
@@ -1040,7 +1166,7 @@ fun DriverScreen() {
         "public_number",
         order.optString("id", "—")
        )
-       val price = order.optString("price_rub", "")
+       val price = driverOrderFare(order)
        val distanceMeters = offer.optInt("distance_to_pickup_meters", -1)
        val distanceText = when {
         distanceMeters < 0 -> ""
@@ -1102,6 +1228,12 @@ fun DriverScreen() {
          else Color.Black.copy(alpha = 0.06f)
         )
 
+        driverOrderRequirements(order).forEach { requirement ->
+         Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        if (!order.isNull("comment") && order.optString("comment").isNotBlank()) {
+         Text("Подача: ${order.optString("comment")}", color = secondaryText, fontSize = 12.sp)
+        }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
          Text(
           text = "ОТКУДА",
@@ -1193,240 +1325,6 @@ fun DriverScreen() {
       }
      }
 
-     item {
-      DriverHomeMapCard(
-       cityName = cityName,
-       followGps = driverPreferences.followGps,
-       activeOrder = orders.firstOrNull { order ->
-        order.optString("status") in setOf("assigned", "arrived", "in_progress")
-       }
-      )
-     }
-
-     item {
-      VexaCard(dark = dark) {
-       Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-       ) {
-        Column(
-         modifier = Modifier.weight(1f),
-         verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-         Text(
-          text = driverName,
-          color = foregroundColor,
-          fontSize = 21.sp,
-          fontWeight = FontWeight.Bold
-         )
-
-         if (phone.isNotBlank()) {
-          Text(
-           text = phone,
-           color = secondaryText,
-           fontSize = 13.sp
-          )
-         }
-
-         Text(
-          text = "Город: $cityName",
-          color = secondaryText,
-          fontSize = 12.sp
-         )
-
-         if (branchName.isNotBlank()) {
-          Text(
-           text = "Филиал: $branchName",
-           color = secondaryText,
-           fontSize = 12.sp
-          )
-         }
-        }
-
-        if (rating.isNotBlank()) {
-         Surface(
-          color = VexaTeal.copy(alpha = 0.14f),
-          shape = RoundedCornerShape(16.dp)
-         ) {
-          Column(
-           modifier = Modifier.padding(
-            horizontal = 14.dp,
-            vertical = 10.dp
-           ),
-           horizontalAlignment = Alignment.CenterHorizontally
-          ) {
-           Text(
-            text = "★",
-            color = VexaTeal,
-            fontSize = 19.sp
-           )
-           Text(
-            text = rating,
-            color = foregroundColor,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
-           )
-           Text(
-            text = "РЕЙТИНГ",
-            color = secondaryText,
-            fontSize = 8.sp
-           )
-          }
-         }
-        }
-       }
-
-       HorizontalDivider(
-        color = if (dark) Color.White.copy(alpha = 0.08f)
-        else Color.Black.copy(alpha = 0.06f)
-       )
-
-       Text(
-        text = vehicleDescription,
-        color = foregroundColor,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Medium
-       )
-      }
-     }
-
-     item {
-      VexaCard(dark = dark) {
-       Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-       ) {
-        Text(
-         text = "ТЕКУЩИЙ БАЛАНС",
-         color = secondaryText,
-         fontSize = 11.sp,
-         fontWeight = FontWeight.Bold,
-         letterSpacing = 1.sp
-        )
-        Text(
-         text = walletBalanceKopecks?.let { "${formatWalletRubles(it)} ₽" } ?: "—",
-         color = if (dark) VexaTeal else Color(0xFF087F75),
-         fontSize = 32.sp,
-         fontWeight = FontWeight.ExtraBold
-        )
-        Text(
-         text = walletAvailableKopecks?.let {
-          "Доступно к выводу: ${formatWalletRubles(it)} ₽"
-         } ?: "Доступно к выводу: —",
-         color = secondaryText,
-         fontSize = 12.sp
-        )
-       }
-      }
-     }
-
-     item {
-      VexaCard(dark = dark) {
-       Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-       ) {
-        Column(
-         modifier = Modifier.weight(1f),
-         verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-         Text(
-          text = "Финансы",
-          color = foregroundColor,
-          fontSize = 17.sp,
-          fontWeight = FontWeight.Bold
-         )
-         Text(
-          text = "Баланс, заработок, комиссия и история операций",
-          color = secondaryText,
-          fontSize = 11.sp
-         )
-        }
-
-        Button(
-         onClick = {
-          context.startActivity(
-           Intent(context, DriverFinanceActivity::class.java)
-          )
-         },
-         modifier = Modifier.height(48.dp),
-         shape = RoundedCornerShape(14.dp),
-         colors = ButtonDefaults.buttonColors(
-          containerColor = VexaTeal,
-          contentColor = VexaInk
-         )
-        ) {
-         Text(
-          text = "ДЕНЬГИ",
-          fontSize = 13.sp,
-          fontWeight = FontWeight.ExtraBold,
-          letterSpacing = 0.6.sp
-         )
-        }
-       }
-      }
-     }
-
-     item {
-      VexaCard(dark = dark) {
-       val canBreak = DriverDutyRules.canStartBreak(
-        orders.map { it.optString("status") }, currentOffer != null
-       )
-       Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-       ) {
-        Column(
-         modifier = Modifier.weight(1f),
-         verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-         Text(
-          text = if (online) "Вы на линии" else "Вы не на линии",
-          color = foregroundColor,
-          fontSize = 18.sp,
-          fontWeight = FontWeight.Bold
-         )
-
-         Text(
-          text = if (online) {
-           "Вы доступны для получения заказов"
-          } else {
-           "Включите режим, чтобы получать заказы"
-          },
-          color = secondaryText,
-          fontSize = 11.sp
-         )
-        }
-
-        Switch(
-         checked = online,
-         onCheckedChange = { changeOnlineStatus(it) },
-         enabled = !loading && (!online || canBreak),
-         colors = SwitchDefaults.colors(
-          checkedThumbColor = Color.White,
-          checkedTrackColor = VexaTeal,
-          uncheckedThumbColor = Color.White,
-          uncheckedTrackColor = Color.Gray
-         )
-        )
-       }
-        if (online || onBreak) {
-         OutlinedButton(
-          onClick = {
-           if (onBreak) changeOnlineStatus(true)
-           else if (canBreak) changeOnlineStatus(false, startBreak = true)
-          },
-          enabled = !loading && (onBreak || canBreak),
-          modifier = Modifier.fillMaxWidth()
-         ) { Text(if (onBreak) "Вернуться на линию" else "Перерыв") }
-         if (online && !canBreak) {
-          Text("Перерыв недоступен во время заказа или активного предложения",
-           color = secondaryText, fontSize = 11.sp)
-         }
-        }
-      }
-     }
-
      if (offerPollStatusMessage.isNotBlank() && online) {
       item {
        Surface(
@@ -1465,9 +1363,9 @@ fun DriverScreen() {
 
        Spacer(Modifier.weight(1f))
 
-       TextButton(
+       OutlinedButton(
         onClick = { refreshOrders() },
-        enabled = !loading
+        enabled = !preview && !loading
        ) {
         Text("Обновить", color = VexaTeal)
        }
@@ -1546,7 +1444,7 @@ fun DriverScreen() {
         else -> null
        }
 
-       val price = order.optString("price_rub", "")
+       val price = driverOrderFare(order)
 
        VexaCard(dark = dark) {
         Row(
@@ -1599,7 +1497,10 @@ fun DriverScreen() {
           fontSize = 14.sp,
           fontWeight = FontWeight.Medium
          )
-         val pickupInstructions = order.optString("comment").trim()
+         driverOrderRequirements(order).forEach { requirement ->
+          Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+         }
+         val pickupInstructions = if (order.isNull("comment")) "" else order.optString("comment").trim()
          if (pickupInstructions.isNotBlank()) {
           Text("Ориентир / комментарий: $pickupInstructions",
            color = secondaryText, fontSize = 12.sp)
@@ -1750,17 +1651,13 @@ fun DriverScreen() {
       }
      }
 
-     item {
-      Text(
-       text = "VEXA Driver · $cityName",
-       modifier = Modifier
-        .fillMaxWidth()
-        .padding(top = 8.dp),
-       color = secondaryText,
-       fontSize = 10.sp
-      )
+       }
+      }
      }
     }
+   }
+   if (supportOpen && authorized) {
+    DriverSupportDialog(onDismiss = { supportOpen = false })
    }
    if (selectedStatusDetails != null) {
     val details = selectedStatusDetails!!
