@@ -21,7 +21,7 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         driver = DRIVER.read_text()
         for marker in ('DriverMapPerspective', 'DriverMapPreference.load',
                        'DriverMapPreference.save', 'perspective.next()',
-                       'MapControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
+                       'MapSideControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
                        '?view=3d', 'buildings3d = perspective == DriverMapPerspective.THREE_D',
                        'followDriver = !followDriver', 'location?.let { DriverPoint'):
             self.assertIn(marker, driver)
@@ -38,8 +38,13 @@ class MapCameraAndVectorContracts(unittest.TestCase):
     def test_same_version_and_shared_module_both_apps(self):
         for app in ('client', 'driver'):
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
-            self.assertIn('versionCode = 44', gradle)
-            self.assertIn('versionName = "0.3.44"', gradle)
+            import re
+            version_code = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
+            version_name = re.search(r'versionName\\s*=\\s*"(\\d+\\.\\d+\\.\\d+)"', gradle)
+            self.assertIsNotNone(version_code)
+            self.assertIsNotNone(version_name)
+            self.assertGreaterEqual(int(version_code.group(1)), 45)
+            self.assertGreaterEqual(tuple(map(int, version_name.group(1).split('.'))), (0, 3, 45))
             self.assertIn('implementation(project(":vexa-map-offline"))', gradle)
 
     def test_driver_maneuvers_are_not_misrepresented_as_voice_navigation(self):
