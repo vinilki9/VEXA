@@ -80,5 +80,8 @@ def test_android_driver_invalidates_offer_cache_on_actions_and_account_switch():
     assert 'clearCachedOrderOffers()' in source.split('fun setAccessToken(token: String)')[1].split('fun getAccessToken()')[0]
     for action in ('acceptOrderOffer', 'rejectOrderOffer'):
         body = source.split('fun ' + action + '(')[1].split('fun ', 1)[0]
-        assert 'finally' in body
-        assert 'clearCachedOrderOffers()' in body
+        assert 'respondToOrderOffer(offerId,' in body
+    shared = source.split('private fun respondToOrderOffer(')[1].split('fun getOrder(', 1)[0]
+    assert 'finally' in shared
+    assert 'clearCachedOrderOffers()' in shared
+    assert 'offerActionGate.finish(offerId, confirmed)' in shared
