@@ -1056,19 +1056,7 @@ fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResume
       }
       }
       if (mainTab == 2) {
-       Box(Modifier.fillMaxWidth().weight(1f)) {
-        DriverHomeMapCard(cityName = cityName, followGps = driverPreferences.followGps, activeOrder = activeOrder,
-         modifier = Modifier.fillMaxSize(), onGuidanceChanged = { mapGuidanceActive = it })
-        // Floating controls do not reserve vertical space above the map.
-        Surface(modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 8.dp),
-         shape = RoundedCornerShape(24.dp), color = Color(0xE820262C)) {
-         Row(verticalAlignment = Alignment.CenterVertically) {
-          DriverMapLineLamp(online = online)
-          settingsMenu()
-         }
-        }
-       }
-       if (currentOffer != null && online) {
+       Box(Modifier.fillMaxWidth().weight(1f)) {       if (currentOffer != null && online) {
         val offer = currentOffer!!
         val offerOrder = offer.optJSONObject("order") ?: JSONObject()
         Surface(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp), shape = RoundedCornerShape(12.dp),
@@ -1084,6 +1072,18 @@ fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResume
            OutlinedButton(onClick = { respondToOffer(false) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Отказаться", fontSize = 12.sp) }
            Button(onClick = { respondToOffer(true) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Принять", fontSize = 12.sp) }
           }
+         }
+        }
+       }
+
+        DriverHomeMapCard(cityName = cityName, followGps = driverPreferences.followGps, activeOrder = activeOrder,
+         modifier = Modifier.fillMaxSize(), onGuidanceChanged = { mapGuidanceActive = it })
+        // Floating controls do not reserve vertical space above the map.
+        Surface(modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 8.dp),
+         shape = RoundedCornerShape(24.dp), color = Color(0xE820262C)) {
+         Row(verticalAlignment = Alignment.CenterVertically) {
+          DriverMapLineLamp(online = online)
+          settingsMenu()
          }
         }
        }
