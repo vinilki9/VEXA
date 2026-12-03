@@ -80,6 +80,26 @@ jobs:
           docker build --pull -f platform-admin/Dockerfile -t "vexa-platform-admin:$GITHUB_SHA" platform-admin
           docker build --pull -f VEXA_MAP/Dockerfile -t "vexa-map:$GITHUB_SHA" VEXA_MAP
 
+      - name: Package tested Docker images
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+        run: |
+          set -Eeuo pipefail
+          docker save \
+            "vexa-backend:$GITHUB_SHA" \
+            "vexa-dispatcher:$GITHUB_SHA" \
+            "vexa-platform-admin:$GITHUB_SHA" \
+            "vexa-map:$GITHUB_SHA" \
+            | gzip -1 > vexa-images.tar.gz
+
+      - name: Upload tested Docker images
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexa-images-${{ github.sha }}
+          path: vexa-images.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Fresh PostgreSQL migrations and service smoke test
         env:
           PYTHONPATH: backend
@@ -138,7 +158,12 @@ jobs:
     environment: production
 
     steps:
-      - name: Deploy tested commit to VPS
+      - name: Download tested Docker images
+        uses: actions/download-artifact@v4
+        with:
+          name: vexa-images-${{ github.sha }}
+
+      - name: Transfer tested images and deploy
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -157,9 +182,23 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
 
+          gzip -dc vexa-images.tar.gz | docker load
+
+          docker save \
+            "vexa-backend:$GITHUB_SHA" \
+            "vexa-dispatcher:$GITHUB_SHA" \
+            "vexa-platform-admin:$GITHUB_SHA" \
+            "vexa-map:$GITHUB_SHA" \
+            | gzip -1 \
+            | ssh -i ~/.ssh/vexa_deploy \
+                -o IdentitiesOnly=yes \
+                -o BatchMode=yes \
+                -o StrictHostKeyChecking=yes \
+                "$VPS_USER@$VPS_HOST" 'gzip -dc | docker load'
+
           ssh -i ~/.ssh/vexa_deploy \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            "/opt/vexa/deploy.sh '$GITHUB_SHA'"
+            "/opt/vexa-deploy/deploy_vps.sh '$GITHUB_SHA'"
