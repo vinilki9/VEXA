@@ -136,57 +136,31 @@ def order_to_response(order: Order, city: City) -> dict:
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
         # Зафиксированный снимок динамического ценообразования.
-        "dynamic_pricing_settings_id": (
-            order.dynamic_pricing_settings_id
-        ),
-        "dynamic_pricing_multiplier": (
-            order.dynamic_pricing_multiplier
-        ),
-        "dynamic_driver_distance_km": (
-            order.dynamic_driver_distance_km
-        ),
-        "fare_dynamic_adjustment_kopecks": (
-            order.fare_dynamic_adjustment_kopecks
-        ),
-        "dynamic_pricing_breakdown": (
-            order.dynamic_pricing_breakdown
-        ),
+        "dynamic_pricing_settings_id": getattr(order, "dynamic_pricing_settings_id", None),
+        "dynamic_pricing_multiplier": getattr(order, "dynamic_pricing_multiplier", None),
+        "dynamic_driver_distance_km": getattr(order, "dynamic_driver_distance_km", None),
+        "fare_dynamic_adjustment_kopecks": getattr(order, "fare_dynamic_adjustment_kopecks", None),
+        "dynamic_pricing_breakdown": getattr(order, "dynamic_pricing_breakdown", None),
         # Основная расшифровка стоимости.
-        "fare_base_price_kopecks": (
-            order.fare_base_price_kopecks
-        ),
-        "fare_distance_price_kopecks": (
-            order.fare_distance_price_kopecks
-        ),
-        "fare_time_price_kopecks": (
-            order.fare_time_price_kopecks
-        ),
-        "fare_limit_adjustment_kopecks": (
-            order.fare_limit_adjustment_kopecks
-        ),
+        "fare_base_price_kopecks": getattr(order, "fare_base_price_kopecks", None),
+        "fare_distance_price_kopecks": getattr(order, "fare_distance_price_kopecks", None),
+        "fare_time_price_kopecks": getattr(order, "fare_time_price_kopecks", None),
+        "fare_limit_adjustment_kopecks": getattr(order, "fare_limit_adjustment_kopecks", None),
 
         # Выбранные дополнительные услуги.
-        "child_seat": order.child_seat,
-        "animal_transport": order.animal_transport,
+        "child_seat": getattr(order, "child_seat", False),
+        "animal_transport": getattr(order, "animal_transport", False),
 
         # Параметры грузового заказа.
-        "cargo_vehicle": order.cargo_vehicle,
-        "cargo_description": order.cargo_description,
-        "cargo_loaders": order.cargo_loaders,
+        "cargo_vehicle": getattr(order, "cargo_vehicle", None),
+        "cargo_description": getattr(order, "cargo_description", None),
+        "cargo_loaders": getattr(order, "cargo_loaders", 0),
 
         # Снимок стоимости дополнительных услуг.
-        "child_seat_surcharge_kopecks": (
-            order.child_seat_surcharge_kopecks
-        ),
-        "animal_transport_surcharge_kopecks": (
-            order.animal_transport_surcharge_kopecks
-        ),
-        "cargo_vehicle_surcharge_kopecks": (
-            order.cargo_vehicle_surcharge_kopecks
-        ),
-        "cargo_loaders_surcharge_kopecks": (
-            order.cargo_loaders_surcharge_kopecks
-        ),
+        "child_seat_surcharge_kopecks": getattr(order, "child_seat_surcharge_kopecks", None),
+        "animal_transport_surcharge_kopecks": getattr(order, "animal_transport_surcharge_kopecks", None),
+        "cargo_vehicle_surcharge_kopecks": getattr(order, "cargo_vehicle_surcharge_kopecks", None),
+        "cargo_loaders_surcharge_kopecks": getattr(order, "cargo_loaders_surcharge_kopecks", None),
 
         "comment": order.comment,
         "created_at": order.created_at,
