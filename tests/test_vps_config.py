@@ -11,13 +11,23 @@ def test_android_debug_release_endpoints():
         root = ROOT / 'android' / app
         props = (root / 'gradle.properties').read_text()
         gradle = (root / 'app/build.gradle.kts').read_text()
-        assert f'vexaServerHost={IP}' in props
-        assert 'vexaServerScheme=https' in props
-        assert f'vexaReleaseApiBaseUrl={URL}' in props
-        assert f'vexaReleaseMapBaseUrl={URL}/maps' in props
+
+        # Debug defaults are for the Android emulator, not the public VPS.
+        assert 'vexaServerHost=10.0.2.2' in props
+        assert 'vexaServerScheme=http' in props
+        assert 'vexaCityCode=obolensk' in props
+        assert 'orElse("10.0.2.2")' in gradle
+        assert 'orElse("http")' in gradle
+
+        # Release URLs must be injected explicitly and validated as HTTPS.
+        assert 'gradleProperty("vexaReleaseApiBaseUrl")' in gradle
+        assert 'gradleProperty("vexaReleaseMapBaseUrl")' in gradle
+        assert 'https://configure-vexa-api.invalid' in gradle
+        assert 'https://configure-vexa-map.invalid/maps' in gradle
+        assert 'apiUrl.startsWith("https://")' in gradle
+        assert 'mapUrl.startsWith("https://")' in gradle
+        assert 'VEXA_PREVIEW", "false"' in gradle
         assert ':8000' not in gradle and ':8090' not in gradle
-        assert f'.orElse("{URL}")' in gradle
-        assert f'.orElse("{URL}/maps")' in gradle
 
 
 def test_production_gateway_and_internal_services():
