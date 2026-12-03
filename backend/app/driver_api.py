@@ -55,9 +55,20 @@ DRIVER_ORDER_STATUS_TRANSITIONS = {
 }
 
 
-# Commission is a contracted platform rate, not affected by driver rating.
+# The configured rate is the upper tier. Rating rewards lower it in fixed steps:
+# <4.20: base, 4.20-4.49: -1 pp, 4.50-4.69: -2 pp,
+# 4.70-4.89: -4 pp, >=4.90: -6 pp; the rate never drops below 4%.
 def get_driver_commission_rate(rating: Decimal) -> Decimal:
-    return Decimal(settings.wallet_commission_percent)
+    base_rate = Decimal(settings.wallet_commission_percent)
+    score = Decimal(str(rating))
+    reduction = (
+        Decimal("0") if score < Decimal("4.20") else
+        Decimal("1") if score < Decimal("4.50") else
+        Decimal("2") if score < Decimal("4.70") else
+        Decimal("4") if score < Decimal("4.90") else
+        Decimal("6")
+    )
+    return min(base_rate, max(Decimal("4"), base_rate - reduction))
 
 
 def calculate_commission(fare_kopecks: int, rate: Decimal) -> int:

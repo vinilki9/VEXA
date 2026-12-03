@@ -98,6 +98,15 @@ def offers(db, order):
                       .order_by(DriverOrderOffer.attempt_number)).all()
 
 
+def test_commission_rate_reduces_by_driver_rating():
+    from decimal import Decimal
+    assert get_driver_commission_rate(Decimal("4.19")) == Decimal("10")
+    assert get_driver_commission_rate(Decimal("4.20")) == Decimal("9")
+    assert get_driver_commission_rate(Decimal("4.50")) == Decimal("8")
+    assert get_driver_commission_rate(Decimal("4.70")) == Decimal("6")
+    assert get_driver_commission_rate(Decimal("4.90")) == Decimal("4")
+
+
 def test_order_automatically_offered_and_driver_accepts_without_dispatcher(state):
     db, city, branch, passenger = state
     driver, _, car = make_driver(db, city, branch)
