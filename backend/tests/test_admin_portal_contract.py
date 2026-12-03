@@ -52,7 +52,9 @@ def test_dispatcher_verifies_token_before_showing_workspace():
     src = (ROOT / 'dispatcher/src/main.tsx').read_text()
     assert "apiRequest('/api/v1/dispatch/auth/me', savedToken)" in src
     assert 'if (!token || !dispatcher)' in src
-    assert 'void loadOrders(token)' in src
+    assert 'async function refresh()' in src
+    assert 'if (!token || !dispatcher) return;' in src
+    assert 'Promise.all([loadOrders(token!), loadDriverLocations(token!)])' in src
 
 
 def test_token_roles_not_cross_accepted():
