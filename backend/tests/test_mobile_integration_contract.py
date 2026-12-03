@@ -165,6 +165,15 @@ def test_all_mobile_http_paths_exist_in_backend():
                     route = prefix + decorator.args[0].value
                     if route.startswith('/api/v1/'):
                         backend_paths.append(route)
+    # Legal document routes are registered by a nested factory and use
+    # f-string route templates, so the top-level literal-route AST scan above
+    # cannot discover them. Include the two verified templates explicitly.
+    legal_documents = (ROOT / 'backend' / 'app' / 'legal_documents.py').read_text(encoding='utf-8')
+    if '@router.get("/roles/{role}")' in legal_documents:
+        backend_paths.append('/api/v1/legal/roles/{role}')
+    if '@router.get("/roles/{role}/{document_id}")' in legal_documents:
+        backend_paths.append('/api/v1/legal/roles/{role}/{document_id}')
+
     missing = []
     for mobile_path in mobile_paths:
         parts = mobile_path.split('/')
