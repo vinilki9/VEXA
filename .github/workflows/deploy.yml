@@ -153,13 +153,13 @@ jobs:
 
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\\n' "$SSH_KEY" > ~/.ssh/vexa_deploy
-          printf '%s\\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/vexa_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
 
-          ssh -i ~/.ssh/vexa_deploy \\
-            -o IdentitiesOnly=yes \\
-            -o BatchMode=yes \\
-            -o StrictHostKeyChecking=yes \\
-            "$VPS_USER@$VPS_HOST" \\
+          ssh -i ~/.ssh/vexa_deploy \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
             "/opt/vexa/deploy.sh '$GITHUB_SHA'"
