@@ -95,7 +95,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
         uses: actions/upload-artifact@v4
         with:
-          name: vexa-images-\${{ github.sha }}
+          name: vexa-images-${{ github.sha }}
           path: vexa-images.tar.gz
           if-no-files-found: error
           retention-days: 1
@@ -161,7 +161,7 @@ jobs:
       - name: Download tested Docker images
         uses: actions/download-artifact@v4
         with:
-          name: vexa-images-\${{ github.sha }}
+          name: vexa-images-${{ github.sha }}
 
       - name: Transfer tested images and deploy
         env:
