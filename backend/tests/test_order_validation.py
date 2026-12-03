@@ -17,7 +17,7 @@ from app.pricing import FareResult
 from app.schemas import OrderCreate
 
 
-class OrderValidationTests:
+class TestOrderValidation:
     def setup_method(self):
         engine = create_engine("sqlite://", connect_args={"check_same_thread": False},
                                poolclass=StaticPool)
