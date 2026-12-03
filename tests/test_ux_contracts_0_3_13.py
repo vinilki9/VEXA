@@ -46,14 +46,14 @@ class UXContracts(unittest.TestCase):
 
     def test_driver_first_screen_prioritizes_offer_and_map(self):
         s = self.read(DRIVER/'MainActivity.kt')
-        self.assertLess(s.index('if (currentOffer != null && online) {\n      item {'),
+        self.assertLess(s.index('if (currentOffer != null && online) {'),
                         s.index('DriverHomeMapCard('))
         self.assertLess(s.index('DriverHomeMapCard('),
-                        s.index('text = "Финансы",'))
+                        s.index('else if (mainTab == 3)'))
 
     def test_driver_break_is_real_offline_request_and_guarded(self):
         s = self.read(DRIVER/'MainActivity.kt')
-        self.assertIn('changeOnlineStatus(false, startBreak = true)',s)
+        self.assertIn('changeOnlineStatus(false, true)',s)
         self.assertIn('DriverDutyRules.canStartBreak(',s)
         self.assertIn('DriverLocationService.stop(context)',s)
         self.assertIn('setOnline(value)', s)
