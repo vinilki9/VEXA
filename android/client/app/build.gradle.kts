@@ -9,13 +9,14 @@ android {
     compileSdk = 35
 
     defaultConfig {
+        buildConfigField("boolean", "VEXA_PREVIEW", "false")
         applicationId = "ru.vexa.client"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.3.19"
-        val host = providers.gradleProperty("vexaServerHost").orElse("45.143.139.162").get()
-        val scheme = providers.gradleProperty("vexaServerScheme").orElse("https").get()
+        versionCode = 45
+        versionName = "0.3.45"
+        val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
+        val scheme = providers.gradleProperty("vexaServerScheme").orElse("http").get()
         val cityCode = providers.gradleProperty("vexaCityCode").orElse("obolensk").get()
         require(cityCode.matches(Regex("[a-z0-9_-]{1,80}"))) { "Invalid vexaCityCode" }
         buildConfigField("String", "VEXA_CITY_CODE", "\"${cityCode}\"")
@@ -23,18 +24,21 @@ android {
         require(scheme in listOf("http", "https")) { "Invalid vexaServerScheme" }
         buildConfigField("String", "VEXA_API_BASE_URL", "\"${scheme}://${host}\"")
         buildConfigField("String", "VEXA_MAP_BASE_URL", "\"${scheme}://${host}/maps\"")
-
     }
 
     buildTypes {
-        getByName("debug") { manifestPlaceholders["vexaCleartext"] = "true" }
+        getByName("debug") {
+            buildConfigField("boolean", "VEXA_PREVIEW", "false")
+            manifestPlaceholders["vexaCleartext"] = "true"
+        }
         getByName("release") {
+            buildConfigField("boolean", "VEXA_PREVIEW", "false")
             manifestPlaceholders["vexaCleartext"] = "false"
-            // Real-server addresses are supplied at build time; no local/LAN HTTP in a release.
+            // Production endpoints are injected explicitly; never ship emulator or LAN URLs.
             val apiUrl = providers.gradleProperty("vexaReleaseApiBaseUrl")
-                .orElse("https://45.143.139.162").get().trimEnd('/')
+                .orElse("https://configure-vexa-api.invalid").get().trimEnd('/')
             val mapUrl = providers.gradleProperty("vexaReleaseMapBaseUrl")
-                .orElse("https://45.143.139.162/maps").get().trimEnd('/')
+                .orElse("https://configure-vexa-map.invalid/maps").get().trimEnd('/')
             val buildingRelease = gradle.startParameter.taskNames.any {
                 it.contains("release", ignoreCase = true) || it.contains("publish", ignoreCase = true)
             }
@@ -72,19 +76,13 @@ android {
 dependencies {
     implementation(project(":vexa-map-offline"))
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    // Open-source rendering for VEXA MAP
     implementation("org.maplibre.gl:android-sdk:11.8.0")
-
-
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
-
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

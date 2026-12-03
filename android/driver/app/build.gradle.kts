@@ -1,4 +1,3 @@
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,11 +9,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
+        buildConfigField("boolean", "VEXA_PREVIEW", "false")
         applicationId = "ru.vexa.driver"
         minSdk = 26
         targetSdk = 35
-        versionCode = 44
-        versionName = "0.3.44"
+        versionCode = 45
+        versionName = "0.3.45"
         val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
         val scheme = providers.gradleProperty("vexaServerScheme").orElse("http").get()
         val cityCode = providers.gradleProperty("vexaCityCode").orElse("obolensk").get()
@@ -24,32 +24,21 @@ android {
         require(scheme in listOf("http", "https")) { "Invalid vexaServerScheme" }
         buildConfigField("String", "VEXA_API_BASE_URL", "\"${scheme}://${host}\"")
         buildConfigField("String", "VEXA_MAP_BASE_URL", "\"${scheme}://${host}/maps\"")
-        buildConfigField("boolean", "VEXA_PREVIEW", "false")
     }
 
     buildTypes {
         getByName("debug") {
-            if (providers.gradleProperty("vexaDirectLocal").orElse("false").get().toBooleanStrict()) {
-                val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
-                require(host.matches(Regex("[a-zA-Z0-9.-]+"))) { "For direct mode set vexaServerHost without a port" }
-                val apiPort = providers.gradleProperty("vexaApiPort").orElse("8000").get().toInt()
-                val mapPort = providers.gradleProperty("vexaMapPort").orElse("8090").get().toInt()
-                require(apiPort in 1..65535 && mapPort in 1..65535) { "Invalid local server port" }
-                buildConfigField("String", "VEXA_API_BASE_URL", "\"http://${host}:${apiPort}\"")
-                buildConfigField("String", "VEXA_MAP_BASE_URL", "\"http://${host}:${mapPort}\"")
-            }
+            buildConfigField("boolean", "VEXA_PREVIEW", "false")
             manifestPlaceholders["vexaCleartext"] = "true"
-            buildConfigField("boolean", "VEXA_PREVIEW", providers.gradleProperty("vexaPreview").orElse("true").get().toBooleanStrict().toString())
         }
         getByName("release") {
-            manifestPlaceholders["vexaCleartext"] = "false"
             buildConfigField("boolean", "VEXA_PREVIEW", "false")
-            // Real-server addresses are supplied at build time; no local/LAN HTTP in a release.
+            manifestPlaceholders["vexaCleartext"] = "false"
+            // Production endpoints are injected explicitly; never ship emulator or LAN URLs.
             val apiUrl = providers.gradleProperty("vexaReleaseApiBaseUrl")
                 .orElse("https://configure-vexa-api.invalid").get().trimEnd('/')
             val mapUrl = providers.gradleProperty("vexaReleaseMapBaseUrl")
                 .orElse("https://configure-vexa-map.invalid/maps").get().trimEnd('/')
-            //noinspection WrongGradleMethod
             val buildingRelease = gradle.startParameter.taskNames.any {
                 it.contains("release", ignoreCase = true) || it.contains("publish", ignoreCase = true)
             }
@@ -87,18 +76,13 @@ android {
 dependencies {
     implementation(project(":vexa-map-offline"))
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    // VEXA MAP: MapLibre renderer, tile sources configured separately
     implementation("org.maplibre.gl:android-sdk:11.8.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-
-
-    // Jetpack Compose
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
