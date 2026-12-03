@@ -55,7 +55,9 @@ class OfflineAndroidContracts(unittest.TestCase):
     def test_catalog_districts_and_navigation_capability_disclosure(self):
         rules = (SOURCES / 'OfflineMapRules.kt').read_text()
         screen = (SOURCES / 'OfflineMapsScreen.kt').read_text()
-        self.assertEqual(rules.count(' to "') - 0, 8)
+        registry = rules.split('linkedMapOf(', 1)[1].split(')', 1)[0]
+        self.assertEqual(registry.count(' to "'), 10)
+        self.assertIn('serverId(localId: String)', rules)
         self.assertIn('PNG/JPEG/WebP', screen)
         self.assertIn('навигационного индекса VEXA v1', screen)
         self.assertIn('не учитывают повороты', screen)

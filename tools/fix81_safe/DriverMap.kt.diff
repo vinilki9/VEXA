@@ -1,0 +1,35 @@
+--- a/android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt
++++ b/android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt
+@@ -80,6 +80,7 @@
+ import org.maplibre.android.maps.MapLibreMap
+ import org.maplibre.android.maps.Style
+ import ru.vexa.offline.OfflineMbtilesServer
++import ru.vexa.offline.installEntranceDoorIcon
+ import ru.vexa.offline.EffectiveMapSource
+ import ru.vexa.offline.MapSourcePolicy
+ import ru.vexa.offline.MapVisualSettings
+@@ -533,6 +534,7 @@
+                     active.setStyle(Style.Builder().fromJson(json)) { style ->
+                         applyComfortableMapTypography(style, night)
+                         DriverPoiIcons.apply(context, style)
++                        style.installEntranceDoorIcon(context, night)
+                         style.applyVisual63(visual, night)
+                         loadedStyleInfo = "FIX71: офлайн, ${if (night) "ночь" else "день"}, ${if (economy) "экономичный" else "максимальный"}; " +
+                             offlineSource.mapDescription(OfflineMapMode.preferredRegion(context))
+@@ -555,6 +557,7 @@
+                 active.setStyle(styleUrl) { style ->
+                     applyComfortableMapTypography(style, night)
+                     DriverPoiIcons.apply(context, style)
++                    style.installEntranceDoorIcon(context, night)
+                     style.applyVisual63(visual, night)
+                     loadedStyleInfo = "FIX71: онлайн, адаптивные подписи дорог"
+                     android.util.Log.i("VexaMapStyle", loadedStyleInfo)
+@@ -932,7 +935,7 @@
+         objectInfo = null
+         if (active != null && style != null && style.isFullyLoaded && !orderActive && !manualFollowing && !searchOpen) {
+             val groups = listOf(
+-                listOf("vexa-hd-symbols", "vexa-entrance-labels", "entrance-points", "entrances-points", "entrance-labels", "entrances-labels", "vexa-detail-points", "vexa-detail-labels", "poi-points", "poi-labels"),
++                listOf("vexa-hd-symbols", "vexa-entrance-door", "vexa-entrance-labels", "entrance-points", "entrances-points", "entrance-labels", "entrances-labels", "vexa-detail-points", "vexa-detail-labels", "poi-points", "poi-labels"),
+                 listOf("house-numbers", "buildings-flat", "buildings-3d"),
+                 listOf("street-labels", "street-labels-local", "roads", "roads-bridge", "roads-tunnel", "vexa-yard-roads", "vexa-parking-outline", "park-fill", "park-labels", "water-labels", "place-labels")
+             )

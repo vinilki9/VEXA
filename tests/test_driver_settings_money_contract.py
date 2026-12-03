@@ -22,9 +22,9 @@ class DriverSettingsMoneyContract(unittest.TestCase):
         cls.service = (SRC / "DriverLocationService.kt").read_text(encoding="utf-8")
 
     def test_money_button_on_home_opens_finances(self):
-        self.assertIn('text = "ДЕНЬГИ"', self.main)
-        self.assertIn('Intent(context, DriverFinanceActivity::class.java)', self.main)
-        self.assertIn('text = "Баланс, заработок, комиссия и история операций"', self.main)
+        self.assertIn('"Навигатор", "Деньги", "Профиль"', self.main)
+        self.assertIn('else if (mainTab == 3)', self.main)
+        self.assertIn('else DriverFinancePanel(', self.main)
 
     def test_finance_activity_is_manifest_registered(self):
         self.assertIn('android:name=".DriverFinanceActivity"', self.manifest)
@@ -44,7 +44,7 @@ class DriverSettingsMoneyContract(unittest.TestCase):
         self.assertIn('isSystemInDarkTheme()', self.finance)
 
     def test_settings_entry_and_page_connected(self):
-        self.assertIn('contentDescription = "Настройки VEXA Driver"', self.main)
+        self.assertIn('DropdownMenuItem(text = { Text("Настройки") }', self.main)
         self.assertIn('DriverSettingsScreen(', self.main)
         self.assertIn('onValueChange = ::updatePreferences', self.main)
         self.assertIn('DriverPreferences.save(context, next)', self.main)

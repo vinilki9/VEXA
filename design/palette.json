@@ -1,20 +1,22 @@
 {
   "brand": "VEXA",
-  "version": "0.3.14",
+  "version": "2.0",
   "tokens": {
-    "graphite": "#151D21",
-    "surface": "#202A2F",
-    "surfaceElevated": "#2B383E",
-    "tealCalm": "#54B6AA",
+    "graphite": "#20262C",
+    "surface": "#252E36",
+    "surfaceElevated": "#303A43",
+    "tealCalm": "#16B8AC",
     "tealRouteBright": "#18E8D2",
-    "onGraphite": "#EDF5F4",
-    "mutedText": "#AABDBC",
-    "lightCanvas": "#F3F6F5"
+    "onGraphite": "#E3E6E8",
+    "mutedText": "#B0BCC6",
+    "lightCanvas": "#F4F5F5",
+    "warmOrange": "#E89A48",
+    "calmGreen": "#78B78B"
   },
   "themeModes": [
     "dark",
     "light",
     "system"
   ],
-  "notes": "Согласованная палитра VEXA. Яркий бирюзовый — только линия маршрута/навигация; обычные кнопки используют спокойный оттенок."
+  "notes": "VEXA Design 2.0: бирюзовый — главный акцент, оранжевый — заказы и настройки, зелёный — финансы и успех. Палитра географической карты не входит в тему приложения."
 }
