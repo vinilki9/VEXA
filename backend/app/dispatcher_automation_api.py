@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,7 +12,9 @@ from app.models import (
     City,
     DispatcherAutomationChangeHistory,
     DispatcherAutomationSettings,
+    DispatchShadowDecision,
     DynamicPricingApproval,
+    Order,
     DispatcherProfile,
     User,
 )
@@ -88,6 +90,7 @@ def get_effective_dispatcher_automation(
         if branch_setting is not None:
             return {
                 "enabled": branch_setting.enabled,
+                "shadow_mode": branch_setting.shadow_mode,
                 "settings_id": branch_setting.id,
                 "scope": "branch",
                 "inherited": False,
@@ -103,6 +106,7 @@ def get_effective_dispatcher_automation(
     if city_setting is not None:
         return {
             "enabled": city_setting.enabled,
+            "shadow_mode": city_setting.shadow_mode,
             "settings_id": city_setting.id,
             "scope": "city",
             "inherited": branch_id is not None,
@@ -112,6 +116,7 @@ def get_effective_dispatcher_automation(
     # and dynamic-pricing behavior until a chief dispatcher changes the mode.
     return {
         "enabled": True,
+        "shadow_mode": False,
         "settings_id": None,
         "scope": "defaults",
         "inherited": True,
@@ -120,6 +125,7 @@ def get_effective_dispatcher_automation(
 
 class AutomationModeUpdate(BaseModel):
     enabled: bool
+    shadow_mode: bool | None = None
 
 
 @router.get("")
@@ -172,6 +178,7 @@ def update_automation_mode(
             city_id=city.id,
             branch_id=resolved_branch_id,
             enabled=payload.enabled,
+            shadow_mode=bool(payload.shadow_mode),
             created_at=now,
             updated_at=now,
         )
@@ -179,13 +186,15 @@ def update_automation_mode(
         action = "created"
         old_values = None
     else:
-        old_values = {"enabled": setting.enabled}
+        old_values = {"enabled": setting.enabled, "shadow_mode": setting.shadow_mode}
         setting.enabled = payload.enabled
+        if payload.shadow_mode is not None:
+            setting.shadow_mode = payload.shadow_mode
         setting.updated_at = now
         action = "updated"
 
     db.flush()
-    new_values = {"enabled": setting.enabled}
+    new_values = {"enabled": setting.enabled, "shadow_mode": setting.shadow_mode}
     db.add(
         DispatcherAutomationChangeHistory(
             settings_id=setting.id,
@@ -248,6 +257,7 @@ def update_automation_mode(
         "success": True,
         "message": "Режим автоматизации сохранён",
         "enabled": setting.enabled,
+        "shadow_mode": setting.shadow_mode,
         "scope": "branch" if branch else "city",
         "inherited": False,
         "city_id": str(city.id),
@@ -293,6 +303,54 @@ def get_automation_mode_history(
                 "scope": "branch" if row.branch_id else "city",
             }
             for row in rows
+        ]
+    }
+
+
+@router.get("/shadow-decisions")
+def list_shadow_decisions(
+    city_id: UUID | None = None,
+    branch_id: UUID | None = None,
+    limit: int = Query(default=30, ge=1, le=100),
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    profile = _profile(db, dispatcher)
+    city, branch = _resolve_scope(db, profile, city_id, branch_id)
+    query = (
+        select(DispatchShadowDecision, Order.public_number, User.username)
+        .join(Order, Order.id == DispatchShadowDecision.order_id)
+        .outerjoin(User, User.id == DispatchShadowDecision.candidate_driver_user_id)
+        .where(DispatchShadowDecision.city_id == city.id)
+    )
+    if profile.role == "dispatcher":
+        query = query.where(DispatchShadowDecision.branch_id == branch.id)
+    elif branch is not None:
+        query = query.where(DispatchShadowDecision.branch_id == branch.id)
+    rows = db.execute(
+        query.order_by(DispatchShadowDecision.evaluated_at.desc()).limit(limit)
+    ).all()
+    return {
+        "items": [
+            {
+                "id": str(row.id),
+                "order_id": str(row.order_id),
+                "public_number": public_number,
+                "order_status": order_status,
+                "status": row.status,
+                "candidate_driver_user_id": str(row.candidate_driver_user_id) if row.candidate_driver_user_id else None,
+                "candidate_driver_username": username,
+                "candidate_vehicle_id": str(row.candidate_vehicle_id) if row.candidate_vehicle_id else None,
+                "distance_meters": row.distance_meters,
+                "candidate_count": row.candidate_count,
+                "reason": row.reason,
+                "evaluated_at": row.evaluated_at.isoformat(),
+            }
+            for row, public_number, username in [
+                (record, number, name)
+                for record, number, name in rows
+            ]
+            for order_status in [db.get(Order, record.order_id).status]
         ]
     }
 
