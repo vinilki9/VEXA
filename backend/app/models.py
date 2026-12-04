@@ -485,6 +485,50 @@ class DriverShift(Base):
 
 # ============================================================
 
+# DEMAND FORECAST SNAPSHOTS
+# Почасовой прогноз спроса и обеспеченности водителями.
+# ============================================================
+
+class DemandForecastSnapshot(Base):
+    __tablename__ = "demand_forecast_snapshots"
+    __table_args__ = (
+        CheckConstraint("forecast_orders >= 0", name="demand_forecast_orders_nonnegative"),
+        CheckConstraint("forecast_drivers_needed >= 0", name="demand_forecast_need_nonnegative"),
+        CheckConstraint("forecast_drivers_available >= 0", name="demand_forecast_supply_nonnegative"),
+        CheckConstraint("forecast_shortage >= 0", name="demand_forecast_shortage_nonnegative"),
+        CheckConstraint(
+            "sample_days >= 0 AND sampled_orders >= 0",
+            name="demand_forecast_samples_nonnegative",
+        ),
+        Index("ix_demand_forecast_scope_target", "city_id", "branch_id", "target_hour"),
+        Index("ix_demand_forecast_scope_generated", "city_id", "branch_id", "generated_at"),
+        Index("ix_demand_forecast_pending_evaluation", "target_hour", "evaluated_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid)
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("cities.id", ondelete="CASCADE"), nullable=False
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
+    )
+    target_hour: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    forecast_orders: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    forecast_drivers_needed: Mapped[int] = mapped_column(Integer, nullable=False)
+    forecast_drivers_available: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    forecast_shortage: Mapped[int] = mapped_column(Integer, nullable=False)
+    sample_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    sampled_orders: Mapped[int] = mapped_column(Integer, nullable=False)
+    confidence: Mapped[str] = mapped_column(String(16), nullable=False)
+    service_minutes: Mapped[Decimal] = mapped_column(Numeric(8, 2), nullable=False)
+    service_time_source: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    actual_orders: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    actual_drivers_available: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    evaluated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 # DRIVER PUBLIC PROFILE
 # ============================================================
 
