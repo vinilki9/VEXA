@@ -11,6 +11,7 @@ import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDia
 import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import DynamicPricingPanel from './components/DynamicPricingPanel';
+import DispatcherAutomationPanel from './components/DispatcherAutomationPanel';
 import './style.css';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 
@@ -760,7 +761,10 @@ function App() {
         <OperationsCard token={token} onOpenOrder={openOrderDetails}
           endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
         {activeSection === 'pricing' ? (
-          <DynamicPricingPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+          <>
+            <DispatcherAutomationPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+            <DynamicPricingPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+          </>
         ) : activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
