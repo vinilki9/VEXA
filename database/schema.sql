@@ -844,7 +844,7 @@ CREATE TABLE dynamic_pricing_approvals (
     city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
     branch_id UUID NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
-    request_payload JSON NOT NULL,
+    request_fingerprint JSON NOT NULL,
     quote JSON NOT NULL,
     decision_source VARCHAR(24),
     decided_by_user_id UUID REFERENCES users(id) ON DELETE RESTRICT,
