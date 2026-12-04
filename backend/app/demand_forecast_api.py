@@ -116,7 +116,10 @@ def get_demand_forecast(
     city, scoped_branch_id = _resolve_scope(
         db, dispatcher, city_code, requested_branch_id
     )
-    city_timezone = ZoneInfo(city.timezone or "Europe/Moscow")
+    try:
+        city_timezone = ZoneInfo(city.timezone or "Europe/Moscow")
+    except Exception as exc:
+        raise HTTPException(409, "Для города задан некорректный часовой пояс") from exc
     now_utc = datetime.now(timezone.utc)
     now_local = now_utc.astimezone(city_timezone)
     history_start_utc = now_utc - timedelta(days=history_days)
@@ -186,7 +189,7 @@ def get_demand_forecast(
     )
     service_minutes = round(avg_route_minutes + PICKUP_BUFFER_MINUTES, 1)
     service_time_source = (
-        "completed_order_routes"
+        "completed_route_estimates"
         if completed_route_minutes
         else "fallback_estimate"
     )
