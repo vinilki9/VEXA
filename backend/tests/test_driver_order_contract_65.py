@@ -32,6 +32,27 @@ class DriverOrderContractTests(unittest.TestCase):
         self.assertEqual(payload["comment"], "Вход со двора")
         self.assertEqual(payload["price_kopecks"], 32551)
 
+    def test_dynamic_pricing_snapshot_is_exposed_to_driver(self):
+        order = OrderFixture(
+            id=5,
+            price_kopecks=24000,
+            price_rub=240,
+            dynamic_pricing_multiplier="1.25",
+            dynamic_driver_distance_km="3.40",
+            fare_dynamic_adjustment_kopecks=4000,
+            dynamic_pricing_breakdown={"reasons": ["Высокий спрос"]},
+            fare_base_price_kopecks=10000,
+            fare_distance_price_kopecks=8000,
+            fare_time_price_kopecks=2000,
+            fare_limit_adjustment_kopecks=0,
+        )
+        payload = self.response(order, None)
+        self.assertEqual(payload["dynamic_pricing_multiplier"], "1.25")
+        self.assertEqual(payload["dynamic_driver_distance_km"], "3.40")
+        self.assertEqual(payload["fare_dynamic_adjustment_kopecks"], 4000)
+        self.assertEqual(payload["dynamic_pricing_breakdown"], {"reasons": ["Высокий спрос"]})
+        self.assertEqual(payload["fare_base_price_kopecks"], 10000)
+
     def test_missing_legacy_requirements_become_false(self):
         payload = self.response(OrderFixture(id=1), None)
         self.assertIs(payload["child_seat"], False)
