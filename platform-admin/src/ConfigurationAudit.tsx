@@ -70,7 +70,7 @@ export default function ConfigurationAudit({token,onBack}:Props){
         </article>
         <article style={card}>
           <h2 style={{margin:'0 0 4px',fontSize:18}}>Единый режим автоматизации диспетчерской</h2>
-          <p style={muted}>Одна настройка управляет автоматическим назначением водителей и подтверждением динамического коэффициента. Отсутствующая запись означает системное значение: {data.automation_summary.default_mode==='enabled'?'включено':'выключено'}.</p>
+          <p style={muted}>Одна настройка управляет автоматическим назначением водителей и подтверждением динамического коэффициента. Отсутствующая запись означает системное значение: {data.automation_summary.default_mode==='enabled'?'автоматизация включена':'автоматизация выключена'}; тестовый подбор по умолчанию {data.automation_summary.default_shadow_mode?'включён':'выключен'}.</p>
           <div className="module-grid" style={{marginTop:10}}>
             {[
               ['Сохранённые настройки',data.automation_summary.explicit_settings],
@@ -88,7 +88,7 @@ export default function ConfigurationAudit({token,onBack}:Props){
           <div style={{borderTop:'1px solid var(--border,#dce4e8)',paddingTop:10,marginTop:4}}>
             <b>Последние изменения режима</b>
             {data.automation_history_items.length ? data.automation_history_items.map(item=><div key={item.id} style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',padding:'8px 0',borderBottom:'1px solid var(--border,#dce4e8)',fontSize:12}}>
-              <span>{item.city_name}{item.branch_name?' · '+item.branch_name:''} · {item.action==='created'?'Создано':'Изменено'} · {item.old_enabled===null?'—':item.old_enabled?'Авто':'Ручной'} → {item.new_enabled?'Авто':'Ручной'}{item.new_shadow_mode===null?'':item.new_shadow_mode?' · тестовый подбор включён':' · тестовый подбор выключен'}</span>
+              <span>{item.city_name}{item.branch_name?' · '+item.branch_name:''} · {item.action==='created'?'Создано':'Изменено'} · {item.old_enabled===null?'—':item.old_enabled?'Авто':'Ручной'} → {item.new_enabled?'Авто':'Ручной'}{item.new_shadow_mode==null?'':item.new_shadow_mode?' · тестовый подбор включён':' · тестовый подбор выключен'}</span>
               <span style={muted}>{item.changed_by_username} · {new Date(item.changed_at).toLocaleString('ru-RU')}</span>
             </div>):<p style={muted}>Изменений пока нет.</p>}
           </div>
