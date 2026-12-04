@@ -96,6 +96,7 @@ type PilotAnalytics = {
     online: number;
     gps_fresh: number;
     gps_stale: number;
+    dispatch_eligible: number;
     busy: number;
     available: number;
   };
@@ -893,6 +894,7 @@ function App() {
                   <p style={{...mutedTextStyle, marginBottom:0}}>
                     Назначено: {analytics.orders.assigned} · Отменено: {analytics.orders.cancelled} ·
                     GPS актуален: {analytics.drivers.gps_fresh} из {analytics.drivers.online} ·
+                    Допущены к заказам: {analytics.drivers.dispatch_eligible} ·
                     Заняты: {analytics.drivers.busy} ·
                     Средний ответ принявшего водителя: {formatDuration(analytics.offers.average_accepted_response_seconds)}
                   </p>
