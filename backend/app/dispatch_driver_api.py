@@ -594,7 +594,14 @@ def get_dispatch_pilot_economics(
 
     drivers_with_trips = int(db.scalar(
         select(func.count(func.distinct(DriverFinanceTransaction.driver_user_id)))
-        .where(*finance_filters)
+        .join(DriverProfile, DriverProfile.user_id == DriverFinanceTransaction.driver_user_id)
+        .join(User, User.id == DriverProfile.user_id)
+        .where(
+            *finance_filters,
+            DriverProfile.is_active.is_(True),
+            User.is_active.is_(True),
+            *([DriverProfile.branch_id == branch_id] if branch_id is not None else []),
+        )
     ) or 0)
 
     total_orders = int(order_totals.total_orders or 0)
