@@ -764,7 +764,9 @@ function App() {
           endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
         {activeSection === 'pricing' ? (
           <>
-            <DispatcherAutomationPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+            {['chief_dispatcher', 'dispatcher'].includes(dispatcher?.role || '') && (
+              <DispatcherAutomationPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+            )}
             <DynamicPricingPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
           </>
         ) : activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
