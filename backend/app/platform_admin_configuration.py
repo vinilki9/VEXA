@@ -116,7 +116,10 @@ def get_dynamic_pricing_configuration_audit(
             FROM latest_scope latest
             JOIN demand_forecast_snapshots s
               ON s.city_id = latest.city_id
-             AND s.branch_id IS NOT DISTINCT FROM latest.branch_id
+             AND (
+                 s.branch_id = latest.branch_id
+                 OR (s.branch_id IS NULL AND latest.branch_id IS NULL)
+             )
              AND s.generated_at = latest.generated_at
             JOIN cities c ON c.id = s.city_id
             LEFT JOIN branches b ON b.id = s.branch_id
