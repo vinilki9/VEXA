@@ -240,6 +240,13 @@ def driver_profile_response(
         else None
     )
 
+    current_shift = db.scalar(
+        select(DriverShift).where(
+            DriverShift.driver_user_id == driver.id,
+            DriverShift.ended_at.is_(None),
+        )
+    )
+
     vehicles = db.scalars(
         select(Vehicle)
         .where(
@@ -256,6 +263,7 @@ def driver_profile_response(
         "phone": driver.phone,
         "is_active": driver.is_active and profile.is_active,
         "is_online": profile.is_online,
+        "current_shift": driver_shift_response(current_shift),
         "rating": str(profile.rating),
         "city": {
             "id": str(city.id),
