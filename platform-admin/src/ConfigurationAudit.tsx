@@ -103,7 +103,7 @@ export default function ConfigurationAudit({token,onBack}:Props){
                 <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>×{item.multiplier}</td>
                 <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{(item.adjustment_kopecks/100).toLocaleString('ru-RU')} ₽</td>
                 <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.status==='approved'?(item.decision_source==='automation'?'Автоматизация':'Диспетчер'):item.status==='pending'?'Ожидает':item.status==='rejected'?'Отклонено':'Истекло'}{item.decided_by_user_id?' · '+item.decided_by_user_id.slice(0,8):''}</td>
-                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{date(item.decided_at||item.created_at)}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{new Date(item.decided_at||item.created_at).toLocaleString('ru-RU')}</td>
               </tr>)}</tbody>
             </table>
           </div>:<p style={muted}>Предложений пока нет.</p>}
