@@ -26,6 +26,7 @@ CREATE TABLE cities (
     id UUID PRIMARY KEY NOT NULL,
     code VARCHAR(80) NOT NULL,
     name VARCHAR(120) NOT NULL,
+    timezone VARCHAR(64) NOT NULL DEFAULT 'Europe/Moscow',
     is_active BOOLEAN NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT cities_code_key UNIQUE (code)
