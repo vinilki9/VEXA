@@ -269,6 +269,14 @@ class OrderPricePreviewResponse(APIModel):
     price_rub: int
 
 
+
+class OrderPricePreviewPendingResponse(APIModel):
+    status: str
+    approval_id: UUID
+    expires_at: datetime
+    message: str
+
+
 # ------------------------------------------------------------
 # DISPATCHER AUTHENTICATION
 # ------------------------------------------------------------

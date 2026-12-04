@@ -11,6 +11,9 @@ import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDia
 import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import PilotEconomicsPanel from './components/PilotEconomicsPanel';
+import DynamicPricingPanel from './components/DynamicPricingPanel';
+import DispatcherAutomationPanel from './components/DispatcherAutomationPanel';
+import ManualAssignOrder from './components/ManualAssignOrder';
 import './style.css';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 
@@ -392,7 +395,7 @@ function LoginScreen({
 function App() {
   const [token, setToken] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<
-    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'economics' | 'support'
+    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'economics' | 'pricing' | 'support'
   >('overview');
   const [dispatcher, setDispatcher] = useState<DispatcherProfile | null>(null);
   const [orders, setOrders] = useState<VexaOrder[]>([]);
@@ -553,6 +556,7 @@ function App() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailError, setDetailError] = useState('');
+  const [detailRevision, setDetailRevision] = useState(0);
   const detailEpoch = useRef(0);
   function openOrderDetails(id: string) {
     if (id === detailId) return;
@@ -597,7 +601,7 @@ function App() {
     }
     void refresh();
     return () => {active = false; clearTimeout(timer);};
-  }, [detailId, token]);
+  }, [detailId, token, detailRevision]);
 
   function logout() {
     authEpoch.current++;
@@ -705,10 +709,11 @@ function App() {
           </a>
 
           <a
-            href="#settings"
-            onClick={event => event.preventDefault()}
+            href="#pricing"
+            className={activeSection === 'pricing' ? 'active' : ''}
+            onClick={event => { event.preventDefault(); setActiveSection('pricing'); }}
           >
-            <Settings />Настройки
+            <Settings />Ценообразование
           </a>
         </nav>
 
@@ -769,9 +774,16 @@ function App() {
 
         <OperationsCard token={token} onOpenOrder={openOrderDetails}
           endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
-        {activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'economics' ? (
+        {activeSection === 'pricing' ? (
+          <>
+            {['chief_dispatcher', 'dispatcher'].includes(dispatcher?.role || '') && (
+              <DispatcherAutomationPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+            )}
+            <DynamicPricingPanel token={token} role={dispatcher?.role || ''} cityCode={CITY_CODE} />
+          </>
+        ) : activeSection === 'economics' ? (
           <PilotEconomicsPanel token={token} cityCode={CITY_CODE} />
-        ) : activeSection === 'finance' ? (
+        ) : activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
               token={token}
@@ -1193,6 +1205,18 @@ function App() {
               </div>
 
               <OrderDiagnostics data={selectedOrder.diagnostics} />
+              {['chief_dispatcher', 'dispatcher'].includes(dispatcher?.role || '') && (
+                <ManualAssignOrder
+                  orderId={selectedOrder.id}
+                  status={selectedOrder.status}
+                  driverUserId={selectedOrder.driver_user_id}
+                  token={token}
+                  onRefresh={() => {
+                    setDetailRevision(value => value + 1);
+                    void loadOrders(token);
+                  }}
+                />
+              )}
               {detailError && <p role="alert">{detailError}</p>}
               <div style={modalDividerStyle} />
 

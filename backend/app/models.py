@@ -419,10 +419,6 @@ class DriverProfile(Base):
 
 
 # ============================================================
-# DRIVER SHIFTS
-# Рабочие смены водителей
-# ============================================================
-
 class DriverShift(Base):
     __tablename__ = "driver_shifts"
     __table_args__ = (
@@ -481,6 +477,7 @@ class DriverShift(Base):
 
 
 # ============================================================
+
 # DRIVER PUBLIC PROFILE
 # ============================================================
 
@@ -1373,6 +1370,211 @@ class DynamicPricingChangeHistory(Base):
         default=now_utc,
         nullable=False,
         index=True,
+    )
+
+
+
+# ============================================================
+# DISPATCHER AUTOMATION MODE
+# Единый режим автоматизации города/филиала
+# ============================================================
+
+class DispatcherAutomationSettings(Base):
+    __tablename__ = "dispatcher_automation_settings"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "city_id",
+            "branch_id",
+            name="uq_dispatcher_automation_city_branch",
+        ),
+        Index(
+            "ix_dispatcher_automation_city_branch",
+            "city_id",
+            "branch_id",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
+    enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+        server_default="true",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        onupdate=now_utc,
+        nullable=False,
+    )
+
+
+class DispatcherAutomationChangeHistory(Base):
+    __tablename__ = "dispatcher_automation_change_history"
+
+    __table_args__ = (
+        Index(
+            "ix_dispatcher_automation_history_city_changed",
+            "city_id",
+            "changed_at",
+        ),
+        Index(
+            "ix_dispatcher_automation_history_settings_changed",
+            "settings_id",
+            "changed_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    settings_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("dispatcher_automation_settings.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    changed_by_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+    old_values: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    new_values: Mapped[dict] = mapped_column(JSON, nullable=False)
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+        index=True,
+    )
+
+
+
+# ============================================================
+# DYNAMIC PRICING APPROVALS
+# Предложения динамического коэффициента и решения диспетчера
+# ============================================================
+
+class DynamicPricingApproval(Base):
+    __tablename__ = "dynamic_pricing_approvals"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'expired')",
+            name="dynamic_pricing_approval_status_valid",
+        ),
+        Index(
+            "ix_dynamic_pricing_approvals_scope_status",
+            "city_id",
+            "branch_id",
+            "status",
+            "expires_at",
+        ),
+        Index(
+            "ix_dynamic_pricing_approvals_passenger_created",
+            "passenger_user_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    passenger_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    branch_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="pending",
+        nullable=False,
+    )
+    # Price-affecting fingerprint only; deliberately excludes passenger PII.
+    request_fingerprint: Mapped[dict] = mapped_column(JSON, nullable=False)
+    quote: Mapped[dict] = mapped_column(JSON, nullable=False)
+    decision_source: Mapped[str | None] = mapped_column(
+        String(24),
+        nullable=True,
+    )
+    decided_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    decision_reason: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    price_quote_token: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    price_quote_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )
 
 
