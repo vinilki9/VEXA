@@ -1068,6 +1068,9 @@ fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResume
           val offerRequirements = driverOrderRequirements(offerOrder).joinToString(" · ")
           if (offerRequirements.isNotBlank()) Text(offerRequirements, fontSize = 12.sp,
            color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+          driverOrderDynamicPriceDetails(offerOrder).forEach { detail ->
+           Text(detail, fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary)
+          }
           Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
            OutlinedButton(onClick = { respondToOffer(false) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Отказаться", fontSize = 12.sp) }
            Button(onClick = { respondToOffer(true) }, enabled = !offerActionInProgress && offerSecondsLeft > 0, modifier = Modifier.weight(1f)) { Text("Принять", fontSize = 12.sp) }
@@ -1230,6 +1233,9 @@ fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResume
 
         driverOrderRequirements(order).forEach { requirement ->
          Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        driverOrderDynamicPriceDetails(order).forEach { detail ->
+         Text(detail, color = secondaryText, fontSize = 11.sp)
         }
         if (!order.isNull("comment") && order.optString("comment").isNotBlank()) {
          Text("Подача: ${order.optString("comment")}", color = secondaryText, fontSize = 12.sp)
@@ -1499,6 +1505,9 @@ fun DriverScreen(lastTouch: Long = 0L, touching: Boolean = false, activityResume
          )
          driverOrderRequirements(order).forEach { requirement ->
           Text(requirement, color = VexaTeal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+         }
+         driverOrderDynamicPriceDetails(order).forEach { detail ->
+          Text(detail, color = secondaryText, fontSize = 11.sp)
          }
          val pickupInstructions = if (order.isNull("comment")) "" else order.optString("comment").trim()
          if (pickupInstructions.isNotBlank()) {
