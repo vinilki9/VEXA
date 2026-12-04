@@ -129,17 +129,45 @@ jobs:
         run: |
           docker rm -f vexa-ci-api >/dev/null 2>&1 || true
 
+      - name: Package tested Docker images
+        run: |
+          set -Eeuo pipefail
+          docker save \
+            "vexa-backend:$GITHUB_SHA" \
+            "vexa-dispatcher:$GITHUB_SHA" \
+            "vexa-platform-admin:$GITHUB_SHA" \
+            "vexa-map:$GITHUB_SHA" | gzip -1 > "$RUNNER_TEMP/vexa-images-$GITHUB_SHA.tar.gz"
+
+      - name: Upload tested Docker images
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexa-images-${{ github.sha }}
+          path: ${{ runner.temp }}/vexa-images-${{ github.sha }}.tar.gz
+          retention-days: 1
+
   deploy-production:
     name: Deploy approved VEXA release
     needs: ci
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_production
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment: production
 
     steps:
-      - name: Deploy tested commit to VPS
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download tested Docker images
+        uses: actions/download-artifact@v4
+        with:
+          name: vexa-images-${{ github.sha }}
+          path: ${{ runner.temp }}/vexa-images
+
+      - name: Transfer images and deploy to VPS
         env:
+          VEXA_IMAGE_ARCHIVE: ${{ runner.temp }}/vexa-images/vexa-images-${{ github.sha }}.tar.gz
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -150,6 +178,10 @@ jobs:
           : "${VPS_USER:?Add VPS_USER to GitHub Actions secrets}"
           : "${SSH_KEY:?Add VPS_SSH_KEY to GitHub Actions secrets}"
           : "${KNOWN_HOSTS:?Add VPS_KNOWN_HOSTS to GitHub Actions secrets}"
+          [[ "$VPS_USER" == "vexa-deploy" ]] || {
+            echo "VPS_USER must be vexa-deploy; root SSH deployment is not allowed."
+            exit 1
+          }
 
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -158,8 +190,40 @@ jobs:
           chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
 
           ssh -i ~/.ssh/vexa_deploy \
-            -o IdentitiesOnly=yes \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            "/opt/vexa/deploy.sh '$GITHUB_SHA'"
+            'test -f /opt/vexa-deploy/enabled && test -x /opt/vexa-deploy/deploy.sh && test -x /opt/vexa-deploy/healthcheck.sh && test -f /opt/vexa/.env'
+
+          remote_archive="/tmp/vexa-images-$GITHUB_SHA.tar.gz"
+          scp -i ~/.ssh/vexa_deploy \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VEXA_IMAGE_ARCHIVE" "$VPS_USER@$VPS_HOST:$remote_archive"
+
+          ssh -i ~/.ssh/vexa_deploy \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" "bash -s -- '$GITHUB_SHA'" <<'REMOTE'
+          set -Eeuo pipefail
+          target="$1"
+          archive="/tmp/vexa-images-$target.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+          docker load -i "$archive"
+          /opt/vexa-deploy/deploy.sh "$target"
+          REMOTE
+
+      - name: Post-deploy health verification
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/vexa_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/vexa_deploy ~/.ssh/known_hosts
+          ssh -i ~/.ssh/vexa_deploy \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            'bash /opt/vexa-deploy/healthcheck.sh'
