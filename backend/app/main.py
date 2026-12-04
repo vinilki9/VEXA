@@ -12,6 +12,7 @@ from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
 from app.dynamic_pricing_api import router as dynamic_pricing_router
+from app.dispatcher_automation_api import router as dispatcher_automation_router
 from app.dynamic_pricing_service import calculate_order_dynamic_pricing
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -79,6 +80,7 @@ app.include_router(driver_profile_photo_router)
 app.include_router(driver_transfer_router)
 app.include_router(dispatch_order_router)
 app.include_router(dynamic_pricing_router)
+app.include_router(dispatcher_automation_router)
 app.include_router(platform_admin_router)
 ORDER_STATUSES = {
     "new": {"cancelled"},
