@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 
 type Props = { token: string; role: string; cityCode: string };
 type BranchOption = { id: string; name: string };
@@ -18,7 +18,7 @@ type HistoryItem = {
   new_values?: { enabled?: boolean };
 };
 
-const card: React.CSSProperties = {
+const card: CSSProperties = {
   background: 'var(--vexa-surface,#fff)',
   border: '1px solid var(--vexa-border,#dce4e8)',
   borderRadius: 14,
@@ -26,7 +26,7 @@ const card: React.CSSProperties = {
   display: 'grid',
   gap: 12,
 };
-const muted: React.CSSProperties = {
+const muted: CSSProperties = {
   color: 'var(--vexa-text-secondary,#68777d)',
   fontSize: 12,
   margin: 0,
