@@ -3,7 +3,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Branch, City, DynamicPricingChangeHistory, DynamicPricingSettings
+from app.models import (
+    Branch, City, DynamicPricingChangeHistory, DynamicPricingSettings,
+    DispatcherAutomationChangeHistory, DispatcherAutomationSettings,
+)
 from app.platform_admin_auth import get_current_platform_admin
 
 
@@ -84,6 +87,44 @@ def get_dynamic_pricing_configuration_audit(
     ]
     configured_city_ids = {item["city_id"] for item in items if item["scope"] == "city"}
 
+    automation_rows = db.execute(
+        select(DispatcherAutomationSettings, City, Branch.name)
+        .join(City, City.id == DispatcherAutomationSettings.city_id)
+        .outerjoin(Branch, Branch.id == DispatcherAutomationSettings.branch_id)
+        .where(City.is_active.is_(True))
+        .order_by(City.name, Branch.name)
+    ).all()
+    automation_history_counts = {
+        (city_id, branch_id): int(count)
+        for city_id, branch_id, count in db.execute(
+            select(
+                DispatcherAutomationChangeHistory.city_id,
+                DispatcherAutomationChangeHistory.branch_id,
+                func.count(DispatcherAutomationChangeHistory.id),
+            ).group_by(
+                DispatcherAutomationChangeHistory.city_id,
+                DispatcherAutomationChangeHistory.branch_id,
+            )
+        ).all()
+    }
+    automation_items = [
+        {
+            "id": str(setting.id),
+            "city_id": str(city.id),
+            "city_code": city.code,
+            "city_name": city.name,
+            "branch_id": str(setting.branch_id) if setting.branch_id else None,
+            "branch_name": branch_name,
+            "scope": "branch" if setting.branch_id else "city",
+            "enabled": setting.enabled,
+            "updated_at": setting.updated_at.isoformat(),
+            "history_count": int(
+                automation_history_counts.get((setting.city_id, setting.branch_id), 0)
+            ),
+        }
+        for setting, city, branch_name in automation_rows
+    ]
+
     return {
         "items": items,
         "cities": [
@@ -99,6 +140,14 @@ def get_dynamic_pricing_configuration_audit(
             }
             for city in cities
         ],
+        "automation_items": automation_items,
+        "automation_summary": {
+            "explicit_settings": len(automation_items),
+            "enabled_settings": sum(1 for item in automation_items if item["enabled"]),
+            "manual_settings": sum(1 for item in automation_items if not item["enabled"]),
+            "history_entries": sum(item["history_count"] for item in automation_items),
+            "default_mode": "enabled",
+        },
         "summary": {
             "active_cities": len(cities),
             "configured_city_settings": len(configured_city_ids),
