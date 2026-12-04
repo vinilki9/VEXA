@@ -10,7 +10,7 @@ type Mode = {
   city_id?: string | null;
   branch_id?: string | null;
 };
-type ApprovalItem = { id: string; pickup_address: string; destination_address: string; dynamic_pricing_multiplier: string; fare_dynamic_adjustment_kopecks: number; base_price_kopecks: number; proposed_price_kopecks: number; expires_at: string };
+type ApprovalItem = { id: string; pickup_address: string; destination_address: string; dynamic_pricing_multiplier: string; fare_dynamic_adjustment_kopecks: number; base_price_kopecks: number; proposed_price_kopecks: number; dynamic_pricing_breakdown?: { reasons?: string[] }; expires_at: string };
 type HistoryItem = {
   id: string;
   action: string;
@@ -213,6 +213,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
             <b>{item.pickup_address} → {item.destination_address}</b>
             <span style={muted}>Предложение ×{item.dynamic_pricing_multiplier} · надбавка {rub(item.fare_dynamic_adjustment_kopecks)}</span>
             <span style={muted}>Базовая цена {rub(item.base_price_kopecks)} · с коэффициентом {rub(item.proposed_price_kopecks)}</span>
+            {item.dynamic_pricing_breakdown?.reasons?.length ? <span style={muted}>Основания: {item.dynamic_pricing_breakdown.reasons.join(' · ')}</span> : null}
             <span style={muted}>Осталось: {remaining} сек.</span>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" disabled={saving || remaining <= 0} onClick={() => void decide(item.id, 'approve')} style={{ border: 0, borderRadius: 8, padding: '8px 12px', background: '#087f80', color: '#fff', fontWeight: 700 }}>Подтвердить</button>
