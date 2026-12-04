@@ -56,7 +56,7 @@ function ProgressMetric({ title, value, description, color = 'var(--vexa-primary
   </div>;
 }
 
-function TrendBars({ title, items, labelFor, note }: {
+function TrendBars({ title, items, note }: {
   title: string;
   items: Array<{ key: string; label: string; revenue: number; commission: number; trips: number }>;
   labelFor: (value: number) => string;
@@ -148,7 +148,7 @@ export default function PilotEconomicsPanel({ token, cityCode }: Props) {
         <TrendBars title="Оборот по дням" note="Динамика за выбранный период"
           items={data.revenue_by_day.map(item=>({key:item.date,label:new Date(item.date+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',timeZone:'UTC'}),revenue:item.revenue.rub,commission:item.commission.rub,trips:item.trips}))}
           labelFor={value=>String(value)}/>
-        <TrendBars title="Оборот по часам" note="Суммарно за выбранный период · UTC"
+        <TrendBars title="Оборот по часам" note="Суммарно за выбранный период · МСК"
           items={Array.from({length:24},(_,hour)=>{const item=data.revenue_by_hour.find(row=>row.hour===hour);return {key:String(hour),label:`${String(hour).padStart(2,'0')}:00`,revenue:item?.revenue.rub||0,commission:item?.commission.rub||0,trips:item?.trips||0};})}
           labelFor={value=>String(value)}/>
       </div>
