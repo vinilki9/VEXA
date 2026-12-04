@@ -129,9 +129,42 @@ jobs:
         run: |
           docker rm -f vexa-ci-api >/dev/null 2>&1 || true
 
+  android-build:
+    name: Build VEXA Android Client and Driver
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build VEXA Client debug APK
+        run: |
+          chmod +x android/client/gradlew
+          cd android/client
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Build VEXA Driver debug APK
+        run: |
+          chmod +x android/driver/gradlew
+          cd android/driver
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
   deploy-production:
     name: Deploy approved VEXA release
-    needs: ci
+    needs: [ci, android-build]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_production
     runs-on: ubuntu-latest
     timeout-minutes: 30
