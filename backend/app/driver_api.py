@@ -1108,6 +1108,7 @@ def _advance_after_driver_offer(
         lock=True,
     )
     if not automation["enabled"]:
+        db.commit()
         return {
             "success": True,
             "offered": False,
