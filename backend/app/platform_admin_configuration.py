@@ -121,6 +121,11 @@ def get_dynamic_pricing_configuration_audit(
                 if history.old_values else None
             ),
             "new_enabled": history.new_values.get("enabled"),
+            "old_shadow_mode": (
+                history.old_values.get("shadow_mode")
+                if history.old_values else None
+            ),
+            "new_shadow_mode": history.new_values.get("shadow_mode"),
             "changed_by_username": username,
             "changed_at": history.changed_at.isoformat(),
         }
@@ -191,6 +196,7 @@ def get_dynamic_pricing_configuration_audit(
             "branch_name": branch_name,
             "scope": "branch" if setting.branch_id else "city",
             "enabled": setting.enabled,
+            "shadow_mode": setting.shadow_mode,
             "updated_at": setting.updated_at.isoformat(),
             "history_count": int(
                 automation_history_counts.get((setting.city_id, setting.branch_id), 0)
@@ -223,7 +229,9 @@ def get_dynamic_pricing_configuration_audit(
             "enabled_settings": sum(1 for item in automation_items if item["enabled"]),
             "manual_settings": sum(1 for item in automation_items if not item["enabled"]),
             "history_entries": sum(item["history_count"] for item in automation_items),
+            "shadow_mode_settings": sum(1 for item in automation_items if item["shadow_mode"]),
             "default_mode": "enabled",
+            "default_shadow_mode": False,
         },
         "summary": {
             "active_cities": len(cities),
