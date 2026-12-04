@@ -1418,6 +1418,12 @@ class DispatcherAutomationSettings(Base):
         nullable=False,
         server_default="true",
     )
+    shadow_mode: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False,
+        server_default="false",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=now_utc,
@@ -2133,4 +2139,59 @@ def create_wallet_for_new_driver(mapper, connection, target):
             branch_id=target.branch_id, balance_kopecks=0,
             reserved_kopecks=0, created_at=now_utc(), updated_at=now_utc(),
         )
+    )
+
+
+# ============================================================
+# DISPATCH SHADOW ASSIGNMENTS
+# Безопасная оценка автоназначения без отправки предложения водителю
+# ============================================================
+
+class DispatchShadowDecision(Base):
+    __tablename__ = "dispatch_shadow_decisions"
+    __table_args__ = (
+        UniqueConstraint("order_id", name="uq_dispatch_shadow_decisions_order"),
+        Index("ix_dispatch_shadow_decisions_scope_evaluated", "city_id", "branch_id", "evaluated_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    order_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("orders.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    candidate_driver_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("driver_profiles.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    candidate_vehicle_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("vehicles.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    distance_meters: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    candidate_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    status: Mapped[str] = mapped_column(String(24), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evaluated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=now_utc,
     )
