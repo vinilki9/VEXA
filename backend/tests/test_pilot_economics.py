@@ -1,4 +1,5 @@
 from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 from unittest.mock import MagicMock
@@ -27,6 +28,17 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
     driver_totals = SimpleNamespace(active_drivers=active_drivers, online_drivers=online_drivers)
     day = SimpleNamespace(day=datetime(2026, 12, 1), revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
     hour = SimpleNamespace(hour=18, revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
+    driver_id = uuid4()
+    now = datetime.now(timezone.utc)
+    shift = SimpleNamespace(
+        id=uuid4(), driver_user_id=driver_id, started_at=now-timedelta(hours=2),
+        ended_at=now-timedelta(minutes=30),
+    )
+    shift_rows = [(shift, "driver-one")]
+    finance_row = SimpleNamespace(
+        driver_user_id=driver_id, created_at=now-timedelta(hours=1),
+        fare_kopecks=revenue, commission_kopecks=commission,
+    )
     db = MagicMock()
     db.get.return_value = profile
     db.scalar.side_effect = [city, working_drivers]
@@ -35,6 +47,8 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
         SimpleNamespace(one=lambda: finance_totals),
         SimpleNamespace(all=lambda: [day]),
         SimpleNamespace(all=lambda: [hour]),
+        SimpleNamespace(all=lambda: shift_rows),
+        SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: [finance_row])),
         SimpleNamespace(one=lambda: driver_totals),
     ]
     return db
@@ -53,6 +67,12 @@ def test_pilot_economics_returns_revenue_commission_and_conversion():
     assert result["completion_rate_percent"] == 70.0
     assert result["drivers"]["utilization_percent"] == 50.0
     assert result["drivers"]["trips_per_working_driver"] == 5.0
+    assert result["shift_metrics"]["shift_count"] == 1
+    assert result["shift_metrics"]["active_shifts"] == 0
+    assert result["shift_metrics"]["trips_with_shift"] == 1
+    assert result["shift_metrics"]["trips_without_shift"] == 9
+    assert result["driver_shift_performance"][0]["username"] == "driver-one"
+    assert result["driver_shift_performance"][0]["trips"] == 1
     assert result["revenue_by_day"][0]["date"] == "2026-12-01"
     assert result["revenue_by_day"][0]["revenue"]["kopecks"] == 123456
     assert result["revenue_by_hour"][0]["hour"] == 18
