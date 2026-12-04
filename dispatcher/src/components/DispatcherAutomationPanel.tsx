@@ -92,6 +92,24 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (!mode) return;
+    const query = canEdit && mode.city_id
+      ? '?city_id=' + encodeURIComponent(mode.city_id) +
+        (selectedBranchId ? '&branch_id=' + encodeURIComponent(selectedBranchId) : '')
+      : '';
+    const refresh = async () => {
+      try {
+        const result = await api('/api/v1/dispatch/automation/price-approvals' + query);
+        setApprovals(result.items || []);
+      } catch {
+        // Keep the last successfully loaded queue visible during transient outages.
+      }
+    };
+    const timer = setInterval(() => { void refresh(); }, 5000);
+    return () => clearInterval(timer);
+  }, [api, canEdit, mode?.city_id, selectedBranchId]);
+
   async function decide(approvalId: string, decision: 'approve' | 'reject') {
     setSaving(true);
     setError('');
