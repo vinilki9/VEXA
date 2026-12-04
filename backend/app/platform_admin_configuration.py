@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -115,12 +117,20 @@ def get_dynamic_pricing_configuration_audit(
         .order_by(DynamicPricingApproval.created_at.desc())
         .limit(50)
     ).all()
-    approval_items = [
-        {
+    now = datetime.now(timezone.utc)
+    approval_items = []
+    for approval, city_name, branch_name in approval_rows:
+        status = approval.status
+        expiry = approval.expires_at
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        if status == "pending" and expiry <= now:
+            status = "expired"
+        approval_items.append({
             "id": str(approval.id),
             "city_name": city_name,
             "branch_name": branch_name,
-            "status": approval.status,
+            "status": status,
             "decision_source": approval.decision_source,
             "decided_by_user_id": (
                 str(approval.decided_by_user_id)
@@ -131,9 +141,8 @@ def get_dynamic_pricing_configuration_audit(
             "created_at": approval.created_at.isoformat(),
             "decided_at": approval.decided_at.isoformat() if approval.decided_at else None,
             "decision_reason": approval.decision_reason,
-        }
-        for approval, city_name, branch_name in approval_rows
-    ]
+        })
+
     approval_summary = {
         "total": len(approval_items),
         "pending": sum(1 for item in approval_items if item["status"] == "pending"),
