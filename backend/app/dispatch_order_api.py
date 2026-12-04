@@ -1486,9 +1486,10 @@ def dispatch_analytics_summary(
                 DriverProfile.branch_id.is_(None),
             )
         )
-    online_driver_ids = set(db.scalars(
-        select(DriverProfile.user_id).where(*driver_filters)
-    ).all())
+    online_profiles = db.scalars(
+        select(DriverProfile).where(*driver_filters)
+    ).all()
+    online_driver_ids = {item.user_id for item in online_profiles}
 
     fresh_gps_ids = set()
     if online_driver_ids:
@@ -1499,6 +1500,28 @@ def dispatch_analytics_summary(
                 DriverLocation.recorded_at <= now + GPS_FUTURE_TOLERANCE,
             )
         ).all())
+
+    # "Available" must follow the same minimum eligibility gate as dispatch:
+    # active vehicle + current legal verification, not just online/GPS flags.
+    eligible_driver_ids = set()
+    if online_driver_ids:
+        vehicle_rows = db.execute(
+            select(Vehicle.driver_user_id, Vehicle.id).where(
+                Vehicle.driver_user_id.in_(online_driver_ids),
+                Vehicle.city_id == city.id,
+                Vehicle.is_active.is_(True),
+            )
+        ).all()
+        for driver_user_id, vehicle_id in vehicle_rows:
+            eligible, _reasons = legal_eligibility(
+                db,
+                driver_user_id,
+                vehicle_id,
+                child_seats_required=False,
+                now=now,
+            )
+            if eligible:
+                eligible_driver_ids.add(driver_user_id)
 
     active_order_filters = [
         Order.city_id == city.id,
@@ -1534,8 +1557,9 @@ def dispatch_analytics_summary(
             "online": len(online_driver_ids),
             "gps_fresh": len(fresh_gps_ids),
             "gps_stale": len(online_driver_ids - fresh_gps_ids),
+            "dispatch_eligible": len(eligible_driver_ids),
             "busy": len(online_driver_ids & busy_driver_ids),
-            "available": len((online_driver_ids & fresh_gps_ids) - busy_driver_ids),
+            "available": len((eligible_driver_ids & fresh_gps_ids) - busy_driver_ids),
         },
     }
 
