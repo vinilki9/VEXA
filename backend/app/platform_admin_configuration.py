@@ -59,16 +59,19 @@ def get_dynamic_pricing_configuration_audit(
         .order_by(City.name, Branch.name)
     ).all()
 
-    counts = dict(db.execute(
-        select(
-            DynamicPricingChangeHistory.city_id,
-            DynamicPricingChangeHistory.branch_id,
-            func.count(DynamicPricingChangeHistory.id),
-        ).group_by(
-            DynamicPricingChangeHistory.city_id,
-            DynamicPricingChangeHistory.branch_id,
-        )
-    ).all())
+    counts = {
+        (city_id, branch_id): int(count)
+        for city_id, branch_id, count in db.execute(
+            select(
+                DynamicPricingChangeHistory.city_id,
+                DynamicPricingChangeHistory.branch_id,
+                func.count(DynamicPricingChangeHistory.id),
+            ).group_by(
+                DynamicPricingChangeHistory.city_id,
+                DynamicPricingChangeHistory.branch_id,
+            )
+        ).all()
+    }
 
     items = [
         _settings_item(
