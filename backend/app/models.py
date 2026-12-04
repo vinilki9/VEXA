@@ -1314,6 +1314,118 @@ class DynamicPricingChangeHistory(Base):
     )
 
 
+
+# ============================================================
+# DISPATCHER AUTOMATION MODE
+# Единый режим автоматизации города/филиала
+# ============================================================
+
+class DispatcherAutomationSettings(Base):
+    __tablename__ = "dispatcher_automation_settings"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "city_id",
+            "branch_id",
+            name="uq_dispatcher_automation_city_branch",
+        ),
+        Index(
+            "ix_dispatcher_automation_city_branch",
+            "city_id",
+            "branch_id",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
+    enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+        server_default="true",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        onupdate=now_utc,
+        nullable=False,
+    )
+
+
+class DispatcherAutomationChangeHistory(Base):
+    __tablename__ = "dispatcher_automation_change_history"
+
+    __table_args__ = (
+        Index(
+            "ix_dispatcher_automation_history_city_changed",
+            "city_id",
+            "changed_at",
+        ),
+        Index(
+            "ix_dispatcher_automation_history_settings_changed",
+            "settings_id",
+            "changed_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    settings_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("dispatcher_automation_settings.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    changed_by_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+    old_values: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    new_values: Mapped[dict] = mapped_column(JSON, nullable=False)
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+        index=True,
+    )
+
+
 # ============================================================
 # DRIVER FINANCE TRANSACTIONS
 # Неизменяемый журнал финансовых операций водителей
