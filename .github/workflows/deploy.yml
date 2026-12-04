@@ -144,11 +144,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Accept Android SDK licenses
-        run: sdkmanager --licenses <<< "$(printf 'y\n%.0s' {1..100})"
-
-      - name: Install Android 35 SDK
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
       - name: Build VEXA Client debug APK
         run: |
