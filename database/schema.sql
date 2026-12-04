@@ -791,6 +791,7 @@ CREATE TABLE dispatcher_automation_settings (
     city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
     branch_id UUID REFERENCES branches(id) ON DELETE RESTRICT,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    shadow_mode BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT uq_dispatcher_automation_city_branch
@@ -867,7 +868,35 @@ CREATE INDEX ix_dynamic_pricing_approvals_passenger_created
 
 
 -- ============================================================
--- 22. DRIVER ORDER OFFERS
+-- 22. DISPATCH SHADOW ASSIGNMENTS
+-- Предполагаемый кандидат без реального предложения водителю.
+-- ============================================================
+
+CREATE TABLE dispatch_shadow_decisions (
+    id UUID PRIMARY KEY NOT NULL,
+    order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+    branch_id UUID REFERENCES branches(id) ON DELETE SET NULL,
+    candidate_driver_user_id UUID REFERENCES driver_profiles(user_id) ON DELETE SET NULL,
+    candidate_vehicle_id UUID REFERENCES vehicles(id) ON DELETE SET NULL,
+    distance_meters INTEGER,
+    candidate_count INTEGER NOT NULL DEFAULT 0,
+    status VARCHAR(24) NOT NULL,
+    reason TEXT,
+    evaluated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uq_dispatch_shadow_decisions_order UNIQUE (order_id)
+);
+
+CREATE INDEX ix_dispatch_shadow_decisions_scope_evaluated
+    ON dispatch_shadow_decisions (city_id, branch_id, evaluated_at);
+CREATE INDEX ix_dispatch_shadow_decisions_city_id
+    ON dispatch_shadow_decisions (city_id);
+CREATE INDEX ix_dispatch_shadow_decisions_branch_id
+    ON dispatch_shadow_decisions (branch_id);
+
+
+-- ============================================================
+-- 23. DRIVER ORDER OFFERS
 -- История предложений заказов водителям.
 -- ============================================================
 
