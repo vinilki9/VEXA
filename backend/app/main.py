@@ -1292,7 +1292,6 @@ def preview_order_price(
                     if automation_mode["settings_id"] else None
                 ),
             }
-            result["dynamic_pricing_approval"] = approval_metadata
             approval_record = DynamicPricingApproval(
                 passenger_user_id=passenger.id,
                 city_id=city.id,
@@ -1301,15 +1300,21 @@ def preview_order_price(
                 request_payload=jsonable_encoder(
                     payload.model_dump(mode="json")
                 ),
-                quote={
-                    **jsonable_encoder(result),
-                    "dynamic_pricing_approval": approval_metadata,
-                },
+                quote=jsonable_encoder(result),
                 decision_source="automation",
                 decided_at=approval_now,
                 created_at=approval_now,
                 expires_at=approval_expires_at,
             )
+            db.add(approval_record)
+            db.flush()
+            approval_metadata["approval_id"] = str(approval_record.id)
+            result["dynamic_pricing_approval"] = approval_metadata
+            result["dynamic_pricing_breakdown"] = {
+                **(result.get("dynamic_pricing_breakdown") or {}),
+                "approval": approval_metadata,
+            }
+            approval_record.quote = jsonable_encoder(result)
         else:
             approval_record = DynamicPricingApproval(
                 passenger_user_id=passenger.id,
