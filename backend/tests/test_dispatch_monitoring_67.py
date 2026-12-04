@@ -93,6 +93,7 @@ class WorkerErrorAccountingTests(unittest.TestCase):
             DriverOrderOffer=SimpleNamespace(id=MagicMock(), order_id=MagicMock(), status=MagicMock(),
                 expires_at=now + timedelta(seconds=5)), OrderStatusHistory=MagicMock(), IntegrityError=Conflict,
             HTTPException=HttpError, normalize_datetime=lambda value: value,
+            get_effective_dispatcher_automation=lambda db, city_id, branch_id: {"enabled": True},
             create_next_driver_offer=offer, logger=MagicMock())
         exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), "exec"), scope)
         db = MagicMock()
