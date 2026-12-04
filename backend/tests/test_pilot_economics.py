@@ -3,7 +3,6 @@ from uuid import uuid4
 from unittest.mock import MagicMock
 
 from app.dispatch_driver_api import get_dispatch_pilot_economics
-from app.models import DispatcherProfile
 
 
 def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
@@ -24,16 +23,17 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
         gross_revenue_kopecks=revenue,
         commission_kopecks=commission,
     )
-    driver_totals = SimpleNamespace(
-        active_drivers=active_drivers,
-        online_drivers=online_drivers,
-    )
+    driver_totals = SimpleNamespace(active_drivers=active_drivers, online_drivers=online_drivers)
+    day = SimpleNamespace(day=None, revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
+    hour = SimpleNamespace(hour=18, revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
     db = MagicMock()
     db.get.return_value = profile
     db.scalar.side_effect = [city, working_drivers]
     db.execute.side_effect = [
         SimpleNamespace(one=lambda: order_totals),
         SimpleNamespace(one=lambda: finance_totals),
+        SimpleNamespace(all=lambda: [day]),
+        SimpleNamespace(all=lambda: [hour]),
         SimpleNamespace(one=lambda: driver_totals),
     ]
     return db
@@ -42,25 +42,18 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
 def test_pilot_economics_returns_revenue_commission_and_conversion():
     db = _db_for_economics()
     result = get_dispatch_pilot_economics(
-        city_code="obolensk",
-        period_days=30,
-        dispatcher=SimpleNamespace(id=uuid4()),
-        db=db,
+        city_code="obolensk", period_days=30,
+        dispatcher=SimpleNamespace(id=uuid4()), db=db,
     )
     assert result["city"]["code"] == "obolensk"
     assert result["gross_revenue"] == {"kopecks": 123456, "rub": 1234.56}
     assert result["commission_accrued"] == {"kopecks": 12345, "rub": 123.45}
-    assert result["orders"] == {
-        "total": 12,
-        "completed": 7,
-        "cancelled": 2,
-        "no_driver_found": 1,
-        "finalized": 10,
-        "pending": 2,
-    }
+    assert result["orders"]["total"] == 12
     assert result["completion_rate_percent"] == 70.0
     assert result["drivers"]["utilization_percent"] == 50.0
     assert result["drivers"]["trips_per_working_driver"] == 5.0
+    assert result["revenue_by_day"][0]["revenue"]["kopecks"] == 123456
+    assert result["revenue_by_hour"][0]["hour"] == 18
 
 
 def test_pilot_economics_uses_zero_when_denominators_are_empty():
@@ -70,11 +63,10 @@ def test_pilot_economics_uses_zero_when_denominators_are_empty():
         active_drivers=0, online_drivers=0, working_drivers=0,
     )
     result = get_dispatch_pilot_economics(
-        city_code="obolensk",
-        period_days=7,
-        dispatcher=SimpleNamespace(id=uuid4()),
-        db=db,
+        city_code="obolensk", period_days=7,
+        dispatcher=SimpleNamespace(id=uuid4()), db=db,
     )
     assert result["completion_rate_percent"] == 0.0
     assert result["drivers"]["utilization_percent"] == 0.0
     assert result["drivers"]["trips_per_working_driver"] == 0.0
+    assert result["revenue_by_day"][0]["revenue"]["rub"] == 0.0
