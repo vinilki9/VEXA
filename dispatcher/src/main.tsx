@@ -69,6 +69,40 @@ type OnlineDriver = {
   } | null;
 };
 
+type PilotAnalytics = {
+  city_code: string;
+  period_hours: number;
+  generated_at: string;
+  orders: {
+    total: number;
+    cancelled: number;
+    assigned: number;
+    by_status: Record<string, number>;
+    cancellation_rate_percent: number;
+    average_assignment_seconds: number | null;
+  };
+  offers: {
+    total: number;
+    accepted: number;
+    rejected: number;
+    expired: number;
+    cancelled: number;
+    pending: number;
+    responded: number;
+    acceptance_rate_percent: number;
+    average_accepted_response_seconds: number | null;
+  };
+  drivers: {
+    online: number;
+    gps_fresh: number;
+    gps_stale: number;
+    dispatch_eligible: number;
+    busy: number;
+    pending_offer: number;
+    available: number;
+  };
+};
+
 type InboxRow = {id: string; number: string; message: string; message_at?: string | null};
 function SupportInbox({token, onOpen}: {token: string; onOpen: (id: string) => void}) {
   const [answered, setAnswered] = useState(false);
@@ -194,6 +228,14 @@ function formatDate(value?: string | null) {
 function formatFare(order: VexaOrder) {
   const rubles = order.price_kopecks == null ? order.price_rub : order.price_kopecks / 100;
   return rubles == null ? '—' : rubles.toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' ₽';
+}
+
+function formatDuration(seconds?: number | null) {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  if (seconds < 60) return Math.round(seconds) + ' сек';
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+  return minutes + ' мин' + (rest ? ' ' + rest + ' сек' : '');
 }
 
 function getStatusLabel(status: string) {
@@ -408,7 +450,10 @@ function App() {
   const liveToken = useRef<string | null>(null);
   liveToken.current = token;
   const authEpoch = useRef(0);
-  const requestEpoch = useRef({orders: 0, drivers: 0});
+  const requestEpoch = useRef({orders: 0, drivers: 0, analytics: 0});
+  const [analytics, setAnalytics] = useState<PilotAnalytics | null>(null);
+  const [analyticsError, setAnalyticsError] = useState('');
+  const [analyticsPeriod, setAnalyticsPeriod] = useState<24 | 168>(24);
   const [sessionChecking, setSessionChecking] = useState(false);
   const [sessionError, setSessionError] = useState('');
   const [sessionRetry, setSessionRetry] = useState(0);
@@ -472,6 +517,26 @@ function App() {
     }
   }, []);
 
+  const loadAnalytics = useCallback(async (accessToken: string) => {
+    if (liveToken.current !== accessToken) return;
+    const generation = ++requestEpoch.current.analytics;
+    const current = () => liveToken.current === accessToken && requestEpoch.current.analytics === generation;
+    setAnalyticsError('');
+    try {
+      const params = new URLSearchParams({city_code: CITY_CODE, period_hours: String(analyticsPeriod)});
+      const data = await apiRequest('/api/v1/dispatch/analytics/summary?' + params, accessToken);
+      if (current()) setAnalytics(data as PilotAnalytics);
+    } catch (err) {
+      if (!current()) return;
+      if (err instanceof ApiError && [401, 403].includes(err.status)) {
+        logout();
+        setSessionError('Сессия завершилась. Войдите в поддержку заново.');
+        return;
+      }
+      setAnalyticsError(err instanceof Error ? err.message : 'Не удалось загрузить аналитику');
+    }
+  }, [analyticsPeriod]);
+
   useEffect(() => {
     let active = true;
     const checkHealth = async () => {
@@ -523,7 +588,7 @@ function App() {
     async function refresh() {
       if (running || closed) return;
       running = true;
-      if (!document.hidden) await Promise.all([loadOrders(token!), loadDriverLocations(token!)]);
+      if (!document.hidden) await Promise.all([loadOrders(token!), loadDriverLocations(token!), loadAnalytics(token!)]);
       running = false;
       if (!closed) timer = setTimeout(refresh, 15000);
     }
@@ -533,7 +598,7 @@ function App() {
     void refresh();
     document.addEventListener('visibilitychange', visible);
     return () => {closed = true; clearTimeout(timer); document.removeEventListener('visibilitychange', visible);};
-  }, [token, dispatcher, loadOrders, loadDriverLocations]);
+  }, [token, dispatcher, loadOrders, loadDriverLocations, loadAnalytics]);
 
   async function login(username: string, password: string) {
     const generation = ++authEpoch.current;
@@ -547,7 +612,7 @@ function App() {
       if (generation !== authEpoch.current) return;
       localStorage.setItem(TOKEN_KEY, accessToken);
       liveToken.current = accessToken;
-      setOrders([]); setDrivers([]); setDispatcher(profile); setToken(accessToken);
+      setOrders([]); setDrivers([]); setAnalytics(null); setAnalyticsError(''); setDispatcher(profile); setToken(accessToken);
     } finally {if (generation === authEpoch.current) setSessionChecking(false);}
   }
 
@@ -604,6 +669,7 @@ function App() {
     liveToken.current = null;
     requestEpoch.current.orders++;
     requestEpoch.current.drivers++;
+    requestEpoch.current.analytics++;
     setLoading(false); setDriversLoading(false); setSessionChecking(false);
     setActiveSection('overview');
     localStorage.removeItem(TOKEN_KEY);
@@ -611,6 +677,8 @@ function App() {
     setDispatcher(null);
     setOrders([]);
     setDrivers([]);
+    setAnalytics(null);
+    setAnalyticsError('');
     setError('');
     closeDetails();
   }
@@ -741,6 +809,7 @@ function App() {
               onClick={() => {
                 loadOrders(token);
                 loadDriverLocations(token);
+                loadAnalytics(token);
               }}
               title="Обновить данные"
               style={iconButtonStyle}
@@ -785,6 +854,63 @@ function App() {
           </>
         ) : (
           <>
+            <section style={panelStyle} aria-label="Аналитика пилота">
+              <div style={panelHeaderStyle}>
+                <div>
+                  <h2 style={panelTitleStyle}>Эффективность диспетчеризации</h2>
+                  <p style={mutedTextStyle}>Операционные показатели · {CITY_CODE} · последние {analyticsPeriod === 24 ? '24 часа' : '7 дней'}</p>
+                </div>
+                <div style={{display:'flex', gap:7}}>
+                  <button type="button" onClick={() => setAnalyticsPeriod(24)}
+                    disabled={analyticsPeriod === 24} style={analyticsPeriod === 24 ? primaryButtonStyle : secondaryButtonStyle}>24 ч</button>
+                  <button type="button" onClick={() => setAnalyticsPeriod(168)}
+                    disabled={analyticsPeriod === 168} style={analyticsPeriod === 168 ? primaryButtonStyle : secondaryButtonStyle}>7 дней</button>
+                </div>
+              </div>
+
+              {analyticsError && <div style={errorStyle}><AlertCircle size={16} />{analyticsError}</div>}
+              {!analytics && !analyticsError && <p style={mutedTextStyle}>Загружаем показатели…</p>}
+              {analytics && (
+                <>
+                  <div style={driverStatsStyle}>
+                    <div style={driverStatCardStyle}>
+                      <span style={statLabelStyle}>Заказов создано</span>
+                      <strong style={statNumberStyle}>{analytics.orders.total}</strong>
+                    </div>
+                    <div style={driverStatCardStyle}>
+                      <span style={statLabelStyle}>Среднее назначение</span>
+                      <strong style={statNumberStyle}>{formatDuration(analytics.orders.average_assignment_seconds)}</strong>
+                    </div>
+                    <div style={driverStatCardStyle}>
+                      <span style={statLabelStyle}>Отмены и без машины</span>
+                      <strong style={statNumberStyle}>{analytics.orders.cancellation_rate_percent.toLocaleString('ru-RU')}%</strong>
+                    </div>
+                    <div style={driverStatCardStyle}>
+                      <span style={statLabelStyle}>Свободно сейчас</span>
+                      <strong style={{...statNumberStyle, color:'var(--vexa-primary)'}}>{analytics.drivers.available} / {analytics.drivers.online}</strong>
+                    </div>
+                    <div style={driverStatCardStyle}>
+                      <span style={statLabelStyle}>Принятие предложений</span>
+                      <strong style={statNumberStyle}>{analytics.offers.acceptance_rate_percent.toLocaleString('ru-RU')}%</strong>
+                    </div>
+                  </div>
+                  <p style={{...mutedTextStyle, marginBottom:0}}>
+                    Назначено: {analytics.orders.assigned} · Отменено: {analytics.orders.cancelled} ·
+                    GPS актуален: {analytics.drivers.gps_fresh} из {analytics.drivers.online} ·
+                    Допущены к заказам: {analytics.drivers.dispatch_eligible} ·
+                    Заняты: {analytics.drivers.busy} ·
+                    Ожидают ответа на предложение: {analytics.drivers.pending_offer} ·
+                    Средний ответ принявшего водителя: {formatDuration(analytics.offers.average_accepted_response_seconds)}
+                  </p>
+                  <p style={{...mutedTextStyle, marginBottom:0}}>
+                    Предложений водителям: {analytics.offers.total} · Принято: {analytics.offers.accepted} ·
+                    Отказ: {analytics.offers.rejected} · Истекло: {analytics.offers.expired} ·
+                    Ожидают: {analytics.offers.pending}
+                  </p>
+                </>
+              )}
+            </section>
+
             <section className="stats">
               <article>
                 <label>Новые заказы</label>
