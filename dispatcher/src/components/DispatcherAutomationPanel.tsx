@@ -8,6 +8,7 @@ type Mode = {
   city_id?: string | null;
   branch_id?: string | null;
 };
+type ApprovalItem = { id: string; pickup_address: string; destination_address: string; dynamic_pricing_multiplier: string; fare_dynamic_adjustment_kopecks: number; base_price_kopecks: number; proposed_price_kopecks: number; expires_at: string };
 type HistoryItem = {
   id: string;
   action: string;
@@ -34,6 +35,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
   const [mode, setMode] = useState<Mode | null>(null);
   const [draft, setDraft] = useState(true);
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -73,6 +75,8 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       setDraft(Boolean(result.enabled));
       const historyResult = await api('/api/v1/dispatch/automation/history' + (query ? query + '&' : '?') + 'limit=20');
       setHistory(historyResult.items || []);
+      const approvalResult = await api('/api/v1/dispatch/automation/price-approvals' + query);
+      setApprovals(approvalResult.items || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Не удалось загрузить режим автоматизации');
     } finally {
@@ -81,6 +85,24 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
   }, [api, canEdit, cityCode]);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function decide(approvalId: string, decision: 'approve' | 'reject') {
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      await api('/api/v1/dispatch/automation/price-approvals/' + encodeURIComponent(approvalId) + '/decision', {
+        method: 'POST',
+        body: JSON.stringify({ decision }),
+      });
+      await load();
+      setNotice(decision === 'approve' ? 'Повышающий коэффициент подтверждён' : 'Повышающий коэффициент отклонён');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Не удалось обработать предложение');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function save() {
     if (!canEdit || !mode?.city_id) return;
@@ -137,6 +159,26 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
           {!canEdit && <p style={muted}>Режим просмотра. Изменить его может главный диспетчер.</p>}
         </article>
       )}
+      {!loading && <article style={card}>
+        <div>
+          <b>Ожидают подтверждения цены</b>
+          <p style={muted}>Коэффициент не попадёт в цену пассажира, пока диспетчер не примет решение.</p>
+        </div>
+        {approvals.length === 0 ? <p style={muted}>Нет предложений, ожидающих решения.</p> : approvals.map(item => {
+          const rub = (kopecks: number) => (kopecks / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+          const remaining = Math.max(0, Math.ceil((new Date(item.expires_at).getTime() - Date.now()) / 1000));
+          return <div key={item.id} style={{ borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 10, display: 'grid', gap: 7 }}>
+            <b>{item.pickup_address} → {item.destination_address}</b>
+            <span style={muted}>Предложение ×{item.dynamic_pricing_multiplier} · надбавка {rub(item.fare_dynamic_adjustment_kopecks)}</span>
+            <span style={muted}>Базовая цена {rub(item.base_price_kopecks)} · с коэффициентом {rub(item.proposed_price_kopecks)}</span>
+            <span style={muted}>Осталось: {remaining} сек.</span>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" disabled={saving || remaining <= 0} onClick={() => void decide(item.id, 'approve')} style={{ border: 0, borderRadius: 8, padding: '8px 12px', background: '#087f80', color: '#fff', fontWeight: 700 }}>Подтвердить</button>
+              <button type="button" disabled={saving || remaining <= 0} onClick={() => void decide(item.id, 'reject')} style={{ border: 0, borderRadius: 8, padding: '8px 12px', background: '#b83b43', color: '#fff', fontWeight: 700 }}>Отклонить</button>
+            </div>
+          </div>;
+        })}
+      </article>}
       {!loading && history.length > 0 && <article style={card}>
         <b>История режима</b>
         {history.map(item => <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 8, fontSize: 12 }}>
