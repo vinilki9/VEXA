@@ -967,6 +967,11 @@ def create_price_quote_token(
     quote: dict,
     request_fingerprint: dict | None = None,
 ) -> tuple[str, datetime]:
+    if request_fingerprint is None:
+        if payload is None:
+            raise ValueError("Для ценового предложения необходим отпечаток заказа")
+        request_fingerprint = build_price_quote_fingerprint(payload)
+
     expires_at = datetime.now(timezone.utc) + timedelta(
         minutes=PRICE_QUOTE_TTL_MINUTES
     )
@@ -976,11 +981,7 @@ def create_price_quote_token(
         "token_type": "price_quote",
         "city_id": str(city.id),
         "branch_id": str(branch.id),
-        "request": (
-            request_fingerprint
-            if request_fingerprint is not None
-            else build_price_quote_fingerprint(payload)
-        ),
+        "request": request_fingerprint,
         "quote": jsonable_encoder(quote),
         "exp": expires_at,
     }
