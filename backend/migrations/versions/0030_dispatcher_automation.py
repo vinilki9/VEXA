@@ -1,7 +1,7 @@
 """Add city/branch-scoped dispatcher automation mode and audit history.
 
 Revision ID: 0030_dispatcher_automation
-Revises: 0028_dispatch_heartbeat
+Revises: 0029_driver_shifts
 """
 from alembic import op
 import sqlalchemy as sa
