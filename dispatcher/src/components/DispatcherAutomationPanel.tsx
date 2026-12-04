@@ -7,10 +7,22 @@ type Mode = {
   enabled: boolean;
   scope: string;
   inherited: boolean;
+  shadow_mode: boolean;
   city_id?: string | null;
   branch_id?: string | null;
 };
 type ApprovalItem = { id: string; pickup_address: string; destination_address: string; dynamic_pricing_multiplier: string; fare_dynamic_adjustment_kopecks: number; base_price_kopecks: number; proposed_price_kopecks: number; dynamic_pricing_breakdown?: { reasons?: string[] }; expires_at: string };
+type ShadowDecision = {
+  id: string;
+  public_number: string;
+  order_status: string;
+  status: 'candidate_found' | 'no_candidate';
+  candidate_driver_username?: string | null;
+  distance_meters?: number | null;
+  candidate_count: number;
+  reason?: string | null;
+  evaluated_at: string;
+};
 type HistoryItem = {
   id: string;
   action: string;
@@ -40,6 +52,8 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
   const [branchOptions, setBranchOptions] = useState<BranchOption[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState('');
   const [draft, setDraft] = useState(true);
+  const [draftShadow, setDraftShadow] = useState(false);
+  const [shadowDecisions, setShadowDecisions] = useState<ShadowDecision[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +98,9 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       const result = await api('/api/v1/dispatch/automation' + query);
       setMode(result);
       setDraft(Boolean(result.enabled));
+      setDraftShadow(Boolean(result.shadow_mode));
+      const shadowResult = await api('/api/v1/dispatch/automation/shadow-decisions' + query);
+      setShadowDecisions(shadowResult.items || []);
       const historyResult = await api('/api/v1/dispatch/automation/history' + (query ? query + '&' : '?') + 'limit=20');
       setHistory(historyResult.items || []);
       const approvalResult = await api('/api/v1/dispatch/automation/price-approvals' + query);
@@ -107,6 +124,8 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       try {
         const result = await api('/api/v1/dispatch/automation/price-approvals' + query);
         setApprovals(result.items || []);
+        const shadowResult = await api('/api/v1/dispatch/automation/shadow-decisions' + query);
+        setShadowDecisions(shadowResult.items || []);
       } catch {
         // Keep the last successfully loaded queue visible during transient outages.
       }
@@ -143,10 +162,11 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
         (selectedBranchId ? '&branch_id=' + encodeURIComponent(selectedBranchId) : '');
       const result = await api('/api/v1/dispatch/automation' + query, {
         method: 'PUT',
-        body: JSON.stringify({ enabled: draft }),
+        body: JSON.stringify({ enabled: draft, shadow_mode: draftShadow }),
       });
       setMode(result);
       setDraft(Boolean(result.enabled));
+      setDraftShadow(Boolean(result.shadow_mode));
       await load();
       setNotice(result.message || 'Режим автоматизации сохранён');
     } catch (e) {
@@ -190,17 +210,40 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
               {draft ? 'Включена' : 'Выключена'}
             </label>
           </div>
-          <div style={{ borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 10, display: 'grid', gap: 6 }}>
+          <div style={{ borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 10, display: 'grid', gap: 8 }}>
             <p style={muted}>При включении система автоматически согласует рассчитанный повышающий коэффициент и запускает автоматический подбор водителя.</p>
             <p style={muted}>При выключении коэффициент ожидает решения диспетчера, а водитель назначается вручную.</p>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontWeight: 700 }}>
+              <input type="checkbox" checked={draftShadow} disabled={!canEdit || saving || !draft} onChange={event => setDraftShadow(event.target.checked)} />
+              <span>Тестовый режим автоназначения
+                <small style={{ display: 'block', ...muted, fontWeight: 400, marginTop: 3 }}>Система подбирает наиболее подходящего водителя и показывает результат диспетчеру, но не отправляет предложение и не назначает водителя.</small>
+              </span>
+            </label>
+            {draftShadow && <p style={{ ...muted, color: '#946200' }}>Активен безопасный режим: реальные предложения водителям не отправляются.</p>}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={muted}>Город: {selectedCityCode}</span>
-            {canEdit && <button type="button" onClick={() => void save()} disabled={saving || draft === mode.enabled} style={{ border: 0, borderRadius: 8, padding: '9px 14px', background: '#087f80', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{saving ? 'Сохранение…' : 'Сохранить режим'}</button>}
+            {canEdit && <button type="button" onClick={() => void save()} disabled={saving || (draft === mode.enabled && draftShadow === mode.shadow_mode)} style={{ border: 0, borderRadius: 8, padding: '9px 14px', background: '#087f80', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{saving ? 'Сохранение…' : 'Сохранить режим'}</button>}
           </div>
           {!canEdit && <p style={muted}>Режим просмотра. Изменить его может главный диспетчер.</p>}
         </article>
       )}
+      {!loading && draftShadow && <article style={card}>
+        <div>
+          <b>Результаты тестового автоназначения</b>
+          <p style={muted}>Последний расчёт по каждому заказу. Эти результаты не являются отправленными предложениями.</p>
+        </div>
+        {shadowDecisions.length === 0 ? <p style={muted}>Пока нет рассчитанных кандидатов. Проверка выполняется фоновым обработчиком заказов.</p> : shadowDecisions.map(item => (
+          <div key={item.id} style={{ borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 9, display: 'grid', gap: 4 }}>
+            <b>Заказ {item.public_number}</b>
+            <span style={muted}>{item.status === 'candidate_found' ? 'Кандидат найден' : 'Подходящий водитель не найден'} · {item.order_status}</span>
+            {item.candidate_driver_username && <span style={muted}>Предполагаемый водитель: {item.candidate_driver_username}</span>}
+            <span style={muted}>Кандидатов: {item.candidate_count} · до подачи {item.distance_meters == null ? '—' : (Math.round(item.distance_meters / 100) / 10) + ' км'}</span>
+            {item.reason && <span style={muted}>Причина: {item.reason}</span>}
+            <time style={muted}>{new Date(item.evaluated_at).toLocaleString('ru-RU')}</time>
+          </div>
+        ))}
+      </article>}
       {!loading && <article style={card}>
         <div>
           <b>Ожидают подтверждения цены</b>
