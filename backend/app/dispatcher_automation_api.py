@@ -332,15 +332,20 @@ def decide_dynamic_pricing_approval(
     approval.decided_by_user_id = dispatcher.id
     approval.decision_reason = (payload.reason or "").strip() or None
     approval.decided_at = now
+    approval_metadata = {
+        "approval_id": str(approval.id),
+        "status": approval.status,
+        "decision_source": "dispatcher",
+        "decided_by_user_id": str(dispatcher.id),
+        "decided_at": now.isoformat(),
+        "reason": approval.decision_reason,
+    }
     approval.quote = {
         **approval.quote,
-        "dynamic_pricing_approval": {
-            "approval_id": str(approval.id),
-            "status": approval.status,
-            "decision_source": "dispatcher",
-            "decided_by_user_id": str(dispatcher.id),
-            "decided_at": now.isoformat(),
-            "reason": approval.decision_reason,
+        "dynamic_pricing_approval": approval_metadata,
+        "dynamic_pricing_breakdown": {
+            **(approval.quote.get("dynamic_pricing_breakdown") or {}),
+            "approval": approval_metadata,
         },
     }
     db.commit()
