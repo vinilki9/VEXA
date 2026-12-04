@@ -611,7 +611,7 @@ function App() {
       if (generation !== authEpoch.current) return;
       localStorage.setItem(TOKEN_KEY, accessToken);
       liveToken.current = accessToken;
-      setOrders([]); setDrivers([]); setDispatcher(profile); setToken(accessToken);
+      setOrders([]); setDrivers([]); setAnalytics(null); setAnalyticsError(''); setDispatcher(profile); setToken(accessToken);
     } finally {if (generation === authEpoch.current) setSessionChecking(false);}
   }
 
@@ -676,6 +676,8 @@ function App() {
     setDispatcher(null);
     setOrders([]);
     setDrivers([]);
+    setAnalytics(null);
+    setAnalyticsError('');
     setError('');
     closeDetails();
   }
