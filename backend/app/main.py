@@ -1301,7 +1301,7 @@ def preview_order_price(
                 city_id=city.id,
                 branch_id=branch.id,
                 status="approved",
-                request_payload=build_price_quote_fingerprint(payload),
+                request_fingerprint=build_price_quote_fingerprint(payload),
                 quote=jsonable_encoder(result),
                 decision_source="automation",
                 decided_at=approval_now,
