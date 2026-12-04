@@ -583,6 +583,30 @@ def get_dispatch_pilot_economics(
         func.coalesce(func.sum(DriverFinanceTransaction.commission_kopecks), 0).label("commission_kopecks"),
     ).where(*finance_filters)).one()
 
+    daily_rows = db.execute(
+        select(
+            func.date_trunc("day", DriverFinanceTransaction.created_at).label("day"),
+            func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
+            func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
+            func.count(DriverFinanceTransaction.id).label("trips"),
+        )
+        .where(*finance_filters)
+        .group_by(func.date_trunc("day", DriverFinanceTransaction.created_at))
+        .order_by(func.date_trunc("day", DriverFinanceTransaction.created_at))
+    ).all()
+
+    hourly_rows = db.execute(
+        select(
+            func.extract("hour", DriverFinanceTransaction.created_at).label("hour"),
+            func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
+            func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
+            func.count(DriverFinanceTransaction.id).label("trips"),
+        )
+        .where(*finance_filters)
+        .group_by(func.extract("hour", DriverFinanceTransaction.created_at))
+        .order_by(func.extract("hour", DriverFinanceTransaction.created_at))
+    ).all()
+
     driver_totals = db.execute(select(
         func.count(DriverProfile.user_id).label("active_drivers"),
         func.count(DriverProfile.user_id).filter(
@@ -639,6 +663,24 @@ def get_dispatch_pilot_economics(
         "completion_rate_percent": percent(completed_orders, finalized_orders),
         "gross_revenue": amount(gross_revenue),
         "commission_accrued": amount(commission),
+        "revenue_by_day": [
+            {
+                "date": row.day.date().isoformat() if hasattr(row.day, "date") else str(row.day),
+                "revenue": amount(row.revenue_kopecks),
+                "commission": amount(row.commission_kopecks),
+                "trips": int(row.trips or 0),
+            }
+            for row in daily_rows
+        ],
+        "revenue_by_hour": [
+            {
+                "hour": int(row.hour),
+                "revenue": amount(row.revenue_kopecks),
+                "commission": amount(row.commission_kopecks),
+                "trips": int(row.trips or 0),
+            }
+            for row in hourly_rows
+        ],
         "accounted_completed_trips": accounted_trips,
         "drivers": {
             "active": active_drivers,
