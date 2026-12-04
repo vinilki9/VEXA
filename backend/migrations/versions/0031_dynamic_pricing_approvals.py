@@ -20,7 +20,7 @@ def upgrade() -> None:
         sa.Column("city_id", sa.Uuid(), sa.ForeignKey("cities.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("branch_id", sa.Uuid(), sa.ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("status", sa.String(20), nullable=False, server_default="pending"),
-        sa.Column("request_payload", sa.JSON(), nullable=False),
+        sa.Column("request_fingerprint", sa.JSON(), nullable=False),
         sa.Column("quote", sa.JSON(), nullable=False),
         sa.Column("decision_source", sa.String(24), nullable=True),
         sa.Column("decided_by_user_id", sa.Uuid(), sa.ForeignKey("users.id", ondelete="RESTRICT"), nullable=True),
