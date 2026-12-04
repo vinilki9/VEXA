@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  LayoutDashboard, Map, CarFront, Users, Wallet, Settings, Bell,
+  LayoutDashboard, Map, CarFront, Users, Wallet, Settings, Bell, TrendingUp,
   RefreshCw, LogOut, Clock, AlertCircle, X,
   MapPin, Radio,
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import OperationsCard from './components/OperationsCard';
 import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDiagnostics';
 import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
+import PilotEconomicsPanel from './components/PilotEconomicsPanel';
 import './style.css';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 
@@ -391,7 +392,7 @@ function LoginScreen({
 function App() {
   const [token, setToken] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<
-    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'support'
+    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'economics' | 'support'
   >('overview');
   const [dispatcher, setDispatcher] = useState<DispatcherProfile | null>(null);
   const [orders, setOrders] = useState<VexaOrder[]>([]);
@@ -757,7 +758,9 @@ function App() {
 
         <OperationsCard token={token} onOpenOrder={openOrderDetails}
           endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
-        {activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
+        {activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'economics' ? (
+          <PilotEconomicsPanel token={token} cityCode={CITY_CODE} />
+        ) : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
               token={token}

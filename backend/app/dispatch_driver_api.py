@@ -511,6 +511,144 @@ def get_dispatch_finance_summary(
     }
 
 
+
+
+@router.get("/economics/pilot")
+def get_dispatch_pilot_economics(
+    city_code: str = "obolensk",
+    period_days: int = Query(default=30, ge=1, le=90),
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    """Экономика пилота: оборот, комиссия, конверсия заказов и загрузка водителей."""
+    profile = get_dispatcher_profile(db, dispatcher)
+
+    if profile.role == "dispatcher":
+        branch = db.get(Branch, profile.branch_id)
+        if branch is None or not branch.is_active:
+            raise HTTPException(403, "Филиал диспетчера недоступен")
+        city = db.get(City, branch.city_id)
+        if city is None or not city.is_active:
+            raise HTTPException(403, "Город филиала недоступен")
+        branch_id = branch.id
+    else:
+        city = db.scalar(select(City).where(
+            City.code == city_code,
+            City.is_active.is_(True),
+        ))
+        if city is None:
+            raise HTTPException(404, "Город не найден или неактивен")
+        branch_id = None
+
+    period_end = datetime.now(timezone.utc)
+    period_start = period_end - timedelta(days=period_days)
+
+    order_filters = [
+        Order.city_id == city.id,
+        Order.created_at >= period_start,
+        Order.created_at <= period_end,
+    ]
+    finance_filters = [
+        DriverFinanceTransaction.city_id == city.id,
+        DriverFinanceTransaction.created_at >= period_start,
+        DriverFinanceTransaction.created_at <= period_end,
+        DriverFinanceTransaction.transaction_type == "completed_trip",
+    ]
+    driver_filters = [
+        DriverProfile.city_id == city.id,
+        DriverProfile.is_active.is_(True),
+        User.is_active.is_(True),
+    ]
+    if branch_id is not None:
+        order_filters.append(Order.branch_id == branch_id)
+        finance_filters.append(DriverFinanceTransaction.branch_id == branch_id)
+        driver_filters.append(DriverProfile.branch_id == branch_id)
+
+    completed = Order.status == "completed"
+    cancelled = Order.status == "cancelled"
+    no_driver = Order.status == "no_driver_found"
+    finalized = Order.status.in_(("completed", "cancelled", "no_driver_found"))
+
+    order_totals = db.execute(select(
+        func.count(Order.id).label("total_orders"),
+        func.count(Order.id).filter(completed).label("completed_orders"),
+        func.count(Order.id).filter(cancelled).label("cancelled_orders"),
+        func.count(Order.id).filter(no_driver).label("no_driver_found_orders"),
+        func.count(Order.id).filter(finalized).label("finalized_orders"),
+    ).where(*order_filters)).one()
+
+    finance_totals = db.execute(select(
+        func.count(DriverFinanceTransaction.id).label("accounted_completed_trips"),
+        func.coalesce(func.sum(DriverFinanceTransaction.fare_kopecks), 0).label("gross_revenue_kopecks"),
+        func.coalesce(func.sum(DriverFinanceTransaction.commission_kopecks), 0).label("commission_kopecks"),
+    ).where(*finance_filters)).one()
+
+    driver_totals = db.execute(select(
+        func.count(DriverProfile.user_id).label("active_drivers"),
+        func.count(DriverProfile.user_id).filter(
+            DriverProfile.is_online.is_(True)
+        ).label("online_drivers"),
+    ).select_from(DriverProfile)
+      .join(User, User.id == DriverProfile.user_id)
+      .where(*driver_filters)).one()
+
+    drivers_with_trips = int(db.scalar(
+        select(func.count(func.distinct(DriverFinanceTransaction.driver_user_id)))
+        .where(*finance_filters)
+    ) or 0)
+
+    total_orders = int(order_totals.total_orders or 0)
+    completed_orders = int(order_totals.completed_orders or 0)
+    finalized_orders = int(order_totals.finalized_orders or 0)
+    active_drivers = int(driver_totals.active_drivers or 0)
+    accounted_trips = int(finance_totals.accounted_completed_trips or 0)
+    gross_revenue = int(finance_totals.gross_revenue_kopecks or 0)
+    commission = int(finance_totals.commission_kopecks or 0)
+
+    def percent(numerator: int, denominator: int) -> float:
+        return round(numerator * 100.0 / denominator, 1) if denominator else 0.0
+
+    def amount(value: int) -> dict:
+        value = int(value or 0)
+        return {"kopecks": value, "rub": round(value / 100, 2)}
+
+    return {
+        "city": {"code": city.code, "name": city.name},
+        "branch_id": str(branch_id) if branch_id is not None else None,
+        "period": {
+            "days": period_days,
+            "from": period_start,
+            "to": period_end,
+            "timezone": "UTC",
+        },
+        "orders": {
+            "total": total_orders,
+            "completed": completed_orders,
+            "cancelled": int(order_totals.cancelled_orders or 0),
+            "no_driver_found": int(order_totals.no_driver_found_orders or 0),
+            "finalized": finalized_orders,
+            "pending": max(total_orders - finalized_orders, 0),
+        },
+        "completion_rate_percent": percent(completed_orders, finalized_orders),
+        "gross_revenue": amount(gross_revenue),
+        "commission_accrued": amount(commission),
+        "accounted_completed_trips": accounted_trips,
+        "drivers": {
+            "active": active_drivers,
+            "online_now": int(driver_totals.online_drivers or 0),
+            "with_completed_trips": drivers_with_trips,
+            "utilization_percent": percent(drivers_with_trips, active_drivers),
+            "trips_per_working_driver": round(accounted_trips / drivers_with_trips, 1) if drivers_with_trips else 0.0,
+        },
+        "metric_notes": {
+            "completion_rate": "Завершённые заказы / закрытые заказы (завершённые, отменённые и без найденного водителя). Ожидающие заказы не входят в знаменатель.",
+            "driver_utilization": "Доля активных водителей, у которых была хотя бы одна завершённая поездка за выбранный период. Это не учёт часов смены.",
+            "gross_revenue": "Оборот по финансовым операциям завершённых поездок; не является чистой прибылью платформы.",
+            "commission": "Начисленная комиссия по финансовым операциям завершённых поездок.",
+        },
+    }
+
+
 @router.get("/drivers/{driver_user_id}/finance/transactions")
 def list_dispatch_driver_finance_transactions(
     driver_user_id: UUID,
