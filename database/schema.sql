@@ -963,4 +963,39 @@ CREATE INDEX ix_driver_order_offers_status_expires
 -- END OF VEXA DATABASE SCHEMA
 -- ============================================================
 
+
+-- ============================================================
+-- 24. HOURLY DEMAND FORECAST SNAPSHOTS
+-- Прогноз спроса и доступности водителей; только аналитика.
+-- ============================================================
+
+CREATE TABLE demand_forecast_snapshots (
+    id UUID PRIMARY KEY NOT NULL,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+    branch_id UUID REFERENCES branches(id) ON DELETE CASCADE,
+    target_hour TIMESTAMPTZ NOT NULL,
+    generated_at TIMESTAMPTZ NOT NULL,
+    forecast_orders NUMERIC(10, 2) NOT NULL CHECK (forecast_orders >= 0),
+    forecast_drivers_needed INTEGER NOT NULL CHECK (forecast_drivers_needed >= 0),
+    forecast_drivers_available NUMERIC(10, 2) NOT NULL CHECK (forecast_drivers_available >= 0),
+    forecast_shortage INTEGER NOT NULL CHECK (forecast_shortage >= 0),
+    sample_days INTEGER NOT NULL CHECK (sample_days >= 0),
+    sampled_orders INTEGER NOT NULL CHECK (sampled_orders >= 0),
+    confidence VARCHAR(16) NOT NULL,
+    service_minutes NUMERIC(8, 2) NOT NULL,
+    service_time_source VARCHAR(32) NOT NULL,
+    model_version VARCHAR(64) NOT NULL,
+    actual_orders INTEGER,
+    actual_drivers_available INTEGER,
+    evaluated_at TIMESTAMPTZ
+);
+
+CREATE INDEX ix_demand_forecast_scope_target
+    ON demand_forecast_snapshots (city_id, branch_id, target_hour);
+CREATE INDEX ix_demand_forecast_scope_generated
+    ON demand_forecast_snapshots (city_id, branch_id, generated_at);
+CREATE INDEX ix_demand_forecast_pending_evaluation
+    ON demand_forecast_snapshots (target_hour, evaluated_at);
+
+
 COMMIT;
