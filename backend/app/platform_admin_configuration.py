@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -87,6 +87,62 @@ def get_dynamic_pricing_configuration_audit(
             int(counts.get((settings.city_id, settings.branch_id), 0)),
         )
         for settings, city, branch_name in rows
+    ]
+
+    forecast_rows = db.execute(
+        text(
+            """
+            WITH latest_scope AS (
+                SELECT city_id, branch_id, MAX(generated_at) AS generated_at
+                FROM demand_forecast_snapshots
+                GROUP BY city_id, branch_id
+            )
+            SELECT
+                c.id AS city_id,
+                c.code AS city_code,
+                c.name AS city_name,
+                c.timezone AS timezone,
+                s.branch_id AS branch_id,
+                b.name AS branch_name,
+                MAX(s.generated_at) AS generated_at,
+                SUM(s.forecast_orders) AS forecast_orders,
+                MAX(s.forecast_shortage) AS peak_shortage,
+                SUM(CASE WHEN s.forecast_shortage > 0 THEN 1 ELSE 0 END) AS shortage_hours,
+                AVG(CASE WHEN s.actual_orders IS NOT NULL
+                    THEN ABS(s.forecast_orders - s.actual_orders) END) AS mae_orders,
+                AVG(CASE WHEN s.actual_drivers_available IS NOT NULL
+                    THEN ABS(s.forecast_drivers_available - s.actual_drivers_available) END) AS mae_drivers,
+                SUM(CASE WHEN s.actual_orders IS NOT NULL THEN 1 ELSE 0 END) AS evaluated_hours
+            FROM latest_scope latest
+            JOIN demand_forecast_snapshots s
+              ON s.city_id = latest.city_id
+             AND s.branch_id IS NOT DISTINCT FROM latest.branch_id
+             AND s.generated_at = latest.generated_at
+            JOIN cities c ON c.id = s.city_id
+            LEFT JOIN branches b ON b.id = s.branch_id
+            WHERE c.is_active IS TRUE
+            GROUP BY c.id, c.code, c.name, c.timezone, s.branch_id, b.name
+            ORDER BY c.name, b.name
+            """
+        )
+    ).mappings().all()
+    forecast_summary = [
+        {
+            "city_id": str(row["city_id"]),
+            "city_code": row["city_code"],
+            "city_name": row["city_name"],
+            "timezone": row["timezone"],
+            "branch_id": str(row["branch_id"]) if row["branch_id"] else None,
+            "branch_name": row["branch_name"],
+            "generated_at": row["generated_at"].isoformat(),
+            "forecast_orders": float(row["forecast_orders"] or 0),
+            "peak_shortage": int(row["peak_shortage"] or 0),
+            "shortage_hours": int(row["shortage_hours"] or 0),
+            "mae_orders": float(row["mae_orders"]) if row["mae_orders"] is not None else None,
+            "mae_drivers": float(row["mae_drivers"]) if row["mae_drivers"] is not None else None,
+            "evaluated_hours": int(row["evaluated_hours"] or 0),
+        }
+        for row in forecast_rows
     ]
     configured_city_ids = {item["city_id"] for item in items if item["scope"] == "city"}
 
@@ -207,11 +263,13 @@ def get_dynamic_pricing_configuration_audit(
 
     return {
         "items": items,
+        "forecast_summary": forecast_summary,
         "cities": [
             {
                 "id": str(city.id),
                 "code": city.code,
                 "name": city.name,
+                "timezone": city.timezone,
                 "has_city_settings": str(city.id) in configured_city_ids,
                 "has_branch_overrides": any(
                     item["city_id"] == str(city.id) and item["scope"] == "branch"
