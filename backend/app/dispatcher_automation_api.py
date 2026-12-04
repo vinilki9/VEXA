@@ -318,7 +318,7 @@ def list_shadow_decisions(
     profile = _profile(db, dispatcher)
     city, branch = _resolve_scope(db, profile, city_id, branch_id)
     query = (
-        select(DispatchShadowDecision, Order.public_number, User.username)
+        select(DispatchShadowDecision, Order.public_number, Order.status, User.username)
         .join(Order, Order.id == DispatchShadowDecision.order_id)
         .outerjoin(User, User.id == DispatchShadowDecision.candidate_driver_user_id)
         .where(DispatchShadowDecision.city_id == city.id)
@@ -346,11 +346,7 @@ def list_shadow_decisions(
                 "reason": row.reason,
                 "evaluated_at": row.evaluated_at.isoformat(),
             }
-            for row, public_number, username in [
-                (record, number, name)
-                for record, number, name in rows
-            ]
-            for order_status in [db.get(Order, record.order_id).status]
+            for row, public_number, order_status, username in rows
         ]
     }
 
