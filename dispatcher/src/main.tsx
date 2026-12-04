@@ -12,6 +12,7 @@ import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import DynamicPricingPanel from './components/DynamicPricingPanel';
 import DispatcherAutomationPanel from './components/DispatcherAutomationPanel';
+import ManualAssignOrder from './components/ManualAssignOrder';
 import './style.css';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 
@@ -554,6 +555,7 @@ function App() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailError, setDetailError] = useState('');
+  const [detailRevision, setDetailRevision] = useState(0);
   const detailEpoch = useRef(0);
   function openOrderDetails(id: string) {
     if (id === detailId) return;
@@ -598,7 +600,7 @@ function App() {
     }
     void refresh();
     return () => {active = false; clearTimeout(timer);};
-  }, [detailId, token]);
+  }, [detailId, token, detailRevision]);
 
   function logout() {
     authEpoch.current++;
@@ -1187,6 +1189,16 @@ function App() {
               </div>
 
               <OrderDiagnostics data={selectedOrder.diagnostics} />
+              <ManualAssignOrder
+                orderId={selectedOrder.id}
+                status={selectedOrder.status}
+                driverUserId={selectedOrder.driver_user_id}
+                token={token}
+                onRefresh={() => {
+                  setDetailRevision(value => value + 1);
+                  void loadOrders(token);
+                }}
+              />
               {detailError && <p role="alert">{detailError}</p>}
               <div style={modalDividerStyle} />
 
