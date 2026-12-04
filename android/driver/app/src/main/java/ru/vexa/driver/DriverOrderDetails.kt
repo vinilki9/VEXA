@@ -22,7 +22,13 @@ internal fun driverOrderDynamicPricing(order: JSONObject): List<String> = buildL
         val amount = BigDecimal.valueOf(adjustment, 2).stripTrailingZeros().toPlainString().replace('.', ',')
         add("Надбавка к цене · $amount ₽")
     }
-    val reasons = order.optJSONObject("dynamic_pricing_breakdown")?.optJSONArray("reasons")
+    val breakdown = order.optJSONObject("dynamic_pricing_breakdown")
+    val approval = breakdown?.optJSONObject("approval")
+    when (approval?.optString("decision_source")) {
+        "automation" -> add("Коэффициент подтверждён автоматизацией")
+        "dispatcher" -> add("Коэффициент подтверждён диспетчером")
+    }
+    val reasons = breakdown?.optJSONArray("reasons")
     if (reasons != null) {
         for (index in 0 until reasons.length()) {
             val reason = reasons.optString(index).takeIf { it.isNotBlank() }
