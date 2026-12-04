@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from app.models import (
     City,
     DispatcherAutomationChangeHistory,
     DispatcherAutomationSettings,
+    DynamicPricingApproval,
     DispatcherProfile,
     User,
 )
@@ -240,4 +241,112 @@ def get_automation_mode_history(
             }
             for row in rows
         ]
+    }
+
+
+class PriceApprovalDecision(BaseModel):
+    decision: str = Field(pattern="^(approve|reject)$")
+    reason: str | None = Field(default=None, max_length=500)
+
+
+@router.get("/price-approvals")
+def list_dynamic_pricing_approvals(
+    city_id: UUID | None = None,
+    branch_id: UUID | None = None,
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    profile = _profile(db, dispatcher)
+    city, branch = _resolve_scope(db, profile, city_id, branch_id)
+    query = select(DynamicPricingApproval).where(
+        DynamicPricingApproval.city_id == city.id,
+        DynamicPricingApproval.status == "pending",
+        DynamicPricingApproval.expires_at > datetime.now(timezone.utc),
+    )
+    if profile.role == "dispatcher":
+        query = query.where(DynamicPricingApproval.branch_id == branch.id)
+    elif branch is not None:
+        query = query.where(DynamicPricingApproval.branch_id == branch.id)
+
+    rows = db.scalars(
+        query.order_by(DynamicPricingApproval.created_at.asc()).limit(100)
+    ).all()
+    return {
+        "items": [
+            {
+                "id": str(row.id),
+                "city_id": str(row.city_id),
+                "branch_id": str(row.branch_id),
+                "status": row.status,
+                "pickup_address": row.request_payload.get("pickup_address"),
+                "destination_address": row.request_payload.get("destination_address"),
+                "tariff_id": row.request_payload.get("tariff_id"),
+                "dynamic_pricing_multiplier": row.quote.get("dynamic_pricing_multiplier"),
+                "fare_dynamic_adjustment_kopecks": row.quote.get("fare_dynamic_adjustment_kopecks"),
+                "base_price_kopecks": row.quote.get("price_kopecks", 0) - row.quote.get("fare_dynamic_adjustment_kopecks", 0),
+                "proposed_price_kopecks": row.quote.get("price_kopecks"),
+                "dynamic_pricing_breakdown": row.quote.get("dynamic_pricing_breakdown"),
+                "created_at": row.created_at.isoformat(),
+                "expires_at": row.expires_at.isoformat(),
+            }
+            for row in rows
+        ]
+    }
+
+
+@router.post("/price-approvals/{approval_id}/decision")
+def decide_dynamic_pricing_approval(
+    approval_id: UUID,
+    payload: PriceApprovalDecision,
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    profile = _profile(db, dispatcher)
+    approval = db.scalar(
+        select(DynamicPricingApproval)
+        .where(DynamicPricingApproval.id == approval_id)
+        .with_for_update()
+    )
+    if approval is None:
+        raise HTTPException(404, "Предложение цены не найдено")
+    if profile.role == "dispatcher" and approval.branch_id != profile.branch_id:
+        raise HTTPException(404, "Предложение цены не найдено")
+    if profile.role == "chief_dispatcher":
+        branch = db.get(Branch, approval.branch_id)
+        if branch is None or branch.city_id != approval.city_id:
+            raise HTTPException(409, "Филиал предложения больше не доступен")
+
+    now = datetime.now(timezone.utc)
+    expires_at = approval.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if approval.status != "pending":
+        raise HTTPException(409, "Предложение уже обработано")
+    if expires_at <= now:
+        approval.status = "expired"
+        db.commit()
+        raise HTTPException(409, "Срок предложения истёк. Пассажиру нужно пересчитать стоимость.")
+
+    approval.status = "approved" if payload.decision == "approve" else "rejected"
+    approval.decision_source = "dispatcher"
+    approval.decided_by_user_id = dispatcher.id
+    approval.decision_reason = (payload.reason or "").strip() or None
+    approval.decided_at = now
+    approval.quote = {
+        **approval.quote,
+        "dynamic_pricing_approval": {
+            "approval_id": str(approval.id),
+            "status": approval.status,
+            "decision_source": "dispatcher",
+            "decided_by_user_id": str(dispatcher.id),
+            "decided_at": now.isoformat(),
+            "reason": approval.decision_reason,
+        },
+    }
+    db.commit()
+    return {
+        "success": True,
+        "approval_id": str(approval.id),
+        "status": approval.status,
+        "message": "Коэффициент подтверждён" if approval.status == "approved" else "Коэффициент отклонён",
     }
