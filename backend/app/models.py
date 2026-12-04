@@ -419,6 +419,68 @@ class DriverProfile(Base):
 
 
 # ============================================================
+# DRIVER SHIFTS
+# Рабочие смены водителей
+# ============================================================
+
+class DriverShift(Base):
+    __tablename__ = "driver_shifts"
+    __table_args__ = (
+        CheckConstraint(
+            "ended_at IS NULL OR ended_at >= started_at",
+            name="driver_shifts_end_after_start",
+        ),
+        Index(
+            "uq_driver_shifts_one_open_per_driver",
+            "driver_user_id",
+            unique=True,
+            postgresql_where=text("ended_at IS NULL"),
+            sqlite_where=text("ended_at IS NULL"),
+        ),
+        Index("ix_driver_shifts_city_started", "city_id", "started_at"),
+        Index("ix_driver_shifts_branch_started", "branch_id", "started_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    driver_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("driver_profiles.user_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id"),
+        nullable=False,
+        index=True,
+    )
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id"),
+        nullable=True,
+        index=True,
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=now_utc,
+    )
+    ended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=now_utc,
+    )
+
+
+# ============================================================
 # DRIVER PUBLIC PROFILE
 # ============================================================
 
