@@ -12,6 +12,7 @@ from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
 from app.dispatch_driver_api import router as dispatch_driver_router
+from app.demand_forecast_api import router as demand_forecast_router
 from app.dynamic_pricing_api import router as dynamic_pricing_router
 from app.dispatcher_automation_api import get_effective_dispatcher_automation, router as dispatcher_automation_router
 from app.dynamic_pricing_service import calculate_order_dynamic_pricing
@@ -83,6 +84,7 @@ app.include_router(driver_profile_photo_router)
 app.include_router(driver_transfer_router)
 app.include_router(dispatch_order_router)
 app.include_router(dispatch_driver_router)
+app.include_router(demand_forecast_router)
 app.include_router(dynamic_pricing_router)
 app.include_router(dispatcher_automation_router)
 app.include_router(platform_admin_router)
