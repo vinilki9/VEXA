@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useState } from 'react';
+
+type Props = { token: string; role: string; cityCode: string };
+type Mode = {
+  enabled: boolean;
+  scope: string;
+  inherited: boolean;
+  city_id?: string | null;
+  branch_id?: string | null;
+};
+type HistoryItem = {
+  id: string;
+  action: string;
+  changed_at: string;
+  changed_by_user_id: string;
+  new_values?: { enabled?: boolean };
+};
+
+const card: React.CSSProperties = {
+  background: 'var(--vexa-surface,#fff)',
+  border: '1px solid var(--vexa-border,#dce4e8)',
+  borderRadius: 14,
+  padding: 16,
+  display: 'grid',
+  gap: 12,
+};
+const muted: React.CSSProperties = {
+  color: 'var(--vexa-text-secondary,#68777d)',
+  fontSize: 12,
+  margin: 0,
+};
+
+export default function DispatcherAutomationPanel({ token, role, cityCode }: Props) {
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [draft, setDraft] = useState(true);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const canEdit = role === 'chief_dispatcher';
+
+  const api = useCallback(async (path: string, options: RequestInit = {}) => {
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(options.headers || {}),
+      },
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.detail || data?.message || `HTTP ${response.status}`);
+    return data;
+  }, [token]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    setNotice('');
+    try {
+      let query = '';
+      if (canEdit) {
+        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/cities`);
+        const catalog = await response.json();
+        if (!response.ok) throw new Error(catalog?.detail || 'Не удалось получить список городов');
+        const city = (catalog?.cities || []).find((item: { code: string; id: string }) => item.code === cityCode);
+        if (!city?.id) throw new Error(`Город ${cityCode} не найден`);
+        query = `?city_id=${encodeURIComponent(city.id)}`;
+      }
+      const result = await api('/api/v1/dispatch/automation' + query);
+      setMode(result);
+      setDraft(Boolean(result.enabled));
+      const historyResult = await api('/api/v1/dispatch/automation/history' + (query ? query + '&' : '?') + 'limit=20');
+      setHistory(historyResult.items || []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Не удалось загрузить режим автоматизации');
+    } finally {
+      setLoading(false);
+    }
+  }, [api, canEdit, cityCode]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function save() {
+    if (!canEdit || !mode?.city_id) return;
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const query = '?city_id=' + encodeURIComponent(mode.city_id) +
+        (mode.branch_id ? '&branch_id=' + encodeURIComponent(mode.branch_id) : '');
+      const result = await api('/api/v1/dispatch/automation' + query, {
+        method: 'PUT',
+        body: JSON.stringify({ enabled: draft }),
+      });
+      setMode(result);
+      setDraft(Boolean(result.enabled));
+      await load();
+      setNotice(result.message || 'Режим автоматизации сохранён');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Не удалось сохранить режим');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section style={{ display: 'grid', gap: 12, marginBottom: 18 }}>
+      <div>
+        <p style={{ ...muted, letterSpacing: 1, fontWeight: 700 }}>VEXA · DISPATCH CONTROL</p>
+        <h2 style={{ fontSize: 19, margin: '5px 0' }}>Автоматизация диспетчерской</h2>
+        <p style={muted}>Один общий режим управляет автоматическим назначением водителей и подтверждением динамического коэффициента.</p>
+      </div>
+      {error && <div role="alert" style={{ padding: 10, borderRadius: 8, background: '#fff0f0', color: '#a52b35' }}>{error}</div>}
+      {notice && <div role="status" style={{ padding: 10, borderRadius: 8, background: '#eaf7f2', color: '#176b53' }}>{notice}</div>}
+      {loading || !mode ? <article style={card}>Загрузка режима…</article> : (
+        <article style={card}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <b>{draft ? 'Автоматизация включена' : 'Ручной режим'}</b>
+              <p style={muted}>{mode.inherited ? 'Используется унаследованная настройка' : `Область действия: ${mode.scope === 'branch' ? 'филиал' : mode.scope === 'city' ? 'город' : 'системное значение'}`}</p>
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+              <input type="checkbox" checked={draft} disabled={!canEdit || saving} onChange={event => setDraft(event.target.checked)} />
+              {draft ? 'Включена' : 'Выключена'}
+            </label>
+          </div>
+          <div style={{ borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 10, display: 'grid', gap: 6 }}>
+            <p style={muted}>При включении система автоматически согласует рассчитанный повышающий коэффициент и запускает автоматический подбор водителя.</p>
+            <p style={muted}>При выключении коэффициент ожидает решения диспетчера, а водитель назначается вручную.</p>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={muted}>Город: {cityCode}</span>
+            {canEdit && <button type="button" onClick={() => void save()} disabled={saving || draft === mode.enabled} style={{ border: 0, borderRadius: 8, padding: '9px 14px', background: '#087f80', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{saving ? 'Сохранение…' : 'Сохранить режим'}</button>}
+          </div>
+          {!canEdit && <p style={muted}>Режим просмотра. Изменить его может главный диспетчер.</p>}
+        </article>
+      )}
+      {!loading && history.length > 0 && <article style={card}>
+        <b>История режима</b>
+        {history.map(item => <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 8, fontSize: 12 }}>
+          <span>{item.action === 'created' ? 'Создание' : 'Изменение'} · {item.new_values?.enabled ? 'автоматизация включена' : 'ручной режим'}</span>
+          <time style={muted}>{new Date(item.changed_at).toLocaleString('ru-RU')}</time>
+        </div>)}
+      </article>}
+    </section>
+  );
+}
