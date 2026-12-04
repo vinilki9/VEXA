@@ -18,7 +18,6 @@ from app.security import get_current_dispatcher
 router = APIRouter(prefix="/api/v1/dispatch", tags=["Demand Forecast"])
 
 MODEL_VERSION = "weekday_hour_average_v1"
-FORECAST_TIMEZONE = ZoneInfo("Europe/Moscow")
 DRIVER_BUFFER_FACTOR = 1.15
 PICKUP_BUFFER_MINUTES = 10.0
 FALLBACK_ROUTE_MINUTES = 20.0
@@ -117,10 +116,11 @@ def get_demand_forecast(
     city, scoped_branch_id = _resolve_scope(
         db, dispatcher, city_code, requested_branch_id
     )
+    city_timezone = ZoneInfo(city.timezone or "Europe/Moscow")
     now_utc = datetime.now(timezone.utc)
-    now_local = now_utc.astimezone(FORECAST_TIMEZONE)
+    now_local = now_utc.astimezone(city_timezone)
     history_start_utc = now_utc - timedelta(days=history_days)
-    history_start_local = history_start_utc.astimezone(FORECAST_TIMEZONE)
+    history_start_local = history_start_utc.astimezone(city_timezone)
 
     order_query = (
         select(
@@ -157,7 +157,7 @@ def get_demand_forecast(
     orders_by_slot = defaultdict(int)
     completed_route_minutes = []
     for created_at, updated_at, status, route_seconds in order_rows:
-        local_created = _aware(created_at).astimezone(FORECAST_TIMEZONE)
+        local_created = _aware(created_at).astimezone(city_timezone)
         if local_created.date() >= now_local.date():
             continue
         orders_by_slot[(local_created.date(), local_created.hour)] += 1
@@ -279,7 +279,7 @@ def get_demand_forecast(
     return {
         "city": {"id": str(city.id), "code": city.code, "name": city.name},
         "branch_id": str(scoped_branch_id) if scoped_branch_id else None,
-        "timezone": "Europe/Moscow",
+        "timezone": city.timezone or "Europe/Moscow",
         "generated_at": now_utc.isoformat(),
         "history_days": history_days,
         "model_version": MODEL_VERSION,
