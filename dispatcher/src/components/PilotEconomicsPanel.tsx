@@ -10,6 +10,16 @@ type PilotEconomics = {
   completion_rate_percent: number;
   gross_revenue: MoneyValue;
   commission_accrued: MoneyValue;
+  shift_metrics: {
+    shift_count: number; drivers_with_shifts: number; active_shifts: number; total_hours: number;
+    trips_with_shift: number; trips_without_shift: number; revenue: MoneyValue; commission: MoneyValue;
+    revenue_per_hour: MoneyValue; commission_per_hour: MoneyValue; trips_per_hour: number; timezone: string;
+  };
+  driver_shift_performance: Array<{
+    driver_user_id: string; username: string; shift_count: number; hours_worked: number; trips: number;
+    revenue_kopecks: number; commission_kopecks: number; revenue_per_hour: MoneyValue;
+    commission_per_hour: MoneyValue; trips_per_hour: number;
+  }>;
   revenue_by_day: Array<{ date: string; revenue: MoneyValue; commission: MoneyValue; trips: number }>;
   revenue_by_hour: Array<{ hour: number; revenue: MoneyValue; commission: MoneyValue; trips: number }>;
   accounted_completed_trips: number;
@@ -143,6 +153,41 @@ export default function PilotEconomicsPanel({ token, cityCode }: Props) {
         <MetricCard title="Завершённые заказы" value={data.orders.completed.toLocaleString('ru-RU')} caption={`Всего создано: ${data.orders.total}`} icon={<CheckCircle2 size={17}/>}/>
         <MetricCard title="Успешность заказов" value={`${data.completion_rate_percent.toLocaleString('ru-RU',{maximumFractionDigits:1})}%`} caption={`Из ${data.orders.finalized} закрытых заказов`} icon={<Activity size={17}/>}/>
       </div>
+
+      <article style={card}>
+        <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:14}}>
+          <div>
+            <h3 style={{fontSize:15,color:'var(--vexa-text)',margin:0}}>Эффективность рабочих смен</h3>
+            <p style={{...muted,margin:'4px 0 0'}}>По фактическому времени между выходом на линию и уходом с линии · МСК</p>
+          </div>
+          <span style={{fontSize:11,color:'var(--vexa-text-secondary)'}}>Активных смен: {data.shift_metrics.active_shifts}</span>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
+          <div><strong style={{fontSize:22,color:'var(--vexa-text)'}}>{data.shift_metrics.total_hours.toLocaleString('ru-RU',{maximumFractionDigits:1})} ч</strong><p style={{...muted,margin:'4px 0 0'}}>Отработано часов</p></div>
+          <div><strong style={{fontSize:22,color:'var(--vexa-text)'}}>{money(data.shift_metrics.revenue_per_hour)}</strong><p style={{...muted,margin:'4px 0 0'}}>Оборот за час</p></div>
+          <div><strong style={{fontSize:22,color:'var(--vexa-success)'}}>{money(data.shift_metrics.commission_per_hour)}</strong><p style={{...muted,margin:'4px 0 0'}}>Комиссия за час</p></div>
+          <div><strong style={{fontSize:22,color:'var(--vexa-text)'}}>{data.shift_metrics.trips_per_hour.toLocaleString('ru-RU',{maximumFractionDigits:2})}</strong><p style={{...muted,margin:'4px 0 0'}}>Поездок за час</p></div>
+        </div>
+        <div style={{overflowX:'auto',marginTop:16}}>
+          <table style={{width:'100%',borderCollapse:'collapse',fontSize:12,minWidth:650}}>
+            <thead><tr style={{textAlign:'left',color:'var(--vexa-text-secondary)'}}>
+              {['Водитель','Смены','Часы','Поездки','Оборот/час','Комиссия/час','Поездок/час'].map(label=><th key={label} style={{padding:'9px 8px',borderBottom:'1px solid var(--vexa-border)',fontWeight:600}}>{label}</th>)}
+            </tr></thead>
+            <tbody>{data.driver_shift_performance.map(item=><tr key={item.driver_user_id}>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)',color:'var(--vexa-text)',fontWeight:600}}>{item.username || item.driver_user_id.slice(0,8)}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{item.shift_count}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{item.hours_worked.toLocaleString('ru-RU',{maximumFractionDigits:1})}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{item.trips}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{money(item.revenue_per_hour)}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{money(item.commission_per_hour)}</td>
+              <td style={{padding:'10px 8px',borderBottom:'1px solid var(--vexa-border)'}}>{item.trips_per_hour.toLocaleString('ru-RU',{maximumFractionDigits:2})}</td>
+            </tr>)}
+            {!data.driver_shift_performance.length && <tr><td colSpan={7} style={{padding:14,color:'var(--vexa-text-secondary)'}}>За выбранный период смены ещё не зарегистрированы</td></tr>}</tbody>
+          </table>
+        </div>
+        {data.shift_metrics.trips_without_shift > 0 && <p style={{...muted,margin:'12px 0 0',color:'var(--vexa-warning)'}}>Без привязки к смене: {data.shift_metrics.trips_without_shift} поездок. Это могут быть поездки до включения учёта смен или завершённые вне активной смены.</p>}
+        <p style={{...muted,margin:'8px 0 0'}}>Показатели рассчитываются по завершённым поездкам, попавшим внутрь интервала смены. Текущие смены считаются до настоящего момента.</p>
+      </article>
 
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:12}}>
         <TrendBars title="Оборот по дням" note="Динамика за выбранный период"
