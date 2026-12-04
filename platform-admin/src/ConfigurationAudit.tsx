@@ -68,14 +68,14 @@ export default function ConfigurationAudit({token,onBack}:Props){
         <article style={card}><h2 style={{margin:'0 0 8px',fontSize:18}}>Связь настройки с приложениями</h2><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10}}>
           {[
             ['Backend','Расчёт коэффициента, ограничения и история изменений','Работает'],
-            ['Dispatcher','Главный диспетчер управляет параметрами; остальные роли просматривают','Подключается'],
-            ['Client','Показывает итоговую цену и применённый коэффициент в расчёте','В работе'],
-            ['Driver','Получает цену и параметры надбавки в карточке предложения','В работе'],
+            ['Dispatcher','Главный диспетчер управляет параметрами; остальные роли просматривают','Работает'],
+            ['Client','Показывает итоговую цену, применённый коэффициент и причины надбавки','Работает'],
+            ['Driver','Показывает цену предложения, коэффициент и причину надбавки','Работает'],
             ['Platform Admin','Просмотр конфигураций и контроль городских/филиальных правил','Работает'],
           ].map(([name,description,state])=><div key={name} style={{border:'1px solid var(--border,#dce4e8)',borderRadius:10,padding:12}}><b>{name}</b><p style={muted}>{description}</p><span style={status(state==='Работает')}>{state}</span></div>)}
         </div></article>
       </>}
-      <p style={muted}>Последнее обновление: {updated||'—'} · Изменение параметров из этого раздела пока не предусмотрено.</p>
+      <p style={muted}>Последнее обновление: {updated||'—'} · Изменение параметров выполняется главным диспетчером в Dispatcher.</p>
     </section>
   </main>;
 }
