@@ -1,7 +1,7 @@
 """Persist dynamic pricing approval decisions.
 
 Revision ID: 0031_dynamic_pricing_approvals
-Revises: 0021_dispatcher_automation
+Revises: 0030_dispatcher_automation
 """
 from alembic import op
 import sqlalchemy as sa
