@@ -59,6 +59,13 @@ class City(Base):
         nullable=False,
     )
 
+    timezone: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        default="Europe/Moscow",
+        server_default="Europe/Moscow",
+    )
+
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
