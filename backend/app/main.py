@@ -1323,9 +1323,7 @@ def preview_order_price(
                 city_id=city.id,
                 branch_id=branch.id,
                 status="pending",
-                request_payload=jsonable_encoder(
-                    payload.model_dump(mode="json")
-                ),
+                request_fingerprint=build_price_quote_fingerprint(payload),
                 quote=jsonable_encoder(result),
                 created_at=approval_now,
                 expires_at=approval_expires_at,
