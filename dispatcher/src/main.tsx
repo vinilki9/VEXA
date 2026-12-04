@@ -694,6 +694,17 @@ function App() {
           </a>
 
           <a
+            href="#economics"
+            className={activeSection === 'economics' ? 'active' : ''}
+            onClick={event => {
+              event.preventDefault();
+              setActiveSection('economics');
+            }}
+          >
+            <TrendingUp />Экономика пилота
+          </a>
+
+          <a
             href="#settings"
             onClick={event => event.preventDefault()}
           >
