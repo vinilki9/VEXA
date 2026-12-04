@@ -11,6 +11,7 @@ import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDia
 import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import PilotEconomicsPanel from './components/PilotEconomicsPanel';
+import DemandForecastPanel from './components/DemandForecastPanel';
 import DynamicPricingPanel from './components/DynamicPricingPanel';
 import DispatcherAutomationPanel from './components/DispatcherAutomationPanel';
 import ManualAssignOrder from './components/ManualAssignOrder';
@@ -395,7 +396,7 @@ function LoginScreen({
 function App() {
   const [token, setToken] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<
-    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'economics' | 'pricing' | 'support'
+    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'economics' | 'forecast' | 'pricing' | 'support'
   >('overview');
   const [dispatcher, setDispatcher] = useState<DispatcherProfile | null>(null);
   const [orders, setOrders] = useState<VexaOrder[]>([]);
@@ -709,6 +710,14 @@ function App() {
           </a>
 
           <a
+            href="#forecast"
+            className={activeSection === 'forecast' ? 'active' : ''}
+            onClick={event => { event.preventDefault(); setActiveSection('forecast'); }}
+          >
+            <Clock />Прогноз
+          </a>
+
+          <a
             href="#pricing"
             className={activeSection === 'pricing' ? 'active' : ''}
             onClick={event => { event.preventDefault(); setActiveSection('pricing'); }}
@@ -783,6 +792,8 @@ function App() {
           </>
         ) : activeSection === 'economics' ? (
           <PilotEconomicsPanel token={token} cityCode={CITY_CODE} />
+        ) : activeSection === 'forecast' ? (
+          <DemandForecastPanel token={token} cityCode={CITY_CODE} />
         ) : activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
