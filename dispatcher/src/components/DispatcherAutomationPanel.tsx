@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 
 type Props = { token: string; role: string; cityCode: string };
 type BranchOption = { id: string; name: string };
+type CityOption = { id: string; code: string; name: string };
 type Mode = {
   enabled: boolean;
   scope: string;
@@ -34,6 +35,8 @@ const muted: CSSProperties = {
 
 export default function DispatcherAutomationPanel({ token, role, cityCode }: Props) {
   const [mode, setMode] = useState<Mode | null>(null);
+  const [cityOptions, setCityOptions] = useState<CityOption[]>([]);
+  const [selectedCityCode, setSelectedCityCode] = useState(cityCode);
   const [branchOptions, setBranchOptions] = useState<BranchOption[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState('');
   const [draft, setDraft] = useState(true);
@@ -69,7 +72,9 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
         const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/cities`);
         const catalog = await response.json();
         if (!response.ok) throw new Error(catalog?.detail || 'Не удалось получить список городов');
-        const city = (catalog?.cities || []).find((item: { code: string; id: string }) => item.code === cityCode);
+        const options: CityOption[] = catalog?.cities || [];
+        setCityOptions(options);
+        const city = options.find(item => item.code === selectedCityCode);
         if (!city?.id) throw new Error(`Город ${cityCode} не найден`);
         const branchResult = await api('/api/v1/dispatch/automation/branches?city_id=' + encodeURIComponent(city.id));
         setBranchOptions(branchResult.items || []);
@@ -88,7 +93,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
     } finally {
       setLoading(false);
     }
-  }, [api, canEdit, cityCode, selectedBranchId]);
+  }, [api, canEdit, selectedCityCode, selectedBranchId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -160,6 +165,12 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       </div>
       {error && <div role="alert" style={{ padding: 10, borderRadius: 8, background: '#fff0f0', color: '#a52b35' }}>{error}</div>}
       {notice && <div role="status" style={{ padding: 10, borderRadius: 8, background: '#eaf7f2', color: '#176b53' }}>{notice}</div>}
+      {canEdit && cityOptions.length > 0 && <label style={{ display: 'grid', gap: 5, maxWidth: 360, fontSize: 12 }}>
+        Город
+        <select value={selectedCityCode} onChange={event => { setSelectedCityCode(event.target.value); setSelectedBranchId(''); }} style={{ border: '1px solid var(--vexa-border,#dce4e8)', borderRadius: 8, padding: 9, background: 'var(--vexa-surface,#fff)', color: 'var(--vexa-text,#17272c)' }}>
+          {cityOptions.map(city => <option key={city.id} value={city.code}>{city.name}</option>)}
+        </select>
+      </label>}
       {canEdit && branchOptions.length > 0 && <label style={{ display: 'grid', gap: 5, maxWidth: 360, fontSize: 12 }}>
         Область действия
         <select value={selectedBranchId} onChange={event => setSelectedBranchId(event.target.value)} style={{ border: '1px solid var(--vexa-border,#dce4e8)', borderRadius: 8, padding: 9, background: 'var(--vexa-surface,#fff)', color: 'var(--vexa-text,#17272c)' }}>
@@ -184,7 +195,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
             <p style={muted}>При выключении коэффициент ожидает решения диспетчера, а водитель назначается вручную.</p>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={muted}>Город: {cityCode}</span>
+            <span style={muted}>Город: {selectedCityCode}</span>
             {canEdit && <button type="button" onClick={() => void save()} disabled={saving || draft === mode.enabled} style={{ border: 0, borderRadius: 8, padding: '9px 14px', background: '#087f80', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{saving ? 'Сохранение…' : 'Сохранить режим'}</button>}
           </div>
           {!canEdit && <p style={muted}>Режим просмотра. Изменить его может главный диспетчер.</p>}
