@@ -8,7 +8,7 @@ from app.database import get_db
 from app.models import (
     Branch, City, DynamicPricingChangeHistory, DynamicPricingSettings,
     DispatcherAutomationChangeHistory, DispatcherAutomationSettings,
-    DynamicPricingApproval,
+    DynamicPricingApproval, User,
 )
 from app.platform_admin_auth import get_current_platform_admin
 
@@ -97,6 +97,35 @@ def get_dynamic_pricing_configuration_audit(
         .where(City.is_active.is_(True))
         .order_by(City.name, Branch.name)
     ).all()
+    automation_history_rows = db.execute(
+        select(
+            DispatcherAutomationChangeHistory,
+            City.name,
+            Branch.name,
+            User.username,
+        )
+        .join(City, City.id == DispatcherAutomationChangeHistory.city_id)
+        .outerjoin(Branch, Branch.id == DispatcherAutomationChangeHistory.branch_id)
+        .join(User, User.id == DispatcherAutomationChangeHistory.changed_by_user_id)
+        .order_by(DispatcherAutomationChangeHistory.changed_at.desc())
+        .limit(50)
+    ).all()
+    automation_history_items = [
+        {
+            "id": str(history.id),
+            "city_name": city_name,
+            "branch_name": branch_name,
+            "action": history.action,
+            "old_enabled": (
+                history.old_values.get("enabled")
+                if history.old_values else None
+            ),
+            "new_enabled": history.new_values.get("enabled"),
+            "changed_by_username": username,
+            "changed_at": history.changed_at.isoformat(),
+        }
+        for history, city_name, branch_name, username in automation_history_rows
+    ]
     automation_history_counts = {
         (city_id, branch_id): int(count)
         for city_id, branch_id, count in db.execute(
@@ -186,6 +215,7 @@ def get_dynamic_pricing_configuration_audit(
             for city in cities
         ],
         "automation_items": automation_items,
+        "automation_history_items": automation_history_items,
         "approval_items": approval_items,
         "approval_summary": approval_summary,
         "automation_summary": {
