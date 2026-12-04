@@ -75,7 +75,7 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
     setSaving(true);setError('');setNotice('');
     try{
       const payload:Record<string,string|boolean>={};
-      [...numbers.map(x=>x[0]),...factors.flatMap(x=>[x[0],x[1]]),'is_active'].forEach(key=>{
+      [...numbers.map(x=>x[0]),'is_active'].forEach(key=>{
         const value=values[key];if(typeof value==='string'||typeof value==='boolean')payload[key]=value;
       });
       const result=await api('/api/v1/dispatch/dynamic-pricing?city_id='+encodeURIComponent(cityId),{method:'PUT',body:JSON.stringify(payload)});
@@ -86,6 +86,9 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
   return <section style={{display:'grid',gap:15,marginBottom:24}}>
     <div><p style={{...muted,letterSpacing:1,fontWeight:700}}>VEXA · PRICING CONTROL</p><h2 style={{fontSize:22,margin:'5px 0'}}>Динамическое ценообразование</h2><p style={muted}>Город: {cityCode}. Сервер рассчитывает коэффициент по расстоянию до свободных водителей и переданным факторам.</p></div>
     {error&&<div role="alert" style={{padding:11,borderRadius:8,background:'#fff0f0',color:'#a52b35'}}>{error}</div>}
+    <div role="note" style={{padding:12,borderRadius:9,background:'#fff7e8',color:'#87530a',fontSize:12}}>
+      Важно: действующий Backend автоматически применяет рассчитанный коэффициент к предварительной цене. Требуемое бизнес-правилом подтверждение коэффициента диспетчером пока не реализовано. Перед включением динамического ценообразования в production этот процесс необходимо согласовать и внедрить.
+    </div>
     {notice&&<div role="status" style={{padding:11,borderRadius:8,background:'#eaf7f2',color:'#176b53'}}>{notice}</div>}
     {loading?<article style={card}>Загрузка настроек из Backend…</article>:<>
       <article style={card}>
@@ -94,10 +97,11 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
           {numbers.map(([key,label,min])=><label key={key} style={{display:'grid',gap:5,fontSize:12}}>{label}<input style={input} type="number" min={min} step="0.01" value={String(values[key]??'')} disabled={!canEdit} onChange={e=>change(key,e.target.value)}/></label>)}
         </div>
       </article>
-      <article style={card}><b>Дополнительные факторы</b><p style={muted}>Надбавка применяется только если фактор включён и Backend получил фактическое значение. Неизвестные данные не подставляются автоматически.</p>
-        {factors.map(([enabled,amount,label])=><div key={enabled} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(130px,180px)',gap:10,alignItems:'center',borderTop:'1px solid var(--vexa-border,#dce4e8)',paddingTop:10}}>
-          <label style={{display:'flex',gap:8,alignItems:'center',fontSize:13}}><input type="checkbox" checked={Boolean(values[enabled])} disabled={!canEdit} onChange={e=>change(enabled,e.target.checked)}/>{label}</label>
-          <label style={{display:'grid',gap:4,fontSize:11,color:'var(--vexa-text-secondary)'}}>Надбавка<input style={input} type="number" min="0" step="0.01" value={String(values[amount]??'0')} disabled={!canEdit||!values[enabled]} onChange={e=>change(amount,e.target.value)}/></label>
+      <article style={card}>
+        <b>Дополнительные факторы · интеграция не завершена</b>
+        <p style={muted}>Погода, пробки, спрос и прочие надбавки пока не получают подтверждённые значения из внешних источников или диспетчерской. Поэтому эти поля нельзя редактировать здесь и они не должны считаться действующими условиями тарифа.</p>
+        {factors.map(([enabled,amount,label])=><div key={enabled} style={{display:'flex',justifyContent:'space-between',gap:10,borderTop:'1px solid var(--vexa-border,#dce4e8)',paddingTop:9,fontSize:12}}>
+          <span>{label}</span><b style={{color:values[enabled]?'#a34a24':'var(--vexa-text-secondary)'}}>{values[enabled]?'Включено в записи, но источник данных не подключён':'Выключено'}</b>
         </div>)}
       </article>
       <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',flexWrap:'wrap'}}><span style={muted}>{values.inherited?'Используются унаследованные значения':`Область действия: ${values.scope==='branch'?'филиал':values.scope==='city'?'город':'системные значения'}`}</span><div style={{display:'flex',gap:8}}><button type="button" onClick={()=>void load()} disabled={saving} style={input}>Обновить</button>{canEdit&&<button type="button" onClick={()=>void save()} disabled={saving} style={{...input,width:'auto',background:'#087f80',color:'#fff',borderColor:'#087f80',fontWeight:700}}>{saving?'Сохранение…':'Сохранить настройки'}</button>}</div></div>
