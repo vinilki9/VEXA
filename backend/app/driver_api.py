@@ -329,6 +329,15 @@ def driver_order_response(
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        # Прозрачные данные серверного расчёта тарифа и динамической надбавки.
+        "dynamic_pricing_multiplier": order.dynamic_pricing_multiplier,
+        "dynamic_driver_distance_km": order.dynamic_driver_distance_km,
+        "fare_dynamic_adjustment_kopecks": order.fare_dynamic_adjustment_kopecks,
+        "dynamic_pricing_breakdown": order.dynamic_pricing_breakdown,
+        "fare_base_price_kopecks": order.fare_base_price_kopecks,
+        "fare_distance_price_kopecks": order.fare_distance_price_kopecks,
+        "fare_time_price_kopecks": order.fare_time_price_kopecks,
+        "fare_limit_adjustment_kopecks": order.fare_limit_adjustment_kopecks,
         "cargo": (
             {
                 "vehicle": order.cargo_vehicle,
