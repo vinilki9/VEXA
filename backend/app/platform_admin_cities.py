@@ -1,5 +1,6 @@
 
 import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -24,12 +25,26 @@ router = APIRouter(
 class CityCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     code: str = Field(min_length=2, max_length=80)
+    timezone: str = Field(default="Europe/Moscow", max_length=64)
 
 
 class CityUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     code: str | None = Field(default=None, min_length=2, max_length=80)
+    timezone: str | None = Field(default=None, max_length=64)
     is_active: bool | None = None
+
+
+def normalize_timezone(value: str) -> str:
+    timezone_name = value.strip()
+    try:
+        ZoneInfo(timezone_name)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Укажите корректный часовой пояс IANA",
+        )
+    return timezone_name
 
 
 def normalize_city_code(value: str) -> str:
@@ -81,6 +96,7 @@ def city_response(city: City) -> dict:
         "id": str(city.id),
         "name": city.name,
         "code": city.code,
+        "timezone": city.timezone,
         "is_active": city.is_active,
         "created_at": city.created_at,
     }
@@ -123,6 +139,7 @@ def create_city(
     city = City(
         name=name,
         code=code,
+        timezone=normalize_timezone(payload.timezone),
         is_active=True,
     )
 
@@ -139,6 +156,7 @@ def create_city(
             after_data={
                 "name": city.name,
                 "code": city.code,
+                "timezone": city.timezone,
                 "is_active": city.is_active,
             },
         )
@@ -176,6 +194,7 @@ def update_city(
     before_data = {
         "name": city.name,
         "code": city.code,
+        "timezone": city.timezone,
         "is_active": city.is_active,
     }
 
@@ -205,6 +224,14 @@ def update_city(
 
         city.code = normalize_city_code(payload.code)
 
+    if "timezone" in supplied_fields:
+        if payload.timezone is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Необходимо указать часовой пояс",
+            )
+        city.timezone = normalize_timezone(payload.timezone)
+
     if "is_active" in supplied_fields:
         if payload.is_active is None:
             raise HTTPException(
@@ -217,6 +244,7 @@ def update_city(
     after_data = {
         "name": city.name,
         "code": city.code,
+        "timezone": city.timezone,
         "is_active": city.is_active,
     }
 
