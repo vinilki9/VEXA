@@ -17,11 +17,12 @@ from app.config import settings
 from app.dispatch_order_api import (
     NO_AVAILABLE_DRIVERS_MESSAGE,
     create_next_driver_offer,
+    get_available_driver_candidates,
     normalize_datetime,
     process_expired_driver_offers,
 )
 from app.driver_order_offer_models import DriverOrderOffer
-from app.models import Order, OrderStatusHistory
+from app.models import DispatchShadowDecision, Order, OrderStatusHistory
 from app.dispatcher_automation_api import get_effective_dispatcher_automation
 from fastapi import HTTPException
 
@@ -59,6 +60,57 @@ class DispatchSweep:
     order_id: UUID | None = None
 
 
+def evaluate_shadow_assignment(db: Session, order: Order, now: datetime) -> dict:
+    """Evaluate the real candidate selector without creating an offer or assigning a driver."""
+    previous_offers = db.scalars(
+        select(DriverOrderOffer.driver_user_id).where(
+            DriverOrderOffer.order_id == order.id,
+        )
+    ).all()
+    reason = None
+    try:
+        candidates = get_available_driver_candidates(
+            db=db,
+            order=order,
+            excluded_driver_ids=set(previous_offers),
+        )
+    except HTTPException as exc:
+        if exc.status_code != 409:
+            raise
+        candidates = []
+        reason = str(exc.detail)
+
+    selected = candidates[0] if candidates else None
+    decision = db.scalar(
+        select(DispatchShadowDecision)
+        .where(DispatchShadowDecision.order_id == order.id)
+        .with_for_update()
+    )
+    if decision is None:
+        decision = DispatchShadowDecision(
+            order_id=order.id,
+            city_id=order.city_id,
+            branch_id=order.branch_id,
+            evaluated_at=now,
+            status="candidate_found" if selected else "no_candidate",
+        )
+    decision.city_id = order.city_id
+    decision.branch_id = order.branch_id
+    decision.candidate_driver_user_id = selected[3].user_id if selected else None
+    decision.candidate_vehicle_id = selected[4].id if selected else None
+    decision.distance_meters = int(round(selected[0])) if selected else None
+    decision.candidate_count = len(candidates)
+    decision.status = "candidate_found" if selected else "no_candidate"
+    decision.reason = reason or (None if selected else "Нет доступных водителей, соответствующих условиям назначения")
+    decision.evaluated_at = now
+    db.add(decision)
+    return {
+        "candidate_found": selected is not None,
+        "candidate_count": len(candidates),
+        "decision_id": str(decision.id),
+    }
+
+
 def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: datetime | None = None, sweep: DispatchSweep | None = None) -> dict:
     """Process at most `limit` unassigned orders. Idempotent on every poll.
 
@@ -90,7 +142,7 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
             sweep.created, sweep.order_id = batch[-1].created_at, batch[-1].id
         else:
             sweep.cutoff = sweep.created = sweep.order_id = None
-    stats = {"scanned": 0, "started": 0, "offered": 0, "waiting": 0, "no_driver_found": 0, "failed": 0}
+    stats = {"scanned": 0, "started": 0, "offered": 0, "waiting": 0, "no_driver_found": 0, "shadow_evaluated": 0, "shadow_candidate_found": 0, "shadow_no_candidate": 0, "failed": 0}
     for order_id, _ in batch:
         try:
             # Consistent lock order: ORDER first, OFFER second, like Driver accept/cancel.
@@ -115,6 +167,16 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
             )
             if not automation["enabled"]:
                 stats["waiting"] += 1
+                continue
+
+            if automation.get("shadow_mode", False):
+                shadow_result = evaluate_shadow_assignment(db, order, now)
+                db.commit()
+                stats["shadow_evaluated"] += 1
+                if shadow_result["candidate_found"]:
+                    stats["shadow_candidate_found"] += 1
+                else:
+                    stats["shadow_no_candidate"] += 1
                 continue
 
             deadline_exceeded = (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds
