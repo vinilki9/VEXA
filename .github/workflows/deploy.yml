@@ -145,7 +145,7 @@ jobs:
           java-version: "21"
 
       - name: Accept Android SDK licenses
-        run: sdkmanager --licenses <<< "$(printf 'y\\n%.0s' {1..100})"
+        run: sdkmanager --licenses <<< "$(printf 'y\n%.0s' {1..100})"
 
       - name: Install Android 35 SDK
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
