@@ -1135,8 +1135,9 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
 
          val dynamicMultiplier = preview.optString("dynamic_pricing_multiplier", "1")
          val dynamicAdjustment = preview.optLong("fare_dynamic_adjustment_kopecks", 0L)
-         val dynamicReasons = preview.optJSONObject("dynamic_pricing_breakdown")
-          ?.optJSONArray("reasons")
+         val dynamicBreakdown = preview.optJSONObject("dynamic_pricing_breakdown")
+         val dynamicApproval = dynamicBreakdown?.optJSONObject("approval")
+         val dynamicReasons = dynamicBreakdown?.optJSONArray("reasons")
          val multiplierValue = dynamicMultiplier.toBigDecimalOrNull()
          if (multiplierValue != null && multiplierValue > java.math.BigDecimal.ONE) {
           Text(
@@ -1149,6 +1150,10 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
            val surcharge = java.math.BigDecimal.valueOf(dynamicAdjustment, 2)
             .stripTrailingZeros().toPlainString().replace('.', ',')
            Text("Доплата по коэффициенту: $surcharge ₽", color = secondaryText, fontSize = 12.sp)
+          }
+          when (dynamicApproval?.optString("decision_source")) {
+           "automation" -> Text("Коэффициент подтверждён автоматизацией", color = secondaryText, fontSize = 11.sp)
+           "dispatcher" -> Text("Коэффициент подтверждён диспетчером", color = secondaryText, fontSize = 11.sp)
           }
           if (dynamicReasons != null) {
            for (index in 0 until dynamicReasons.length()) {
