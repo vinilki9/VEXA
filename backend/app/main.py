@@ -963,8 +963,9 @@ def create_price_quote_token(
     passenger: User,
     city: City,
     branch: Branch,
-    payload: OrderCreate,
+    payload: OrderCreate | None,
     quote: dict,
+    request_fingerprint: dict | None = None,
 ) -> tuple[str, datetime]:
     expires_at = datetime.now(timezone.utc) + timedelta(
         minutes=PRICE_QUOTE_TTL_MINUTES
@@ -975,8 +976,10 @@ def create_price_quote_token(
         "token_type": "price_quote",
         "city_id": str(city.id),
         "branch_id": str(branch.id),
-        "request": build_price_quote_fingerprint(
-            payload,
+        "request": (
+            request_fingerprint
+            if request_fingerprint is not None
+            else build_price_quote_fingerprint(payload)
         ),
         "quote": jsonable_encoder(quote),
         "exp": expires_at,
@@ -1297,9 +1300,7 @@ def preview_order_price(
                 city_id=city.id,
                 branch_id=branch.id,
                 status="approved",
-                request_payload=jsonable_encoder(
-                    payload.model_dump(mode="json")
-                ),
+                request_payload=build_price_quote_fingerprint(payload),
                 quote=jsonable_encoder(result),
                 decision_source="automation",
                 decided_at=approval_now,
@@ -1421,13 +1422,13 @@ def get_price_preview_approval_status(
         branch = db.get(Branch, approval.branch_id)
         if city is None or branch is None or not city.is_active or not branch.is_active:
             raise HTTPException(409, "Город или филиал больше не доступен")
-        quote_payload = OrderCreate.model_validate(approval.request_payload)
         token, token_expires_at = create_price_quote_token(
             passenger=passenger,
             city=city,
             branch=branch,
-            payload=quote_payload,
+            payload=None,
             quote=approval.quote,
+            request_fingerprint=approval.request_payload,
         )
         approval.price_quote_token = token
         approval.price_quote_expires_at = token_expires_at
