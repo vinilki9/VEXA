@@ -79,7 +79,7 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
         const value=values[key];if(typeof value==='string'||typeof value==='boolean')payload[key]=value;
       });
       const result=await api('/api/v1/dispatch/dynamic-pricing?city_id='+encodeURIComponent(cityId),{method:'PUT',body:JSON.stringify(payload)});
-      setValues({...defaults,...result.settings});setNotice(result.message||'Настройки сохранены');await load();
+      setValues({...defaults,...result.settings});await load();setNotice(result.message||'Настройки сохранены');
     }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить настройки');}
     finally{setSaving(false);}
   }
