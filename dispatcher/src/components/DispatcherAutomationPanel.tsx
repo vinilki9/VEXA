@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 type Props = { token: string; role: string; cityCode: string };
+type BranchOption = { id: string; name: string };
 type Mode = {
   enabled: boolean;
   scope: string;
@@ -33,6 +34,8 @@ const muted: React.CSSProperties = {
 
 export default function DispatcherAutomationPanel({ token, role, cityCode }: Props) {
   const [mode, setMode] = useState<Mode | null>(null);
+  const [branchOptions, setBranchOptions] = useState<BranchOption[]>([]);
+  const [selectedBranchId, setSelectedBranchId] = useState('');
   const [draft, setDraft] = useState(true);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
@@ -68,7 +71,10 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
         if (!response.ok) throw new Error(catalog?.detail || 'Не удалось получить список городов');
         const city = (catalog?.cities || []).find((item: { code: string; id: string }) => item.code === cityCode);
         if (!city?.id) throw new Error(`Город ${cityCode} не найден`);
-        query = `?city_id=${encodeURIComponent(city.id)}`;
+        const branchResult = await api('/api/v1/dispatch/automation/branches?city_id=' + encodeURIComponent(city.id));
+        setBranchOptions(branchResult.items || []);
+        query = `?city_id=${encodeURIComponent(city.id)}` +
+          (selectedBranchId ? `&branch_id=${encodeURIComponent(selectedBranchId)}` : '');
       }
       const result = await api('/api/v1/dispatch/automation' + query);
       setMode(result);
@@ -82,7 +88,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
     } finally {
       setLoading(false);
     }
-  }, [api, canEdit, cityCode]);
+  }, [api, canEdit, cityCode, selectedBranchId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -111,7 +117,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
     setNotice('');
     try {
       const query = '?city_id=' + encodeURIComponent(mode.city_id) +
-        (mode.branch_id ? '&branch_id=' + encodeURIComponent(mode.branch_id) : '');
+        (selectedBranchId ? '&branch_id=' + encodeURIComponent(selectedBranchId) : '');
       const result = await api('/api/v1/dispatch/automation' + query, {
         method: 'PUT',
         body: JSON.stringify({ enabled: draft }),
@@ -136,6 +142,13 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       </div>
       {error && <div role="alert" style={{ padding: 10, borderRadius: 8, background: '#fff0f0', color: '#a52b35' }}>{error}</div>}
       {notice && <div role="status" style={{ padding: 10, borderRadius: 8, background: '#eaf7f2', color: '#176b53' }}>{notice}</div>}
+      {canEdit && branchOptions.length > 0 && <label style={{ display: 'grid', gap: 5, maxWidth: 360, fontSize: 12 }}>
+        Область действия
+        <select value={selectedBranchId} onChange={event => setSelectedBranchId(event.target.value)} style={{ border: '1px solid var(--vexa-border,#dce4e8)', borderRadius: 8, padding: 9, background: 'var(--vexa-surface,#fff)', color: 'var(--vexa-text,#17272c)' }}>
+          <option value="">Весь город (наследуется филиалами)</option>
+          {branchOptions.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+        </select>
+      </label>}
       {loading || !mode ? <article style={card}>Загрузка режима…</article> : (
         <article style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
