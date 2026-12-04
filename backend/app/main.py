@@ -1429,7 +1429,7 @@ def get_price_preview_approval_status(
             branch=branch,
             payload=None,
             quote=approval.quote,
-            request_fingerprint=approval.request_payload,
+            request_fingerprint=approval.request_fingerprint,
         )
         approval.price_quote_token = token
         approval.price_quote_expires_at = token_expires_at
