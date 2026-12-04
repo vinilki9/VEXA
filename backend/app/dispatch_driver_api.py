@@ -585,26 +585,26 @@ def get_dispatch_pilot_economics(
 
     daily_rows = db.execute(
         select(
-            func.date_trunc("day", DriverFinanceTransaction.created_at).label("day"),
+            func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)).label("day"),
             func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
             func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
             func.count(DriverFinanceTransaction.id).label("trips"),
         )
         .where(*finance_filters)
-        .group_by(func.date_trunc("day", DriverFinanceTransaction.created_at))
-        .order_by(func.date_trunc("day", DriverFinanceTransaction.created_at))
+        .group_by(func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+        .order_by(func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
     ).all()
 
     hourly_rows = db.execute(
         select(
-            func.extract("hour", DriverFinanceTransaction.created_at).label("hour"),
+            func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)).label("hour"),
             func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
             func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
             func.count(DriverFinanceTransaction.id).label("trips"),
         )
         .where(*finance_filters)
-        .group_by(func.extract("hour", DriverFinanceTransaction.created_at))
-        .order_by(func.extract("hour", DriverFinanceTransaction.created_at))
+        .group_by(func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+        .order_by(func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
     ).all()
 
     driver_totals = db.execute(select(
@@ -650,7 +650,7 @@ def get_dispatch_pilot_economics(
             "days": period_days,
             "from": period_start,
             "to": period_end,
-            "timezone": "UTC",
+            "timezone": "Europe/Moscow",
         },
         "orders": {
             "total": total_orders,
