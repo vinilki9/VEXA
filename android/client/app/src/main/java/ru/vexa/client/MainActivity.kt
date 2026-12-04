@@ -397,6 +397,10 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
   mutableStateOf<String?>(null)
  }
 
+ var priceApprovalWaiting by remember {
+  mutableStateOf(false)
+ }
+
  var priceQuoteSecondsRemaining by remember {
   mutableIntStateOf(0)
  }
@@ -1047,6 +1051,21 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
       }
      }
 
+     if (priceApprovalWaiting) {
+      Surface(
+       modifier = Modifier.fillMaxWidth(),
+       shape = RoundedCornerShape(12.dp),
+       color = Teal.copy(alpha = 0.10f)
+      ) {
+       Text(
+        "Ожидаем подтверждения диспетчера. Цена пока не зафиксирована.",
+        modifier = Modifier.padding(12.dp),
+        color = Ink,
+        fontSize = 12.sp
+       )
+      }
+     }
+
      // Здесь отображается карточка предварительного расчёта.
      // Пассажиру показываем только итоговую стоимость поездки.
      if (
@@ -1242,7 +1261,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
        coroutineScope.launch {
         try {
          if (!hasCurrentPreview) {
-          val preview =
+          var preview =
            PassengerOrderRepository.previewOrderPrice(
             tariffLabel = tariff,
             customerName = customerName.trim(),
@@ -1261,6 +1280,37 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
             pickupComment = pickupComment
            )
 
+          if (preview.optString("status") == "pending_approval") {
+           val approvalId = preview.optString("approval_id")
+           if (approvalId.isBlank()) {
+            throw IllegalStateException("Сервер не вернул номер согласования цены")
+           }
+           priceApprovalWaiting = true
+           val deadline = System.currentTimeMillis() + 115_000L
+           var approvedQuote: JSONObject? = null
+           while (System.currentTimeMillis() < deadline) {
+            delay(2000)
+            val approvalStatus =
+             PassengerOrderRepository.getPricePreviewApprovalStatus(approvalId)
+            when (approvalStatus.optString("status")) {
+             "approved" -> {
+              approvedQuote = approvalStatus.optJSONObject("quote")
+              break
+             }
+             "rejected" -> throw IllegalStateException(
+              approvalStatus.optString("message", "Диспетчер отклонил повышающий коэффициент")
+             )
+             "expired" -> throw IllegalStateException(
+              approvalStatus.optString("message", "Срок ожидания подтверждения истёк")
+             )
+            }
+           }
+           preview = approvedQuote ?: throw IllegalStateException(
+            "Диспетчер ещё не подтвердил коэффициент. Попробуйте рассчитать стоимость заново."
+           )
+          }
+
+          priceApprovalWaiting = false
           pricePreview = preview
           pricePreviewSignature = requestSignature
 
@@ -1347,6 +1397,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
           orderError = errorMessage
          }
         } finally {
+         priceApprovalWaiting = false
          orderSubmitting = false
         }
        }
