@@ -6,6 +6,7 @@ from app.database import get_db
 from app.models import (
     Branch, City, DynamicPricingChangeHistory, DynamicPricingSettings,
     DispatcherAutomationChangeHistory, DispatcherAutomationSettings,
+    DynamicPricingApproval,
 )
 from app.platform_admin_auth import get_current_platform_admin
 
@@ -107,6 +108,41 @@ def get_dynamic_pricing_configuration_audit(
             )
         ).all()
     }
+    approval_rows = db.execute(
+        select(DynamicPricingApproval, City.name, Branch.name)
+        .join(City, City.id == DynamicPricingApproval.city_id)
+        .outerjoin(Branch, Branch.id == DynamicPricingApproval.branch_id)
+        .order_by(DynamicPricingApproval.created_at.desc())
+        .limit(50)
+    ).all()
+    approval_items = [
+        {
+            "id": str(approval.id),
+            "city_name": city_name,
+            "branch_name": branch_name,
+            "status": approval.status,
+            "decision_source": approval.decision_source,
+            "decided_by_user_id": (
+                str(approval.decided_by_user_id)
+                if approval.decided_by_user_id else None
+            ),
+            "multiplier": approval.quote.get("dynamic_pricing_multiplier"),
+            "adjustment_kopecks": approval.quote.get("fare_dynamic_adjustment_kopecks"),
+            "created_at": approval.created_at.isoformat(),
+            "decided_at": approval.decided_at.isoformat() if approval.decided_at else None,
+            "decision_reason": approval.decision_reason,
+        }
+        for approval, city_name, branch_name in approval_rows
+    ]
+    approval_summary = {
+        "total": len(approval_items),
+        "pending": sum(1 for item in approval_items if item["status"] == "pending"),
+        "approved_automation": sum(1 for item in approval_items if item["status"] == "approved" and item["decision_source"] == "automation"),
+        "approved_dispatcher": sum(1 for item in approval_items if item["status"] == "approved" and item["decision_source"] == "dispatcher"),
+        "rejected": sum(1 for item in approval_items if item["status"] == "rejected"),
+        "expired": sum(1 for item in approval_items if item["status"] == "expired"),
+    }
+
     automation_items = [
         {
             "id": str(setting.id),
@@ -141,6 +177,8 @@ def get_dynamic_pricing_configuration_audit(
             for city in cities
         ],
         "automation_items": automation_items,
+        "approval_items": approval_items,
+        "approval_summary": approval_summary,
         "automation_summary": {
             "explicit_settings": len(automation_items),
             "enabled_settings": sum(1 for item in automation_items if item["enabled"]),
