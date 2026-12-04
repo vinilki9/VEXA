@@ -1046,6 +1046,14 @@ def list_available_drivers_for_order(
         )
 
     busy_driver_ids = get_busy_driver_ids(db)
+    pending_offer_driver_ids = set(
+        db.scalars(
+            select(DriverOrderOffer.driver_user_id).where(
+                DriverOrderOffer.status == "pending",
+                DriverOrderOffer.expires_at > datetime.now(timezone.utc),
+            )
+        ).all()
+    )
 
     driver_profiles = db.scalars(
         select(DriverProfile).where(
@@ -1061,7 +1069,7 @@ def list_available_drivers_for_order(
     for driver_profile in driver_profiles:
         driver_id = driver_profile.user_id
 
-        if driver_id in busy_driver_ids:
+        if driver_id in busy_driver_ids or driver_id in pending_offer_driver_ids:
             continue
 
         driver_user = db.get(
@@ -1226,6 +1234,19 @@ def assign_order_to_driver(
         raise HTTPException(
             409,
             "У водителя уже есть активный заказ",
+        )
+
+    pending_offer = db.scalar(
+        select(DriverOrderOffer.id).where(
+            DriverOrderOffer.driver_user_id == payload.driver_user_id,
+            DriverOrderOffer.status == "pending",
+            DriverOrderOffer.expires_at > datetime.now(timezone.utc),
+        ).limit(1)
+    )
+    if pending_offer is not None:
+        raise HTTPException(
+            409,
+            "Водитель уже рассматривает другое предложение",
         )
 
     return save_driver_assignment(
