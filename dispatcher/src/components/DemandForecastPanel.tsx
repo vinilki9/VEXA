@@ -69,9 +69,11 @@ export default function DemandForecastPanel({token, cityCode}: Props) {
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState('');
   const touchStartY = useRef<number | null>(null);
+  const loadingRef = useRef(false);
 
   const load = useCallback(async () => {
-    if (!token || !cityCode || loading) return;
+    if (!token || !cityCode || loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
     setError('');
     try {
@@ -93,9 +95,10 @@ export default function DemandForecastPanel({token, cityCode}: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Не удалось загрузить прогноз');
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
-  }, [token, cityCode, loading]);
+  }, [token, cityCode]);
 
   useEffect(() => { void load(); }, [load]);
 
