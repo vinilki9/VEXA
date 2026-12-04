@@ -98,7 +98,7 @@ class WorkerErrorAccountingTests(unittest.TestCase):
         exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), "exec"), scope)
         db = MagicMock()
         db.execute.return_value.all.return_value = [(1,now)]
-        db.scalar.return_value = SimpleNamespace(status="accepted", driver_user_id=None, created_at=now)
+        db.scalar.return_value = SimpleNamespace(status="accepted", driver_user_id=None, created_at=now, city_id=1, branch_id=None)
         db.in_transaction.return_value = False
         return scope["process_automatic_dispatch"](db,now=now), db
 
