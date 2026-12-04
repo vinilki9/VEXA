@@ -22,10 +22,12 @@ def test_dispatch_analytics_endpoint_is_registered_and_scoped():
     assert "Order.created_at >= since" in body
     assert "Order.branch_id == profile.branch_id" in body
     assert "DriverLocation.recorded_at >= now - GPS_MAX_AGE" in body
+    assert "legal_eligibility" in body
     assert "Order.status.in_(ACTIVE_ORDER_STATUSES)" in body
     assert "average_assignment_seconds" in body
     assert "cancellation_rate_percent" in body
     assert "available" in body
+    assert "dispatch_eligible" in body
 
 
 def test_dispatcher_overview_consumes_pilot_analytics():
