@@ -1191,16 +1191,18 @@ function App() {
               </div>
 
               <OrderDiagnostics data={selectedOrder.diagnostics} />
-              <ManualAssignOrder
-                orderId={selectedOrder.id}
-                status={selectedOrder.status}
-                driverUserId={selectedOrder.driver_user_id}
-                token={token}
-                onRefresh={() => {
-                  setDetailRevision(value => value + 1);
-                  void loadOrders(token);
-                }}
-              />
+              {['chief_dispatcher', 'dispatcher'].includes(dispatcher?.role || '') && (
+                <ManualAssignOrder
+                  orderId={selectedOrder.id}
+                  status={selectedOrder.status}
+                  driverUserId={selectedOrder.driver_user_id}
+                  token={token}
+                  onRefresh={() => {
+                    setDetailRevision(value => value + 1);
+                    void loadOrders(token);
+                  }}
+                />
+              )}
               {detailError && <p role="alert">{detailError}</p>}
               <div style={modalDividerStyle} />
 
