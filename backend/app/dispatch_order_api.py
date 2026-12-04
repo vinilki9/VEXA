@@ -1487,7 +1487,9 @@ def dispatch_analytics_summary(
             )
         )
     online_profiles = db.scalars(
-        select(DriverProfile).where(*driver_filters)
+        select(DriverProfile)
+        .join(User, User.id == DriverProfile.user_id)
+        .where(User.is_active.is_(True), *driver_filters)
     ).all()
     online_driver_ids = {item.user_id for item in online_profiles}
 
@@ -1533,6 +1535,12 @@ def dispatch_analytics_summary(
     busy_driver_ids = set(db.scalars(
         select(Order.driver_user_id).where(*active_order_filters).distinct()
     ).all())
+    pending_driver_ids = set(db.scalars(
+        select(DriverOrderOffer.driver_user_id).where(
+            DriverOrderOffer.status == "pending",
+            DriverOrderOffer.expires_at > now,
+        ).distinct()
+    ).all())
 
     return {
         "city_code": city.code,
@@ -1559,7 +1567,8 @@ def dispatch_analytics_summary(
             "gps_stale": len(online_driver_ids - fresh_gps_ids),
             "dispatch_eligible": len(eligible_driver_ids),
             "busy": len(online_driver_ids & busy_driver_ids),
-            "available": len((eligible_driver_ids & fresh_gps_ids) - busy_driver_ids),
+            "pending_offer": len(online_driver_ids & pending_driver_ids),
+            "available": len((eligible_driver_ids & fresh_gps_ids) - busy_driver_ids - pending_driver_ids),
         },
     }
 
