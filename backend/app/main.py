@@ -13,7 +13,6 @@ from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
 from app.dynamic_pricing_api import router as dynamic_pricing_router
 from app.dispatcher_automation_api import get_effective_dispatcher_automation, router as dispatcher_automation_router
-from app.dispatcher_automation_api import router as dispatcher_automation_router
 from app.dynamic_pricing_service import calculate_order_dynamic_pricing
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -1276,6 +1275,7 @@ def preview_order_price(
         city.id,
         branch.id,
     )
+    approval_record = None
 
     if dynamic_multiplier > Decimal("1.00"):
         approval_now = datetime.now(timezone.utc)
@@ -1283,29 +1283,7 @@ def preview_order_price(
             minutes=PRICE_QUOTE_TTL_MINUTES
         )
         if automation_mode["enabled"]:
-            approval_record = DynamicPricingApproval(
-                passenger_user_id=passenger.id,
-                city_id=city.id,
-                branch_id=branch.id,
-                status="approved",
-                request_payload=jsonable_encoder(
-                    payload.model_dump(mode="json")
-                ),
-                quote={**jsonable_encoder(result), "dynamic_pricing_approval": {
-                    "status": "approved",
-                    "decision_source": "automation",
-                    "decided_at": approval_now.isoformat(),
-                    "automation_settings_id": (
-                        str(automation_mode["settings_id"])
-                        if automation_mode["settings_id"] else None
-                    ),
-                }},
-                decision_source="automation",
-                decided_at=approval_now,
-                created_at=approval_now,
-                expires_at=approval_expires_at,
-            )
-            result["dynamic_pricing_approval"] = {
+            approval_metadata = {
                 "status": "approved",
                 "decision_source": "automation",
                 "decided_at": approval_now.isoformat(),
@@ -1314,8 +1292,24 @@ def preview_order_price(
                     if automation_mode["settings_id"] else None
                 ),
             }
-            db.add(approval_record)
-            db.commit()
+            result["dynamic_pricing_approval"] = approval_metadata
+            approval_record = DynamicPricingApproval(
+                passenger_user_id=passenger.id,
+                city_id=city.id,
+                branch_id=branch.id,
+                status="approved",
+                request_payload=jsonable_encoder(
+                    payload.model_dump(mode="json")
+                ),
+                quote={
+                    **jsonable_encoder(result),
+                    "dynamic_pricing_approval": approval_metadata,
+                },
+                decision_source="automation",
+                decided_at=approval_now,
+                created_at=approval_now,
+                expires_at=approval_expires_at,
+            )
         else:
             approval_record = DynamicPricingApproval(
                 passenger_user_id=passenger.id,
@@ -1348,6 +1342,12 @@ def preview_order_price(
             quote=result,
         )
     )
+
+    if approval_record is not None:
+        approval_record.price_quote_token = price_quote_token
+        approval_record.price_quote_expires_at = price_quote_expires_at
+        db.add(approval_record)
+        db.commit()
 
     result["price_quote_token"] = price_quote_token
     result["price_quote_expires_at"] = price_quote_expires_at
