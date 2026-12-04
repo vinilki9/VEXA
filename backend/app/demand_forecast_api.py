@@ -288,8 +288,8 @@ def get_demand_forecast(
             "source": service_time_source,
             "pickup_buffer_minutes": PICKUP_BUFFER_MINUTES,
         },
-        "automation_enabled": False,
         "advisory_only": True,
+        "side_effects": [],
         "forecasts": forecasts,
     }
 
