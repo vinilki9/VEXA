@@ -28,7 +28,7 @@ type HistoryItem = {
   action: string;
   changed_at: string;
   changed_by_user_id: string;
-  new_values?: { enabled?: boolean };
+  new_values?: { enabled?: boolean; shadow_mode?: boolean };
 };
 
 const card: CSSProperties = {
@@ -268,7 +268,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
       {!loading && history.length > 0 && <article style={card}>
         <b>История режима</b>
         {history.map(item => <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderTop: '1px solid var(--vexa-border,#dce4e8)', paddingTop: 8, fontSize: 12 }}>
-          <span>{item.action === 'created' ? 'Создание' : 'Изменение'} · {item.new_values?.enabled ? 'автоматизация включена' : 'ручной режим'}</span>
+          <span>{item.action === 'created' ? 'Создание' : 'Изменение'} · {item.new_values?.enabled ? 'автоматизация включена' : 'ручной режим'}{item.new_values?.shadow_mode === undefined ? '' : item.new_values.shadow_mode ? ' · тестовый подбор' : ' · реальные предложения'}</span>
           <time style={muted}>{new Date(item.changed_at).toLocaleString('ru-RU')}</time>
         </div>)}
       </article>}
