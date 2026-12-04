@@ -1,0 +1,109 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import Branch, City, DynamicPricingChangeHistory, DynamicPricingSettings
+from app.platform_admin_auth import get_current_platform_admin
+
+
+router = APIRouter(
+    prefix="/api/v1/platform-admin/configuration",
+    tags=["Platform Admin Configuration"],
+    dependencies=[Depends(get_current_platform_admin)],
+)
+
+
+def _settings_item(settings: DynamicPricingSettings, city: City, branch_name: str | None, history_count: int) -> dict:
+    return {
+        "id": str(settings.id),
+        "city_id": str(city.id),
+        "city_code": city.code,
+        "city_name": city.name,
+        "branch_id": str(settings.branch_id) if settings.branch_id else None,
+        "branch_name": branch_name,
+        "scope": "branch" if settings.branch_id else "city",
+        "is_active": settings.is_active,
+        "max_multiplier": str(settings.max_multiplier),
+        "driver_radius_km": str(settings.driver_radius_km),
+        "driver_distance_start_multiplier": str(settings.driver_distance_start_multiplier),
+        "driver_distance_threshold_km": str(settings.driver_distance_threshold_km),
+        "driver_distance_threshold_multiplier": str(settings.driver_distance_threshold_multiplier),
+        "driver_distance_step_km": str(settings.driver_distance_step_km),
+        "driver_distance_step_multiplier": str(settings.driver_distance_step_multiplier),
+        "weather_enabled": settings.weather_enabled,
+        "weather_addition": str(settings.weather_addition),
+        "traffic_enabled": settings.traffic_enabled,
+        "traffic_addition": str(settings.traffic_addition),
+        "demand_enabled": settings.demand_enabled,
+        "demand_addition": str(settings.demand_addition),
+        "other_enabled": settings.other_enabled,
+        "other_addition": str(settings.other_addition),
+        "created_at": settings.created_at.isoformat(),
+        "updated_at": settings.updated_at.isoformat(),
+        "history_count": history_count,
+    }
+
+
+@router.get("/dynamic-pricing")
+def get_dynamic_pricing_configuration_audit(
+    db: Session = Depends(get_db),
+):
+    """Read-only platform-wide view of persisted dynamic pricing settings and their audit history."""
+    cities = db.scalars(select(City).where(City.is_active.is_(True)).order_by(City.name)).all()
+    rows = db.execute(
+        select(DynamicPricingSettings, City, Branch.name)
+        .join(City, City.id == DynamicPricingSettings.city_id)
+        .outerjoin(Branch, Branch.id == DynamicPricingSettings.branch_id)
+        .where(City.is_active.is_(True))
+        .order_by(City.name, Branch.name)
+    ).all()
+
+    counts = {
+        (city_id, branch_id): int(count)
+        for city_id, branch_id, count in db.execute(
+            select(
+                DynamicPricingChangeHistory.city_id,
+                DynamicPricingChangeHistory.branch_id,
+                func.count(DynamicPricingChangeHistory.id),
+            ).group_by(
+                DynamicPricingChangeHistory.city_id,
+                DynamicPricingChangeHistory.branch_id,
+            )
+        ).all()
+    }
+
+    items = [
+        _settings_item(
+            settings,
+            city,
+            branch_name,
+            int(counts.get((settings.city_id, settings.branch_id), 0)),
+        )
+        for settings, city, branch_name in rows
+    ]
+    configured_city_ids = {item["city_id"] for item in items if item["scope"] == "city"}
+
+    return {
+        "items": items,
+        "cities": [
+            {
+                "id": str(city.id),
+                "code": city.code,
+                "name": city.name,
+                "has_city_settings": str(city.id) in configured_city_ids,
+                "has_branch_overrides": any(
+                    item["city_id"] == str(city.id) and item["scope"] == "branch"
+                    for item in items
+                ),
+            }
+            for city in cities
+        ],
+        "summary": {
+            "active_cities": len(cities),
+            "configured_city_settings": len(configured_city_ids),
+            "branch_overrides": sum(1 for item in items if item["scope"] == "branch"),
+            "active_settings": sum(1 for item in items if item["is_active"]),
+            "disabled_settings": sum(1 for item in items if not item["is_active"]),
+        },
+    }

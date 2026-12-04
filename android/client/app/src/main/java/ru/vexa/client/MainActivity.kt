@@ -1114,6 +1114,31 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
           fontSize = 12.sp
          )
 
+         val dynamicMultiplier = preview.optString("dynamic_pricing_multiplier", "1")
+         val dynamicAdjustment = preview.optLong("fare_dynamic_adjustment_kopecks", 0L)
+         val dynamicReasons = preview.optJSONObject("dynamic_pricing_breakdown")
+          ?.optJSONArray("reasons")
+         val multiplierValue = dynamicMultiplier.toBigDecimalOrNull()
+         if (multiplierValue != null && multiplierValue > java.math.BigDecimal.ONE) {
+          Text(
+           "Повышающий коэффициент: ×$dynamicMultiplier",
+           color = Teal,
+           fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+           fontSize = 13.sp
+          )
+          if (dynamicAdjustment > 0L) {
+           val surcharge = java.math.BigDecimal.valueOf(dynamicAdjustment, 2)
+            .stripTrailingZeros().toPlainString().replace('.', ',')
+           Text("Доплата по коэффициенту: $surcharge ₽", color = secondaryText, fontSize = 12.sp)
+          }
+          if (dynamicReasons != null) {
+           for (index in 0 until dynamicReasons.length()) {
+            val reason = dynamicReasons.optString(index).takeIf { it.isNotBlank() }
+            if (reason != null) Text("• $reason", color = secondaryText, fontSize = 11.sp)
+           }
+          }
+         }
+
          Text(
           "После подтверждения заказа стоимость фиксируется.",
           color = secondaryText,
