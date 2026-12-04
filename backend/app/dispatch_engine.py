@@ -165,6 +165,7 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
                 db,
                 order.city_id,
                 order.branch_id,
+                lock=True,
             )
             if not automation["enabled"]:
                 stats["waiting"] += 1
