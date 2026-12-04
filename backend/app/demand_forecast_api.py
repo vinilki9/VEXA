@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from math import ceil
 from statistics import mean
 from uuid import uuid4
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select, text
@@ -118,7 +118,7 @@ def get_demand_forecast(
     )
     try:
         city_timezone = ZoneInfo(city.timezone or "Europe/Moscow")
-    except Exception as exc:
+    except ZoneInfoNotFoundError as exc:
         raise HTTPException(409, "Для города задан некорректный часовой пояс") from exc
     now_utc = datetime.now(timezone.utc)
     now_local = now_utc.astimezone(city_timezone)
