@@ -1426,6 +1426,98 @@ class DispatcherAutomationChangeHistory(Base):
     )
 
 
+
+# ============================================================
+# DYNAMIC PRICING APPROVALS
+# Предложения динамического коэффициента и решения диспетчера
+# ============================================================
+
+class DynamicPricingApproval(Base):
+    __tablename__ = "dynamic_pricing_approvals"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'expired')",
+            name="dynamic_pricing_approval_status_valid",
+        ),
+        Index(
+            "ix_dynamic_pricing_approvals_scope_status",
+            "city_id",
+            "branch_id",
+            "status",
+            "expires_at",
+        ),
+        Index(
+            "ix_dynamic_pricing_approvals_passenger_created",
+            "passenger_user_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=new_uuid,
+    )
+    passenger_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("cities.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    branch_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("branches.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="pending",
+        nullable=False,
+    )
+    request_payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    quote: Mapped[dict] = mapped_column(JSON, nullable=False)
+    decision_source: Mapped[str | None] = mapped_column(
+        String(24),
+        nullable=True,
+    )
+    decided_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    decision_reason: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    price_quote_token: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    price_quote_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=now_utc,
+        nullable=False,
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+
 # ============================================================
 # DRIVER FINANCE TRANSACTIONS
 # Неизменяемый журнал финансовых операций водителей
