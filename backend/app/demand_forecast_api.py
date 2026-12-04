@@ -169,9 +169,12 @@ def get_demand_forecast(
 
     drivers_by_slot = defaultdict(set)
     for shift in shifts:
-        shift_start = _aware(shift.started_at).astimezone(FORECAST_TIMEZONE)
+        shift_start = max(
+            _aware(shift.started_at).astimezone(city_timezone),
+            history_start_local,
+        )
         shift_end = (
-            _aware(shift.ended_at).astimezone(FORECAST_TIMEZONE)
+            _aware(shift.ended_at).astimezone(city_timezone)
             if shift.ended_at is not None
             else now_local
         )
