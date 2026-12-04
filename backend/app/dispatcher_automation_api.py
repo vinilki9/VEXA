@@ -189,6 +189,50 @@ def update_automation_mode(
             changed_at=now,
         )
     )
+
+    # Turning automation on also resolves still-pending proposals in this
+    # scope, except branches that explicitly override the city mode to manual.
+    if payload.enabled:
+        pending_query = select(DynamicPricingApproval).where(
+            DynamicPricingApproval.city_id == city.id,
+            DynamicPricingApproval.status == "pending",
+            DynamicPricingApproval.expires_at > now,
+        ).with_for_update()
+        if resolved_branch_id is not None:
+            pending_query = pending_query.where(
+                DynamicPricingApproval.branch_id == resolved_branch_id
+            )
+        pending_approvals = db.scalars(pending_query).all()
+        for approval in pending_approvals:
+            effective_mode = get_effective_dispatcher_automation(
+                db,
+                approval.city_id,
+                approval.branch_id,
+            )
+            if not effective_mode["enabled"]:
+                continue
+            metadata = {
+                "approval_id": str(approval.id),
+                "status": "approved",
+                "decision_source": "automation",
+                "decided_at": now.isoformat(),
+                "automation_settings_id": (
+                    str(effective_mode["settings_id"])
+                    if effective_mode["settings_id"] else None
+                ),
+            }
+            approval.status = "approved"
+            approval.decision_source = "automation"
+            approval.decided_at = now
+            approval.quote = {
+                **approval.quote,
+                "dynamic_pricing_approval": metadata,
+                "dynamic_pricing_breakdown": {
+                    **(approval.quote.get("dynamic_pricing_breakdown") or {}),
+                    "approval": metadata,
+                },
+            }
+
     db.commit()
     db.refresh(setting)
     return {
