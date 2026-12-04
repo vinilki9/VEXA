@@ -88,8 +88,8 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
   return <section style={{display:'grid',gap:15,marginBottom:24}}>
     <div><p style={{...muted,letterSpacing:1,fontWeight:700}}>VEXA · PRICING CONTROL</p><h2 style={{fontSize:22,margin:'5px 0'}}>Динамическое ценообразование</h2><p style={muted}>Город: {cityCode}. Сервер рассчитывает коэффициент по расстоянию до свободных водителей и переданным факторам.</p></div>
     {error&&<div role="alert" style={{padding:11,borderRadius:8,background:'#fff0f0',color:'#a52b35'}}>{error}</div>}
-    <div role="note" style={{padding:12,borderRadius:9,background:'#fff7e8',color:'#87530a',fontSize:12}}>
-      Важно: действующий Backend автоматически применяет рассчитанный коэффициент к предварительной цене. Требуемое бизнес-правилом подтверждение коэффициента диспетчером пока не реализовано. Перед включением динамического ценообразования в production этот процесс необходимо согласовать и внедрить.
+    <div role="note" style={{padding:12,borderRadius:9,background:'#eaf4f8',color:'#24556b',fontSize:12}}>
+      Решение о коэффициенте управляется общим режимом автоматизации диспетчерской выше. При включённой автоматизации коэффициент подтверждается системой; при ручном режиме предложение поступает в очередь подтверждений.
     </div>
     {notice&&<div role="status" style={{padding:11,borderRadius:8,background:'#eaf7f2',color:'#176b53'}}>{notice}</div>}
     {loading?<article style={card}>Загрузка настроек из Backend…</article>:<>
