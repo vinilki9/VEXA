@@ -75,8 +75,10 @@ export default function DynamicPricingPanel({token,role,cityCode}:Props) {
     setSaving(true);setError('');setNotice('');
     try{
       const payload:Record<string,string|boolean>={};
-      [...numbers.map(x=>x[0]),'is_active'].forEach(key=>{
-        const value=values[key];if(typeof value==='string'||typeof value==='boolean')payload[key]=value;
+      const keys: Array<keyof Settings> = [...numbers.map(([key])=>key), 'is_active'];
+      keys.forEach(key=>{
+        const value=values[key];
+        if(typeof value==='string'||typeof value==='boolean')payload[key]=value;
       });
       const result=await api('/api/v1/dispatch/dynamic-pricing?city_id='+encodeURIComponent(cityId),{method:'PUT',body:JSON.stringify(payload)});
       setValues({...defaults,...result.settings});await load();setNotice(result.message||'Настройки сохранены');
