@@ -7,7 +7,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "0030_dispatcher_automation"
-down_revision = "0028_dispatch_heartbeat"
+down_revision = "0029_driver_shifts"
 branch_labels = None
 depends_on = None
 
