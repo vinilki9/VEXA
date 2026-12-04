@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 
 const API_BASE = "/api/v1/platform-admin";
 
@@ -270,11 +270,11 @@ export default function Cities({ token, onBack }: Props) {
     }
   }
 
-  function onTouchStart(event: React.TouchEvent<HTMLElement>) {
+  function onTouchStart(event: TouchEvent<HTMLElement>) {
     touchStartY.current = event.touches[0]?.clientY ?? null;
   }
 
-  function onTouchEnd(event: React.TouchEvent<HTMLElement>) {
+  function onTouchEnd(event: TouchEvent<HTMLElement>) {
     const start = touchStartY.current;
     const end = event.changedTouches[0]?.clientY;
     touchStartY.current = null;
