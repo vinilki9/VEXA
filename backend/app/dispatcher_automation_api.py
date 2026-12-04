@@ -69,14 +69,22 @@ def get_effective_dispatcher_automation(
     db: Session,
     city_id: UUID,
     branch_id: UUID | None,
+    lock: bool = False,
 ) -> dict:
-    if branch_id is not None:
-        branch_setting = db.scalar(
-            select(DispatcherAutomationSettings).where(
-                DispatcherAutomationSettings.city_id == city_id,
-                DispatcherAutomationSettings.branch_id == branch_id,
-            )
+    if lock:
+        # Serialize quote approval with a concurrent city/branch mode update.
+        db.scalar(
+            select(City).where(City.id == city_id).with_for_update()
         )
+
+    if branch_id is not None:
+        branch_query = select(DispatcherAutomationSettings).where(
+            DispatcherAutomationSettings.city_id == city_id,
+            DispatcherAutomationSettings.branch_id == branch_id,
+        )
+        if lock:
+            branch_query = branch_query.with_for_update()
+        branch_setting = db.scalar(branch_query)
         if branch_setting is not None:
             return {
                 "enabled": branch_setting.enabled,
@@ -85,12 +93,13 @@ def get_effective_dispatcher_automation(
                 "inherited": False,
             }
 
-    city_setting = db.scalar(
-        select(DispatcherAutomationSettings).where(
-            DispatcherAutomationSettings.city_id == city_id,
-            DispatcherAutomationSettings.branch_id.is_(None),
-        )
+    city_query = select(DispatcherAutomationSettings).where(
+        DispatcherAutomationSettings.city_id == city_id,
+        DispatcherAutomationSettings.branch_id.is_(None),
     )
+    if lock:
+        city_query = city_query.with_for_update()
+    city_setting = db.scalar(city_query)
     if city_setting is not None:
         return {
             "enabled": city_setting.enabled,
