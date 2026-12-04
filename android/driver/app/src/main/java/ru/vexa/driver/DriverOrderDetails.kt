@@ -22,3 +22,27 @@ internal fun driverOrderRequirements(order: JSONObject): List<String> = buildLis
         if (!cargo.isNull("description")) cargo.optString("description").takeIf { it.isNotBlank() }?.let { add("Груз · $it") }
     }
 }
+
+/** Краткая расшифровка серверного динамического расчёта для водителя. */
+internal fun driverOrderDynamicPriceDetails(order: JSONObject): List<String> = buildList {
+    val multiplier = order.optString("dynamic_pricing_multiplier")
+        .toBigDecimalOrNull()
+    if (multiplier != null && multiplier > BigDecimal.ONE) {
+        add("Коэффициент VEXA ×${multiplier.stripTrailingZeros().toPlainString()}")
+    }
+
+    val adjustment = order.optString("fare_dynamic_adjustment_kopecks")
+        .toLongOrNull() ?: 0L
+    if (adjustment > 0) {
+        val rubles = BigDecimal.valueOf(adjustment, 2)
+            .setScale(2, java.math.RoundingMode.HALF_UP)
+            .toPlainString().replace('.', ',')
+        add("Надбавка спроса +$rubles ₽")
+    }
+
+    val distance = order.optString("dynamic_driver_distance_km")
+        .toBigDecimalOrNull()
+    if (distance != null) {
+        add("Ближайший свободный водитель: ${distance.stripTrailingZeros().toPlainString()} км")
+    }
+}
