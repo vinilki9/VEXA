@@ -121,6 +121,8 @@ class TestOrderValidation:
         approval = self.db.get(DynamicPricingApproval, result["approval_id"])
         assert approval.status == "pending"
         assert Decimal(str(approval.quote["dynamic_pricing_multiplier"])) == Decimal("1.25")
+        assert "customer_phone" not in approval.request_payload
+        assert "customer_name" not in approval.request_payload
 
     def test_automation_mode_records_system_approval_in_signed_quote(self):
         with patch("app.main.calculate_order_route_price", return_value=self.route_quote()):
