@@ -1400,3 +1400,142 @@ def support_operations(city_code: str, dispatcher: User = Depends(get_current_di
         raise HTTPException(404, "Город не найден")
     return operational_snapshot(db, city_code, profile.branch_id,
                                 restrict_branch=profile.role == "dispatcher")
+
+@router.get("/analytics/summary")
+def dispatch_analytics_summary(
+    period_hours: int = Query(default=24, ge=1, le=168),
+    city_code: str = Query(default="obolensk", min_length=2, max_length=80),
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    """Aggregated pilot operations KPIs; returns no passenger or driver PII."""
+    profile = get_dispatcher_profile(db, dispatcher)
+    city = db.scalar(
+        select(City).where(
+            City.code == city_code,
+            City.is_active.is_(True),
+        )
+    )
+    if city is None:
+        raise HTTPException(404, "Город не найден или неактивен")
+
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(hours=period_hours)
+    order_filters = [
+        Order.city_id == city.id,
+        Order.created_at >= since,
+    ]
+    if profile.role == "dispatcher":
+        order_filters.append(Order.branch_id == profile.branch_id)
+
+    status_rows = db.execute(
+        select(Order.status, func.count(Order.id))
+        .where(*order_filters)
+        .group_by(Order.status)
+    ).all()
+    by_status = {status: int(count) for status, count in status_rows}
+    total_orders = sum(by_status.values())
+    cancelled_orders = by_status.get("cancelled", 0) + by_status.get("no_driver_found", 0)
+
+    assignment_rows = db.execute(
+        select(
+            Order.created_at,
+            func.min(OrderStatusHistory.created_at),
+        )
+        .join(OrderStatusHistory, OrderStatusHistory.order_id == Order.id)
+        .where(
+            *order_filters,
+            OrderStatusHistory.new_status == "assigned",
+        )
+        .group_by(Order.id, Order.created_at)
+    ).all()
+    assignment_seconds = [
+        max(0.0, (normalize_datetime(assigned_at) - normalize_datetime(created_at)).total_seconds())
+        for created_at, assigned_at in assignment_rows
+        if assigned_at is not None
+    ]
+
+    offer_rows = db.execute(
+        select(
+            DriverOrderOffer.status,
+            DriverOrderOffer.offered_at,
+            DriverOrderOffer.responded_at,
+        )
+        .join(Order, Order.id == DriverOrderOffer.order_id)
+        .where(*order_filters)
+    ).all()
+    offer_counts = {"accepted": 0, "rejected": 0, "expired": 0, "cancelled": 0, "pending": 0}
+    accepted_response_seconds = []
+    for status, offered_at, responded_at in offer_rows:
+        offer_counts[status] = offer_counts.get(status, 0) + 1
+        if status == "accepted" and responded_at is not None:
+            accepted_response_seconds.append(
+                max(0.0, (normalize_datetime(responded_at) - normalize_datetime(offered_at)).total_seconds())
+            )
+    responded_offers = offer_counts["accepted"] + offer_counts["rejected"] + offer_counts["expired"]
+
+    driver_filters = [
+        DriverProfile.city_id == city.id,
+        DriverProfile.is_active.is_(True),
+        DriverProfile.is_online.is_(True),
+    ]
+    if profile.role == "dispatcher":
+        driver_filters.append(
+            or_(
+                DriverProfile.branch_id == profile.branch_id,
+                DriverProfile.branch_id.is_(None),
+            )
+        )
+    online_driver_ids = set(db.scalars(
+        select(DriverProfile.user_id).where(*driver_filters)
+    ).all())
+
+    fresh_gps_ids = set()
+    if online_driver_ids:
+        fresh_gps_ids = set(db.scalars(
+            select(DriverLocation.driver_user_id).where(
+                DriverLocation.driver_user_id.in_(online_driver_ids),
+                DriverLocation.recorded_at >= now - GPS_MAX_AGE,
+                DriverLocation.recorded_at <= now + GPS_FUTURE_TOLERANCE,
+            )
+        ).all())
+
+    active_order_filters = [
+        Order.city_id == city.id,
+        Order.status.in_(ACTIVE_ORDER_STATUSES),
+        Order.driver_user_id.is_not(None),
+    ]
+    if profile.role == "dispatcher":
+        active_order_filters.append(Order.branch_id == profile.branch_id)
+    busy_driver_ids = set(db.scalars(
+        select(Order.driver_user_id).where(*active_order_filters).distinct()
+    ).all())
+
+    return {
+        "city_code": city.code,
+        "period_hours": period_hours,
+        "generated_at": now,
+        "orders": {
+            "total": total_orders,
+            "by_status": by_status,
+            "cancelled": cancelled_orders,
+            "cancellation_rate_percent": round(cancelled_orders * 100 / total_orders, 1) if total_orders else 0.0,
+            "assigned": len(assignment_seconds),
+            "average_assignment_seconds": round(sum(assignment_seconds) / len(assignment_seconds), 1) if assignment_seconds else None,
+        },
+        "offers": {
+            **offer_counts,
+            "total": len(offer_rows),
+            "responded": responded_offers,
+            "acceptance_rate_percent": round(offer_counts["accepted"] * 100 / responded_offers, 1) if responded_offers else 0.0,
+            "average_accepted_response_seconds": round(sum(accepted_response_seconds) / len(accepted_response_seconds), 1) if accepted_response_seconds else None,
+        },
+        "drivers": {
+            "online": len(online_driver_ids),
+            "gps_fresh": len(fresh_gps_ids),
+            "gps_stale": len(online_driver_ids - fresh_gps_ids),
+            "busy": len(online_driver_ids & busy_driver_ids),
+            "available": len((online_driver_ids & fresh_gps_ids) - busy_driver_ids),
+        },
+    }
+
