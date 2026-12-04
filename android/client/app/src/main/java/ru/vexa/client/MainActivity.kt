@@ -1093,6 +1093,33 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
          fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
         )
 
+        val breakdownLines = preview.optJSONObject("price_breakdown")?.optJSONArray("lines")
+        if (breakdownLines != null && breakdownLines.length() > 0) {
+         HorizontalDivider(color = Ink.copy(alpha = 0.10f))
+         Text("Состав стоимости", color = Ink, style = MaterialTheme.typography.labelLarge)
+         for (lineIndex in 0 until breakdownLines.length()) {
+          val line = breakdownLines.optJSONObject(lineIndex) ?: continue
+          val amountKopecks = line.optLong("amount_kopecks", 0L)
+          Row(
+           modifier = Modifier.fillMaxWidth(),
+           horizontalArrangement = Arrangement.SpaceBetween,
+           verticalAlignment = Alignment.CenterVertically
+          ) {
+           Text(
+            line.optString("label", "Услуга"),
+            color = secondaryText,
+            fontSize = 12.sp,
+            modifier = Modifier.weight(1f)
+           )
+           Text(
+            String.format(java.util.Locale("ru", "RU"), "%.2f ₽", amountKopecks / 100.0),
+            color = Ink,
+            fontSize = 12.sp
+           )
+          }
+         }
+        }
+
         if (priceQuoteExpired) {
          Text(
           "Срок действия расчёта истёк. " +
