@@ -25,6 +25,7 @@ from app.models import (
 )
 from app.trip_feedback import TripFeedback, feedback_data, support_timestamp
 from app.security import get_current_dispatcher
+from app.dispatcher_automation_api import get_effective_dispatcher_automation
 
 
 router = APIRouter(
@@ -1243,6 +1244,17 @@ def auto_assign_order(
 
     ensure_order_access(profile, order)
 
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        raise HTTPException(
+            409,
+            "Автоматизация отключена. Назначьте водителя вручную.",
+        )
+
     validate_order_for_assignment(
         db,
         order,
@@ -1304,6 +1316,26 @@ def accept_order_and_assign_driver(
     except Exception:
         db.rollback()
         raise
+
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        return {
+            "success": True,
+            "accepted": True,
+            "offered": False,
+            "assigned": False,
+            "automation_enabled": False,
+            "message": "Заказ принят. Автоматизация отключена — назначьте водителя вручную.",
+            "order_id": str(order.id),
+            "public_number": order.public_number,
+            "status": "accepted",
+            "driver_user_id": None,
+            "vehicle_id": None,
+        }
 
     try:
         assignment_result = auto_assign_order(
