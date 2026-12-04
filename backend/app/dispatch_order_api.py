@@ -732,6 +732,25 @@ def create_next_driver_offer(
             "К заказу уже назначен водитель",
         )
 
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        # Preserve any expired-offer transition, but do not start another wave.
+        db.commit()
+        return {
+            "success": True,
+            "offered": False,
+            "assigned": False,
+            "automation_enabled": False,
+            "message": "Автоматизация отключена. Требуется ручное назначение водителя.",
+            "order_id": str(order.id),
+            "public_number": order.public_number,
+            "status": order.status,
+        }
+
     previous_offers = db.scalars(
         select(DriverOrderOffer.driver_user_id).where(
             DriverOrderOffer.order_id == order.id,
