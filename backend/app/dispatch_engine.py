@@ -104,6 +104,7 @@ def evaluate_shadow_assignment(db: Session, order: Order, now: datetime) -> dict
     decision.reason = reason or (None if selected else "Нет доступных водителей, соответствующих условиям назначения")
     decision.evaluated_at = now
     db.add(decision)
+    db.flush()
     return {
         "candidate_found": selected is not None,
         "candidate_count": len(candidates),
