@@ -10,8 +10,9 @@ type Item = {
   updated_at:string; history_count:number;
 };
 type City = {id:string;code:string;name:string;has_city_settings:boolean;has_branch_overrides:boolean};
+type AutomationItem = {id:string;city_code:string;city_name:string;branch_name:string|null;scope:'city'|'branch';enabled:boolean;updated_at:string;history_count:number};
 type Props = {token:string;onBack:()=>void};
-type Audit = {items:Item[];cities:City[];summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
+type Audit = {items:Item[];cities:City[];automation_items:AutomationItem[];automation_summary:{explicit_settings:number;enabled_settings:number;manual_settings:number;history_entries:number;default_mode:string};summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
 const card:React.CSSProperties={background:'var(--surface,#fff)',border:'1px solid var(--border,#dce4e8)',borderRadius:14,padding:16};
 const muted:React.CSSProperties={color:'var(--text-muted,#68777d)',fontSize:12};
 const status=(active:boolean)=>({display:'inline-block',padding:'4px 8px',borderRadius:20,fontSize:11,fontWeight:700,background:active?'#e7f6ef':'#fff1e8',color:active?'#16734e':'#a34a24'} as React.CSSProperties);
@@ -65,6 +66,22 @@ export default function ConfigurationAudit({token,onBack}:Props){
             <div style={muted}>Факторы: {[[item.weather_enabled,'Погода'],[item.traffic_enabled,'Пробки'],[item.demand_enabled,'Спрос'],[item.other_enabled,'Другие']].filter(x=>x[0]).map(x=>x[1]).join(', ')||'не включены'} · записей истории: {item.history_count} · обновлено: {date(item.updated_at)}</div>
           </div>):<p style={muted}>Явных записей пока нет — все города используют значения по умолчанию.</p>}
         </article>
+        <article style={card}>
+          <h2 style={{margin:'0 0 4px',fontSize:18}}>Единый режим автоматизации диспетчерской</h2>
+          <p style={muted}>Одна настройка управляет автоматическим назначением водителей и подтверждением динамического коэффициента. Отсутствующая запись означает системное значение: {data.automation_summary.default_mode==='enabled'?'включено':'выключено'}.</p>
+          <div className="module-grid" style={{marginTop:10}}>
+            {[
+              ['Сохранённые настройки',data.automation_summary.explicit_settings],
+              ['Автоматизация включена',data.automation_summary.enabled_settings],
+              ['Ручной режим',data.automation_summary.manual_settings],
+              ['Записей истории',data.automation_summary.history_entries],
+            ].map(([label,value])=><article className="module-card" key={String(label)}><h3>{value}</h3><p>{label}</p></article>)}
+          </div>
+          {data.automation_items.length ? data.automation_items.map(item=><div key={item.id} style={{borderTop:'1px solid var(--border,#dce4e8)',padding:'11px 0',display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+            <div><b>{item.city_name}{item.branch_name?' · '+item.branch_name:''}</b><div style={muted}>{item.city_code} · {item.scope==='city'?'Городская настройка':'Переопределение филиала'} · истории: {item.history_count}</div></div>
+            <span style={status(item.enabled)}>{item.enabled?'Автоматизация включена':'Ручной режим'}</span>
+          </div>):<p style={muted}>Явных записей нет. Все города и филиалы используют системное значение «включено».</p>}
+        </article>
         <article style={card}><h2 style={{margin:'0 0 8px',fontSize:18}}>Связь настройки с приложениями</h2><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10}}>
           {[
             ['Backend','Расчёт коэффициента, ограничения и история изменений','Работает'],
@@ -72,7 +89,7 @@ export default function ConfigurationAudit({token,onBack}:Props){
             ['Client','Показывает итоговую цену, применённый коэффициент и причины надбавки','Работает'],
             ['Driver','Показывает цену предложения, коэффициент и причину надбавки','Работает'],
             ['Platform Admin','Просмотр конфигураций и контроль городских/филиальных правил','Работает'],
-            ['Подтверждение коэффициента','Сейчас Backend применяет коэффициент автоматически; подтверждение диспетчером ещё не реализовано','Не реализовано'],
+            ['Подтверждение коэффициента','Ручное подтверждение при выключенной автоматизации; автоматическое решение при включённой','Реализовано'],
             ['Погода / пробки / спрос','Поля настроек есть в Backend, но источники фактических значений не подключены','Не подключено'],
           ].map(([name,description,state])=><div key={name} style={{border:'1px solid var(--border,#dce4e8)',borderRadius:10,padding:12}}><b>{name}</b><p style={muted}>{description}</p><span style={status(state==='Работает')}>{state}</span></div>)}
         </div></article>
