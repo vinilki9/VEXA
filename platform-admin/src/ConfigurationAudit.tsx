@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
 
 type Item = {
   id:string; city_id:string; city_code:string; city_name:string; branch_id:string|null;
@@ -9,12 +9,17 @@ type Item = {
   demand_enabled:boolean; demand_addition:string; other_enabled:boolean; other_addition:string;
   updated_at:string; history_count:number;
 };
-type City = {id:string;code:string;name:string;has_city_settings:boolean;has_branch_overrides:boolean};
+type City = {id:string;code:string;name:string;timezone:string;has_city_settings:boolean;has_branch_overrides:boolean};
+type ForecastSummary = {
+  city_id:string;city_code:string;city_name:string;timezone:string;branch_id:string|null;branch_name:string|null;
+  generated_at:string;forecast_orders:number;peak_shortage:number;shortage_hours:number;
+  mae_orders:number|null;mae_drivers:number|null;evaluated_hours:number;
+};
 type AutomationItem = {id:string;city_code:string;city_name:string;branch_name:string|null;scope:'city'|'branch';enabled:boolean;shadow_mode:boolean;updated_at:string;history_count:number};
 type AutomationHistoryItem = {id:string;city_name:string;branch_name:string|null;action:string;old_enabled:boolean|null;new_enabled:boolean;old_shadow_mode:boolean|null;new_shadow_mode:boolean|null;changed_by_username:string;changed_at:string};
 type ApprovalItem = {id:string;city_name:string;branch_name:string|null;status:string;decision_source:string|null;decided_by_user_id:string|null;multiplier:string|number;adjustment_kopecks:number;created_at:string;decided_at:string|null;decision_reason:string|null};
 type Props = {token:string;onBack:()=>void};
-type Audit = {items:Item[];cities:City[];automation_items:AutomationItem[];automation_history_items:AutomationHistoryItem[];approval_items:ApprovalItem[];approval_summary:{total:number;pending:number;approved_automation:number;approved_dispatcher:number;rejected:number;expired:number};automation_summary:{explicit_settings:number;enabled_settings:number;manual_settings:number;history_entries:number;shadow_mode_settings:number;default_mode:string;default_shadow_mode:boolean};summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
+type Audit = {items:Item[];cities:City[];forecast_summary:ForecastSummary[];automation_items:AutomationItem[];automation_history_items:AutomationHistoryItem[];approval_items:ApprovalItem[];approval_summary:{total:number;pending:number;approved_automation:number;approved_dispatcher:number;rejected:number;expired:number};automation_summary:{explicit_settings:number;enabled_settings:number;manual_settings:number;history_entries:number;shadow_mode_settings:number;default_mode:string;default_shadow_mode:boolean};summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
 const card:React.CSSProperties={background:'var(--surface,#fff)',border:'1px solid var(--border,#dce4e8)',borderRadius:14,padding:16};
 const muted:React.CSSProperties={color:'var(--text-muted,#68777d)',fontSize:12};
 const status=(active:boolean)=>({display:'inline-block',padding:'4px 8px',borderRadius:20,fontSize:11,fontWeight:700,background:active?'#e7f6ef':'#fff1e8',color:active?'#16734e':'#a34a24'} as React.CSSProperties);
@@ -25,6 +30,12 @@ export default function ConfigurationAudit({token,onBack}:Props){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [updated,setUpdated]=useState('');
+  const touchStartY=useRef<number|null>(null);
+  function onTouchStart(event:TouchEvent<HTMLElement>){touchStartY.current=event.touches[0]?.clientY??null;}
+  function onTouchEnd(event:TouchEvent<HTMLElement>){
+    const start=touchStartY.current;const end=event.changedTouches[0]?.clientY;touchStartY.current=null;
+    if(start!==null&&end!==undefined&&end-start>64&&window.scrollY<=4)void load();
+  }
   async function load(){
     setLoading(true);setError('');
     try{
@@ -36,7 +47,7 @@ export default function ConfigurationAudit({token,onBack}:Props){
     finally{setLoading(false);}
   }
   useEffect(()=>{void load();},[token]);
-  return <main className="admin-screen">
+  return <main className="admin-screen" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <header className="admin-header"><div className="brand"><div className="brand-mark">V</div><div><strong>VEXA</strong><span>КОНТРОЛЬ КОНФИГУРАЦИИ</span></div></div><button className="logout-button" onClick={onBack}>Назад</button></header>
     <section className="welcome-section"><span className="eyebrow">CONFIGURATION AUDIT</span><h1>Контроль конфигурации VEXA</h1><p>Проверка динамического ценообразования, режима автоматизации и решений по ценовым предложениям по городам и филиалам. Раздел доступен только Platform Admin и работает в режиме просмотра.</p></section>
     <section className="admin-content" style={{display:'grid',gap:16}}>
@@ -53,10 +64,29 @@ export default function ConfigurationAudit({token,onBack}:Props){
           ].map(([label,value])=><article className="module-card" key={String(label)}><h3>{value}</h3><p>{label}</p></article>)}
         </div>
         <article style={card}>
-          <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}><div><h2 style={{margin:0,fontSize:18}}>Покрытие по городам</h2><p style={muted}>Если отдельная запись отсутствует, Backend использует системные значения по умолчанию.</p></div><button className="login-button" onClick={()=>void load()} disabled={loading}>{loading?'Обновляем…':'Обновить'}</button></div>
-          <div style={{overflowX:'auto',marginTop:12}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><thead><tr>{['Город','Городские настройки','Переопределения филиалов'].map(x=><th key={x} style={{textAlign:'left',padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}>{x}</th>)}</tr></thead><tbody>
-            {data.cities.map(city=><tr key={city.id}><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}><b>{city.name}</b><div style={muted}>{city.code}</div></td><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}><span style={status(city.has_city_settings)}>{city.has_city_settings?'Настроены':'Системные значения'}</span></td><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}>{city.has_branch_overrides?'Есть отдельные правила':'Нет'}</td></tr>)}
+          <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}><div><h2 style={{margin:0,fontSize:18}}>Покрытие по городам</h2><p style={muted}>Часовые пояса задаются в разделе «Города». Потяните экран вниз для обновления данных.</p></div></div>
+          <div style={{overflowX:'auto',marginTop:12}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><thead><tr>{['Город','Часовой пояс','Городские настройки','Переопределения филиалов'].map(x=><th key={x} style={{textAlign:'left',padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}>{x}</th>)}</tr></thead><tbody>
+            {data.cities.map(city=><tr key={city.id}><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}><b>{city.name}</b><div style={muted}>{city.code}</div></td><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}>{city.timezone}</td><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}><span style={status(city.has_city_settings)}>{city.has_city_settings?'Настроены':'Системные значения'}</span></td><td style={{padding:10,borderBottom:'1px solid var(--border,#dce4e8)'}}>{city.has_branch_overrides?'Есть отдельные правила':'Нет'}</td></tr>)}
           </tbody></table></div>
+        </article>
+
+        <article style={card}>
+          <h2 style={{margin:'0 0 4px',fontSize:18}}>Прогноз спроса и обеспеченность водителями</h2>
+          <p style={muted}>Последний сохранённый расчёт по каждому городу и филиалу. Данные не запускают автоматические действия.</p>
+          {data.forecast_summary.length ? <div style={{overflowX:'auto',marginTop:10}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:12,minWidth:720}}>
+              <thead><tr>{['Город / филиал','Часовой пояс','Заказы / 24 ч','Пиковый дефицит','Часов с дефицитом','Ошибка спроса','Проверено часов'].map(x=><th key={x} style={{textAlign:'left',padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{x}</th>)}</tr></thead>
+              <tbody>{data.forecast_summary.map(item=><tr key={item.city_id+':'+(item.branch_id||'city')}>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}><b>{item.city_name}{item.branch_name?' · '+item.branch_name:''}</b><div style={muted}>{item.city_code} · {date(item.generated_at)}</div></td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.timezone}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.forecast_orders.toLocaleString('ru-RU',{maximumFractionDigits:1})}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)',fontWeight:700,color:item.peak_shortage?'#b4232f':'#16734e'}}>{item.peak_shortage}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.shortage_hours}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.mae_orders===null?'—':item.mae_orders.toLocaleString('ru-RU',{maximumFractionDigits:2})}</td>
+                <td style={{padding:9,borderBottom:'1px solid var(--border,#dce4e8)'}}>{item.evaluated_hours}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>:<p style={{...muted,marginTop:10}}>Сохранённых прогнозов пока нет. Первый расчёт появится после открытия раздела «Прогноз» в диспетчерской.</p>}
         </article>
         <article style={card}>
           <h2 style={{margin:'0 0 4px',fontSize:18}}>Сохранённые конфигурации</h2><p style={muted}>Значения непосредственно из таблицы dynamic_pricing_settings; история — из dynamic_pricing_change_history.</p>
