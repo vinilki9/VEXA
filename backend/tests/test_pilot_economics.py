@@ -1,3 +1,4 @@
+from datetime import datetime
 from types import SimpleNamespace
 from uuid import uuid4
 from unittest.mock import MagicMock
@@ -24,7 +25,7 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
         commission_kopecks=commission,
     )
     driver_totals = SimpleNamespace(active_drivers=active_drivers, online_drivers=online_drivers)
-    day = SimpleNamespace(day=None, revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
+    day = SimpleNamespace(day=datetime(2026, 12, 1), revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
     hour = SimpleNamespace(hour=18, revenue_kopecks=revenue, commission_kopecks=commission, trips=trips)
     db = MagicMock()
     db.get.return_value = profile
@@ -52,6 +53,7 @@ def test_pilot_economics_returns_revenue_commission_and_conversion():
     assert result["completion_rate_percent"] == 70.0
     assert result["drivers"]["utilization_percent"] == 50.0
     assert result["drivers"]["trips_per_working_driver"] == 5.0
+    assert result["revenue_by_day"][0]["date"] == "2026-12-01"
     assert result["revenue_by_day"][0]["revenue"]["kopecks"] == 123456
     assert result["revenue_by_hour"][0]["hour"] == 18
 
