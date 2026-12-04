@@ -69,7 +69,7 @@ def test_shadow_worker_does_not_send_driver_offer(monkeypatch):
     db.in_transaction.return_value = False
     shadow_eval = MagicMock(return_value={"candidate_found": True, "candidate_count": 2})
     offer = MagicMock(return_value={"offered": True})
-    monkeypatch.setattr("app.dispatch_engine.get_effective_dispatcher_automation", lambda *args: {
+    monkeypatch.setattr("app.dispatch_engine.get_effective_dispatcher_automation", lambda *args, **kwargs: {
         "enabled": True,
         "shadow_mode": True,
     })
