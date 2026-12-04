@@ -34,10 +34,13 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
         ended_at=now-timedelta(minutes=30),
     )
     shift_rows = [(shift, "driver-one")]
-    finance_row = SimpleNamespace(
-        driver_user_id=driver_id, created_at=now-timedelta(hours=1),
-        fare_kopecks=revenue, commission_kopecks=commission,
-    )
+    finance_rows = [
+        SimpleNamespace(
+            driver_user_id=driver_id, created_at=now-timedelta(hours=1),
+            fare_kopecks=revenue // trips, commission_kopecks=commission // trips,
+        )
+        for _ in range(trips)
+    ] if trips else []
     db = MagicMock()
     db.get.return_value = profile
     db.scalar.side_effect = [city, working_drivers]
@@ -47,7 +50,7 @@ def _db_for_economics(*, completed=7, cancelled=2, no_driver=1, pending=2,
         SimpleNamespace(all=lambda: [day]),
         SimpleNamespace(all=lambda: [hour]),
         SimpleNamespace(all=lambda: shift_rows),
-        SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: [finance_row])),
+        SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: finance_rows)),
         SimpleNamespace(one=lambda: driver_totals),
     ]
     return db
@@ -68,10 +71,10 @@ def test_pilot_economics_returns_revenue_commission_and_conversion():
     assert result["drivers"]["trips_per_working_driver"] == 5.0
     assert result["shift_metrics"]["shift_count"] == 1
     assert result["shift_metrics"]["active_shifts"] == 0
-    assert result["shift_metrics"]["trips_with_shift"] == 1
-    assert result["shift_metrics"]["trips_without_shift"] == 9
+    assert result["shift_metrics"]["trips_with_shift"] == 10
+    assert result["shift_metrics"]["trips_without_shift"] == 0
     assert result["driver_shift_performance"][0]["username"] == "driver-one"
-    assert result["driver_shift_performance"][0]["trips"] == 1
+    assert result["driver_shift_performance"][0]["trips"] == 10
     assert result["revenue_by_day"][0]["date"] == "2026-12-01"
     assert result["revenue_by_day"][0]["revenue"]["kopecks"] == 123456
     assert result["revenue_by_hour"][0]["hour"] == 18
