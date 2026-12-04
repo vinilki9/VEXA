@@ -39,6 +39,9 @@ type VexaOrder = {
   payment_method: string;
   price_rub?: number | null;
   price_kopecks?: number | null;
+  dynamic_pricing_multiplier?: number | string | null;
+  dynamic_driver_distance_km?: number | string | null;
+  fare_dynamic_adjustment_kopecks?: number | null;
   created_at: string;
   driver_user_id?: string | null;
   feedback?: {reply_seen?: boolean; message_at?: string | null; reply_at?: string | null; turn?: number; history?: {message: string; reply: string}[]; reply?: string | null; stars: number | null; message: string | null};
@@ -1263,6 +1266,33 @@ function App() {
                   </b>
                 </div>
               </div>
+
+              {(Number(selectedOrder.dynamic_pricing_multiplier || 1) > 1 ||
+                Number(selectedOrder.fare_dynamic_adjustment_kopecks || 0) > 0) && (
+                <div style={{...orderDetailGridStyle, padding: 12, borderRadius: 10,
+                  background: 'rgba(20, 150, 140, 0.07)'}}>
+                  <div>
+                    <span style={orderDetailLabelStyle}>Динамический расчёт VEXA</span>
+                    <b style={orderDetailValueStyle}>
+                      ×{Number(selectedOrder.dynamic_pricing_multiplier || 1).toLocaleString('ru-RU', {maximumFractionDigits: 2})}
+                    </b>
+                  </div>
+                  <div>
+                    <span style={orderDetailLabelStyle}>Надбавка к маршруту</span>
+                    <b style={orderDetailValueStyle}>
+                      {(Number(selectedOrder.fare_dynamic_adjustment_kopecks || 0) / 100).toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ₽
+                    </b>
+                  </div>
+                  {selectedOrder.dynamic_driver_distance_km != null && (
+                    <div>
+                      <span style={orderDetailLabelStyle}>Ближайший свободный водитель</span>
+                      <b style={orderDetailValueStyle}>
+                        {Number(selectedOrder.dynamic_driver_distance_km).toLocaleString('ru-RU', {maximumFractionDigits: 2})} км
+                      </b>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div style={modalDividerStyle} />
 
