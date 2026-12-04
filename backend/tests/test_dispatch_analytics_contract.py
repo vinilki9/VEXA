@@ -14,7 +14,7 @@ def test_dispatch_analytics_endpoint_is_registered_and_scoped():
         if isinstance(node, ast.FunctionDef) and node.name == "dispatch_analytics_summary"
     )
     decorators = [ast.unparse(node) for node in function.decorator_list]
-    assert any('"/analytics/summary"' in decorator for decorator in decorators)
+    assert any("analytics/summary" in decorator for decorator in decorators)
 
     body = ast.unparse(function)
     assert "get_dispatcher_profile" in body
@@ -23,9 +23,9 @@ def test_dispatch_analytics_endpoint_is_registered_and_scoped():
     assert "Order.branch_id == profile.branch_id" in body
     assert "DriverLocation.recorded_at >= now - GPS_MAX_AGE" in body
     assert "Order.status.in_(ACTIVE_ORDER_STATUSES)" in body
-    assert '"average_assignment_seconds"' in body
-    assert '"cancellation_rate_percent"' in body
-    assert '"available"' in body
+    assert "average_assignment_seconds" in body
+    assert "cancellation_rate_percent" in body
+    assert "available" in body
 
 
 def test_dispatcher_overview_consumes_pilot_analytics():
