@@ -206,7 +206,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
               <p style={muted}>{mode.inherited ? 'Используется унаследованная настройка' : `Область действия: ${mode.scope === 'branch' ? 'филиал' : mode.scope === 'city' ? 'город' : 'системное значение'}`}</p>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-              <input type="checkbox" checked={draft} disabled={!canEdit || saving} onChange={event => setDraft(event.target.checked)} />
+              <input type="checkbox" checked={draft} disabled={!canEdit || saving} onChange={event => { setDraft(event.target.checked); if (!event.target.checked) setDraftShadow(false); }} />
               {draft ? 'Включена' : 'Выключена'}
             </label>
           </div>
@@ -219,7 +219,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
                 <small style={{ display: 'block', ...muted, fontWeight: 400, marginTop: 3 }}>Система подбирает наиболее подходящего водителя и показывает результат диспетчеру, но не отправляет предложение и не назначает водителя.</small>
               </span>
             </label>
-            {draftShadow && <p style={{ ...muted, color: '#946200' }}>Активен безопасный режим: реальные предложения водителям не отправляются.</p>}
+            {draft && draftShadow && <p style={{ ...muted, color: '#946200' }}>Активен безопасный режим: новые предложения водителям не отправляются. Уже отправленные предложения продолжают действовать до ответа или истечения срока.</p>}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={muted}>Город: {selectedCityCode}</span>
@@ -228,7 +228,7 @@ export default function DispatcherAutomationPanel({ token, role, cityCode }: Pro
           {!canEdit && <p style={muted}>Режим просмотра. Изменить его может главный диспетчер.</p>}
         </article>
       )}
-      {!loading && draftShadow && <article style={card}>
+      {!loading && draft && draftShadow && <article style={card}>
         <div>
           <b>Результаты тестового автоназначения</b>
           <p style={muted}>Последний расчёт по каждому заказу. Эти результаты не являются отправленными предложениями.</p>
