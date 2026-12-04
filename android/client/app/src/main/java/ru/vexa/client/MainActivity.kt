@@ -1291,7 +1291,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
             throw IllegalStateException("Сервер не вернул номер согласования цены")
            }
            priceApprovalWaiting = true
-           val deadline = System.currentTimeMillis() + 115_000L
+           val deadline = System.currentTimeMillis() + 120_000L
            var approvedQuote: JSONObject? = null
            while (System.currentTimeMillis() < deadline) {
             delay(2000)
