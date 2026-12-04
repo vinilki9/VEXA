@@ -14,6 +14,10 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.add_column(
+        "cities",
+        sa.Column("timezone", sa.String(length=64), nullable=False, server_default="Europe/Moscow"),
+    )
     op.create_table(
         "demand_forecast_snapshots",
         sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True, nullable=False),
@@ -62,3 +66,4 @@ def downgrade() -> None:
     op.drop_index("ix_demand_forecast_scope_generated", table_name="demand_forecast_snapshots")
     op.drop_index("ix_demand_forecast_scope_target", table_name="demand_forecast_snapshots")
     op.drop_table("demand_forecast_snapshots")
+    op.drop_column("cities", "timezone")
