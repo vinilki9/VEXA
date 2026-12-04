@@ -11,9 +11,10 @@ type Item = {
 };
 type City = {id:string;code:string;name:string;has_city_settings:boolean;has_branch_overrides:boolean};
 type AutomationItem = {id:string;city_code:string;city_name:string;branch_name:string|null;scope:'city'|'branch';enabled:boolean;updated_at:string;history_count:number};
+type AutomationHistoryItem = {id:string;city_name:string;branch_name:string|null;action:string;old_enabled:boolean|null;new_enabled:boolean;changed_by_username:string;changed_at:string};
 type ApprovalItem = {id:string;city_name:string;branch_name:string|null;status:string;decision_source:string|null;decided_by_user_id:string|null;multiplier:string|number;adjustment_kopecks:number;created_at:string;decided_at:string|null;decision_reason:string|null};
 type Props = {token:string;onBack:()=>void};
-type Audit = {items:Item[];cities:City[];automation_items:AutomationItem[];approval_items:ApprovalItem[];approval_summary:{total:number;pending:number;approved_automation:number;approved_dispatcher:number;rejected:number;expired:number};automation_summary:{explicit_settings:number;enabled_settings:number;manual_settings:number;history_entries:number;default_mode:string};summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
+type Audit = {items:Item[];cities:City[];automation_items:AutomationItem[];automation_history_items:AutomationHistoryItem[];approval_items:ApprovalItem[];approval_summary:{total:number;pending:number;approved_automation:number;approved_dispatcher:number;rejected:number;expired:number};automation_summary:{explicit_settings:number;enabled_settings:number;manual_settings:number;history_entries:number;default_mode:string};summary:{active_cities:number;configured_city_settings:number;branch_overrides:number;active_settings:number;disabled_settings:number}};
 const card:React.CSSProperties={background:'var(--surface,#fff)',border:'1px solid var(--border,#dce4e8)',borderRadius:14,padding:16};
 const muted:React.CSSProperties={color:'var(--text-muted,#68777d)',fontSize:12};
 const status=(active:boolean)=>({display:'inline-block',padding:'4px 8px',borderRadius:20,fontSize:11,fontWeight:700,background:active?'#e7f6ef':'#fff1e8',color:active?'#16734e':'#a34a24'} as React.CSSProperties);
@@ -82,6 +83,13 @@ export default function ConfigurationAudit({token,onBack}:Props){
             <div><b>{item.city_name}{item.branch_name?' · '+item.branch_name:''}</b><div style={muted}>{item.city_code} · {item.scope==='city'?'Городская настройка':'Переопределение филиала'} · истории: {item.history_count}</div></div>
             <span style={status(item.enabled)}>{item.enabled?'Автоматизация включена':'Ручной режим'}</span>
           </div>):<p style={muted}>Явных записей нет. Все города и филиалы используют системное значение «включено».</p>}
+          <div style={{borderTop:'1px solid var(--border,#dce4e8)',paddingTop:10,marginTop:4}}>
+            <b>Последние изменения режима</b>
+            {data.automation_history_items.length ? data.automation_history_items.map(item=><div key={item.id} style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',padding:'8px 0',borderBottom:'1px solid var(--border,#dce4e8)',fontSize:12}}>
+              <span>{item.city_name}{item.branch_name?' · '+item.branch_name:''} · {item.action==='created'?'Создано':'Изменено'} · {item.old_enabled===null?'—':item.old_enabled?'Авто':'Ручной'} → {item.new_enabled?'Авто':'Ручной'}</span>
+              <span style={muted}>{item.changed_by_username} · {new Date(item.changed_at).toLocaleString('ru-RU')}</span>
+            </div>):<p style={muted}>Изменений пока нет.</p>}
+          </div>
         </article>
         <article style={card}>
           <h2 style={{margin:'0 0 4px',fontSize:18}}>Журнал согласования динамических цен</h2>
