@@ -10,6 +10,8 @@ type PilotEconomics = {
   completion_rate_percent: number;
   gross_revenue: MoneyValue;
   commission_accrued: MoneyValue;
+  revenue_by_day: Array<{ date: string; revenue: MoneyValue; commission: MoneyValue; trips: number }>;
+  revenue_by_hour: Array<{ hour: number; revenue: MoneyValue; commission: MoneyValue; trips: number }>;
   accounted_completed_trips: number;
   drivers: { active: number; online_now: number; with_completed_trips: number; utilization_percent: number; trips_per_working_driver: number };
   metric_notes: { completion_rate: string; driver_utilization: string; gross_revenue: string; commission: string };
@@ -54,6 +56,39 @@ function ProgressMetric({ title, value, description, color = 'var(--vexa-primary
   </div>;
 }
 
+function TrendBars({ title, items, labelFor, note }: {
+  title: string;
+  items: Array<{ key: string; label: string; revenue: number; commission: number; trips: number }>;
+  labelFor: (value: number) => string;
+  note: string;
+}) {
+  const maxRevenue = Math.max(1, ...items.map(item => item.revenue));
+  const maxCommission = Math.max(1, ...items.map(item => item.commission));
+  return <article style={card}>
+    <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'baseline',flexWrap:'wrap'}}>
+      <b style={{fontSize:14,color:'var(--vexa-text)'}}>{title}</b>
+      <span style={muted}>{note}</span>
+    </div>
+    <div style={{display:'flex',gap:14,flexWrap:'wrap',margin:'12px 0 15px'}}>
+      <span style={{display:'inline-flex',alignItems:'center',gap:6,...muted}}><i style={{width:9,height:9,borderRadius:2,background:'var(--vexa-primary)',display:'inline-block'}}/>Оборот</span>
+      <span style={{display:'inline-flex',alignItems:'center',gap:6,...muted}}><i style={{width:9,height:9,borderRadius:2,background:'var(--vexa-success)',display:'inline-block'}}/>Комиссия</span>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(items.length,1)},minmax(0,1fr))`,gap:5,alignItems:'end',minHeight:142}}>
+      {items.map(item => <div key={item.key} title={`${item.label}: оборот ${item.revenue.toLocaleString('ru-RU')} ₽; комиссия ${item.commission.toLocaleString('ru-RU')} ₽; поездок ${item.trips}`}
+        style={{display:'grid',gridTemplateRows:'110px auto',gap:6,minWidth:0}}>
+        <div style={{height:110,display:'flex',alignItems:'end',justifyContent:'center',gap:3,borderBottom:'1px solid var(--vexa-border)'}}>
+          <div style={{width:'38%',height:`${Math.max(item.revenue ? 3 : 0,item.revenue/maxRevenue*100)}%`,background:'var(--vexa-primary)',borderRadius:'4px 4px 0 0'}}/>
+          <div style={{width:'38%',height:`${Math.max(item.commission ? 3 : 0,item.commission/maxCommission*100)}%`,background:'var(--vexa-success)',borderRadius:'4px 4px 0 0'}}/>
+        </div>
+        <span style={{fontSize:10,color:'var(--vexa-text-secondary)',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{item.label}</span>
+      </div>)}
+    </div>
+    <div style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginTop:12,...muted}}>
+      <span>Оборот: сумма завершённых поездок</span><span>Комиссия: начисления VEXA</span>
+    </div>
+  </article>;
+}
+
 export default function PilotEconomicsPanel({ token, cityCode }: Props) {
   const [periodDays, setPeriodDays] = useState(30);
   const [data, setData] = useState<PilotEconomics | null>(null);
@@ -85,7 +120,7 @@ export default function PilotEconomicsPanel({ token, cityCode }: Props) {
       <div>
         <p style={{...muted,margin:0,letterSpacing:1,fontWeight:700}}>VEXA · PILOT PERFORMANCE</p>
         <h2 style={{fontSize:21,color:'var(--vexa-text)',margin:'5px 0 0'}}>Экономика пилота — {data?.city.name || 'Оболенск'}</h2>
-        <p style={{...muted,margin:'5px 0 0'}}>Операционные и финансовые показатели выбранного периода · UTC</p>
+        <p style={{...muted,margin:'5px 0 0'}}>Операционные и финансовые показатели выбранного периода · время в UTC</p>
       </div>
       <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
         <select aria-label="Период отчёта" value={periodDays} onChange={e=>setPeriodDays(Number(e.target.value))}
@@ -107,6 +142,15 @@ export default function PilotEconomicsPanel({ token, cityCode }: Props) {
         <MetricCard title="Комиссия VEXA" value={money(data.commission_accrued)} caption="Начисленная комиссия платформы" icon={<TrendingUp size={17}/>} accent="var(--vexa-success)"/>
         <MetricCard title="Завершённые заказы" value={data.orders.completed.toLocaleString('ru-RU')} caption={`Всего создано: ${data.orders.total}`} icon={<CheckCircle2 size={17}/>}/>
         <MetricCard title="Успешность заказов" value={`${data.completion_rate_percent.toLocaleString('ru-RU',{maximumFractionDigits:1})}%`} caption={`Из ${data.orders.finalized} закрытых заказов`} icon={<Activity size={17}/>}/>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:12}}>
+        <TrendBars title="Оборот по дням" note="Динамика за выбранный период"
+          items={data.revenue_by_day.map(item=>({key:item.date,label:new Date(item.date+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',timeZone:'UTC'}),revenue:item.revenue.rub,commission:item.commission.rub,trips:item.trips}))}
+          labelFor={value=>String(value)}/>
+        <TrendBars title="Оборот по часам" note="Суммарно за выбранный период · UTC"
+          items={Array.from({length:24},(_,hour)=>{const item=data.revenue_by_hour.find(row=>row.hour===hour);return {key:String(hour),label:`${String(hour).padStart(2,'0')}:00`,revenue:item?.revenue.rub||0,commission:item?.commission.rub||0,trips:item?.trips||0};})}
+          labelFor={value=>String(value)}/>
       </div>
 
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:12}}>
