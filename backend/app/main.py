@@ -1278,6 +1278,7 @@ def preview_order_price(
         db,
         city.id,
         branch.id,
+        lock=True,
     )
     approval_record = None
 
