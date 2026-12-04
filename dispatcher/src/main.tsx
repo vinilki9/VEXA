@@ -98,6 +98,7 @@ type PilotAnalytics = {
     gps_stale: number;
     dispatch_eligible: number;
     busy: number;
+    pending_offer: number;
     available: number;
   };
 };
@@ -898,6 +899,7 @@ function App() {
                     GPS актуален: {analytics.drivers.gps_fresh} из {analytics.drivers.online} ·
                     Допущены к заказам: {analytics.drivers.dispatch_eligible} ·
                     Заняты: {analytics.drivers.busy} ·
+                    Ожидают ответа на предложение: {analytics.drivers.pending_offer} ·
                     Средний ответ принявшего водителя: {formatDuration(analytics.offers.average_accepted_response_seconds)}
                   </p>
                   <p style={{...mutedTextStyle, marginBottom:0}}>
