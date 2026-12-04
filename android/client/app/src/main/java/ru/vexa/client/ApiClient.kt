@@ -182,6 +182,26 @@ object ApiClient {
     }
 
     /**
+     * Получить результат согласования динамической цены.
+     *
+     * GET /api/v1/orders/price-preview/approvals/{approval_id}
+     */
+    suspend fun getPricePreviewApprovalStatus(
+        approvalId: String
+    ): String {
+        val token = accessToken
+            ?: throw IllegalStateException("Для проверки цены необходимо войти в профиль")
+
+        val request = Request.Builder()
+            .url("$BASE_URL/api/v1/orders/price-preview/approvals/$approvalId")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+
+        return executeRequest(request)
+    }
+
+    /**
      * Получить список активных тарифов города.
      *
      * GET /api/v1/tariffs/{city_code}

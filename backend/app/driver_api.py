@@ -25,6 +25,7 @@ from app.models import (
     TripPaymentConfirmation,
     DriverLocation,
     DriverProfile,
+    DriverShift,
     Order,
     OrderStatusHistory,
     User,
@@ -207,6 +208,25 @@ def get_driver_profile(
     return profile
 
 
+def driver_shift_response(shift: DriverShift | None) -> dict | None:
+    if shift is None:
+        return None
+    now = datetime.now(timezone.utc)
+    effective_end = shift.ended_at or now
+    started_at = shift.started_at
+    if started_at.tzinfo is None:
+        started_at = started_at.replace(tzinfo=timezone.utc)
+    if effective_end.tzinfo is None:
+        effective_end = effective_end.replace(tzinfo=timezone.utc)
+    return {
+        "id": str(shift.id),
+        "started_at": shift.started_at,
+        "ended_at": shift.ended_at,
+        "duration_seconds": max(0, int((effective_end - started_at).total_seconds())),
+        "is_active": shift.ended_at is None,
+    }
+
+
 def driver_profile_response(
     db: Session,
     driver: User,
@@ -218,6 +238,13 @@ def driver_profile_response(
         db.get(Branch, profile.branch_id)
         if profile.branch_id is not None
         else None
+    )
+
+    current_shift = db.scalar(
+        select(DriverShift).where(
+            DriverShift.driver_user_id == driver.id,
+            DriverShift.ended_at.is_(None),
+        )
     )
 
     vehicles = db.scalars(
@@ -236,6 +263,7 @@ def driver_profile_response(
         "phone": driver.phone,
         "is_active": driver.is_active and profile.is_active,
         "is_online": profile.is_online,
+        "current_shift": driver_shift_response(current_shift),
         "rating": str(profile.rating),
         "city": {
             "id": str(city.id),
@@ -301,6 +329,9 @@ def driver_order_response(
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        "dynamic_pricing_multiplier": str(getattr(order, "dynamic_pricing_multiplier", None) or "1"),
+        "fare_dynamic_adjustment_kopecks": int(getattr(order, "fare_dynamic_adjustment_kopecks", 0) or 0),
+        "dynamic_pricing_breakdown": getattr(order, "dynamic_pricing_breakdown", None) or {},
         "cargo": (
             {
                 "vehicle": order.cargo_vehicle,
@@ -904,15 +935,82 @@ def set_driver_online(
     db: Session = Depends(get_db),
 ):
     profile = get_driver_profile(db, driver)
+    locked_profile = db.scalar(
+        select(DriverProfile)
+        .where(DriverProfile.user_id == driver.id)
+        .with_for_update()
+    )
+    if locked_profile is None or not locked_profile.is_active:
+        raise HTTPException(403, "Профиль водителя недоступен")
 
-    profile.is_online = payload.is_online
+    active_shift = db.scalar(
+        select(DriverShift)
+        .where(
+            DriverShift.driver_user_id == driver.id,
+            DriverShift.ended_at.is_(None),
+        )
+        .with_for_update()
+    )
+    now = datetime.now(timezone.utc)
 
-    db.commit()
-    db.refresh(profile)
+    if payload.is_online:
+        if active_shift is None:
+            active_shift = DriverShift(
+                driver_user_id=driver.id,
+                city_id=profile.city_id,
+                branch_id=profile.branch_id,
+                started_at=now,
+            )
+            db.add(active_shift)
+        locked_profile.is_online = True
+    else:
+        active_orders = int(db.scalar(
+            select(func.count(Order.id)).where(
+                Order.driver_user_id == driver.id,
+                Order.status.in_(["assigned", "arrived", "in_progress"]),
+            )
+        ) or 0)
+        if active_orders:
+            raise HTTPException(
+                409,
+                "Нельзя завершить смену: сначала завершите текущий заказ",
+            )
+        if active_shift is not None:
+            active_shift.ended_at = now
+        locked_profile.is_online = False
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    db.refresh(locked_profile)
+    if active_shift is not None:
+        db.refresh(active_shift)
 
     return {
         "success": True,
-        "is_online": profile.is_online,
+        "is_online": locked_profile.is_online,
+        "current_shift": driver_shift_response(active_shift if payload.is_online else None),
+    }
+
+
+@router.get("/api/v1/driver/shifts/current")
+def get_driver_current_shift(
+    driver: User = Depends(get_current_driver),
+    db: Session = Depends(get_db),
+):
+    get_driver_profile(db, driver)
+    shift = db.scalar(
+        select(DriverShift).where(
+            DriverShift.driver_user_id == driver.id,
+            DriverShift.ended_at.is_(None),
+        )
+    )
+    return {
+        "active": shift is not None,
+        "shift": driver_shift_response(shift),
+        "timezone": "Europe/Moscow",
     }
 
 

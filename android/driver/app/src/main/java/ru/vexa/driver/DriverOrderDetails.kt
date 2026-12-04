@@ -12,6 +12,31 @@ internal fun driverOrderFare(order: JSONObject): String {
         java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',')
 }
 
+internal fun driverOrderDynamicPricing(order: JSONObject): List<String> = buildList {
+    val multiplier = order.optString("dynamic_pricing_multiplier", "1").toBigDecimalOrNull()
+    if (multiplier != null && multiplier > BigDecimal.ONE) {
+        add("Повышающий коэффициент ×" + multiplier.stripTrailingZeros().toPlainString().replace('.', ','))
+    }
+    val adjustment = order.optLong("fare_dynamic_adjustment_kopecks", 0L)
+    if (adjustment > 0L) {
+        val amount = BigDecimal.valueOf(adjustment, 2).stripTrailingZeros().toPlainString().replace('.', ',')
+        add("Надбавка к цене · $amount ₽")
+    }
+    val breakdown = order.optJSONObject("dynamic_pricing_breakdown")
+    val approval = breakdown?.optJSONObject("approval")
+    when (approval?.optString("decision_source")) {
+        "automation" -> add("Коэффициент подтверждён автоматизацией")
+        "dispatcher" -> add("Коэффициент подтверждён диспетчером")
+    }
+    val reasons = breakdown?.optJSONArray("reasons")
+    if (reasons != null) {
+        for (index in 0 until reasons.length()) {
+            val reason = reasons.optString(index).takeIf { it.isNotBlank() }
+            if (reason != null) add(reason)
+        }
+    }
+}
+
 internal fun driverOrderRequirements(order: JSONObject): List<String> = buildList {
     if (order.optBoolean("child_seat")) add("Детское кресло")
     if (order.optBoolean("animal_transport")) add("Перевозка животного")

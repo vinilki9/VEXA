@@ -11,7 +11,9 @@ from app.driver_profile_photo_api import router as driver_profile_photo_router
 from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
+from app.dispatch_driver_api import router as dispatch_driver_router
 from app.dynamic_pricing_api import router as dynamic_pricing_router
+from app.dispatcher_automation_api import get_effective_dispatcher_automation, router as dispatcher_automation_router
 from app.dynamic_pricing_service import calculate_order_dynamic_pricing
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -35,6 +37,7 @@ from app.models import (
     Branch,
     City,
     CityOrderCounter,
+    DynamicPricingApproval,
     DispatcherProfile,
     Order,
     OrderStatusHistory,
@@ -49,6 +52,7 @@ from app.schemas import (
     OrderCreate,
     OrderResponse,
     OrderPricePreviewResponse,
+    OrderPricePreviewPendingResponse,
     TokenResponse,
     TariffCreate,
     TariffUpdate,
@@ -78,7 +82,9 @@ app.include_router(trip_feedback_router)
 app.include_router(driver_profile_photo_router)
 app.include_router(driver_transfer_router)
 app.include_router(dispatch_order_router)
+app.include_router(dispatch_driver_router)
 app.include_router(dynamic_pricing_router)
+app.include_router(dispatcher_automation_router)
 app.include_router(platform_admin_router)
 ORDER_STATUSES = {
     "new": {"cancelled"},
@@ -959,9 +965,15 @@ def create_price_quote_token(
     passenger: User,
     city: City,
     branch: Branch,
-    payload: OrderCreate,
+    payload: OrderCreate | None,
     quote: dict,
+    request_fingerprint: dict | None = None,
 ) -> tuple[str, datetime]:
+    if request_fingerprint is None:
+        if payload is None:
+            raise ValueError("Для ценового предложения необходим отпечаток заказа")
+        request_fingerprint = build_price_quote_fingerprint(payload)
+
     expires_at = datetime.now(timezone.utc) + timedelta(
         minutes=PRICE_QUOTE_TTL_MINUTES
     )
@@ -971,9 +983,7 @@ def create_price_quote_token(
         "token_type": "price_quote",
         "city_id": str(city.id),
         "branch_id": str(branch.id),
-        "request": build_price_quote_fingerprint(
-            payload,
-        ),
+        "request": request_fingerprint,
         "quote": jsonable_encoder(quote),
         "exp": expires_at,
     }
@@ -992,7 +1002,7 @@ def create_price_quote_token(
 
 @app.post(
     "/api/v1/orders/price-preview",
-    response_model=OrderPricePreviewResponse,
+    response_model=OrderPricePreviewResponse | OrderPricePreviewPendingResponse,
 )
 def preview_order_price(
     payload: OrderCreate,
@@ -1266,6 +1276,71 @@ def preview_order_price(
         "price_rub": total_rubles,
     }
 
+    automation_mode = get_effective_dispatcher_automation(
+        db,
+        city.id,
+        branch.id,
+        lock=True,
+    )
+    approval_record = None
+
+    if dynamic_multiplier > Decimal("1.00"):
+        approval_now = datetime.now(timezone.utc)
+        approval_expires_at = approval_now + timedelta(
+            minutes=PRICE_QUOTE_TTL_MINUTES
+        )
+        if automation_mode["enabled"]:
+            approval_metadata = {
+                "status": "approved",
+                "decision_source": "automation",
+                "decided_at": approval_now.isoformat(),
+                "automation_settings_id": (
+                    str(automation_mode["settings_id"])
+                    if automation_mode["settings_id"] else None
+                ),
+            }
+            approval_record = DynamicPricingApproval(
+                passenger_user_id=passenger.id,
+                city_id=city.id,
+                branch_id=branch.id,
+                status="approved",
+                request_fingerprint=build_price_quote_fingerprint(payload),
+                quote=jsonable_encoder(result),
+                decision_source="automation",
+                decided_at=approval_now,
+                created_at=approval_now,
+                expires_at=approval_expires_at,
+            )
+            db.add(approval_record)
+            db.flush()
+            approval_metadata["approval_id"] = str(approval_record.id)
+            result["dynamic_pricing_approval"] = approval_metadata
+            result["dynamic_pricing_breakdown"] = {
+                **(result.get("dynamic_pricing_breakdown") or {}),
+                "approval": approval_metadata,
+            }
+            approval_record.quote = jsonable_encoder(result)
+        else:
+            approval_record = DynamicPricingApproval(
+                passenger_user_id=passenger.id,
+                city_id=city.id,
+                branch_id=branch.id,
+                status="pending",
+                request_fingerprint=build_price_quote_fingerprint(payload),
+                quote=jsonable_encoder(result),
+                created_at=approval_now,
+                expires_at=approval_expires_at,
+            )
+            db.add(approval_record)
+            db.commit()
+            db.refresh(approval_record)
+            return {
+                "status": "pending_approval",
+                "approval_id": approval_record.id,
+                "expires_at": approval_expires_at,
+                "message": "Стоимость рассчитана. Ожидается подтверждение диспетчера.",
+            }
+
     price_quote_token, price_quote_expires_at = (
         create_price_quote_token(
             passenger=passenger,
@@ -1276,6 +1351,12 @@ def preview_order_price(
         )
     )
 
+    if approval_record is not None:
+        approval_record.price_quote_token = price_quote_token
+        approval_record.price_quote_expires_at = price_quote_expires_at
+        db.add(approval_record)
+        db.commit()
+
     result["price_quote_token"] = price_quote_token
     result["price_quote_expires_at"] = price_quote_expires_at
 
@@ -1283,6 +1364,85 @@ def preview_order_price(
     result["price_breakdown"] = build_price_breakdown(result)
 
     return result
+
+
+@app.get("/api/v1/orders/price-preview/approvals/{approval_id}")
+def get_price_preview_approval_status(
+    approval_id: UUID,
+    passenger: User = Depends(get_current_passenger),
+    db: Session = Depends(get_db),
+):
+    approval = db.scalar(
+        select(DynamicPricingApproval)
+        .where(
+            DynamicPricingApproval.id == approval_id,
+            DynamicPricingApproval.passenger_user_id == passenger.id,
+        )
+        .with_for_update()
+    )
+    if approval is None:
+        raise HTTPException(404, "Предложение цены не найдено")
+
+    now = datetime.now(timezone.utc)
+    expires_at = approval.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+
+    if approval.status == "pending" and expires_at <= now:
+        approval.status = "expired"
+        db.commit()
+
+    if approval.status == "pending":
+        return {
+            "status": "pending",
+            "message": "Ожидается решение диспетчера",
+            "expires_at": approval.expires_at,
+        }
+    if approval.status == "rejected":
+        return {
+            "status": "rejected",
+            "message": approval.decision_reason or "Диспетчер отклонил повышающий коэффициент",
+        }
+    if approval.status == "expired":
+        return {
+            "status": "expired",
+            "message": "Срок ожидания подтверждения истёк. Рассчитайте стоимость заново.",
+        }
+    if approval.status != "approved":
+        raise HTTPException(409, "Неизвестный статус согласования")
+
+    if approval.price_quote_token and approval.price_quote_expires_at:
+        token_expiry = approval.price_quote_expires_at
+        if token_expiry.tzinfo is None:
+            token_expiry = token_expiry.replace(tzinfo=timezone.utc)
+        if token_expiry <= now:
+            raise HTTPException(409, "Срок подтверждённой цены истёк. Рассчитайте стоимость заново.")
+        token = approval.price_quote_token
+        token_expires_at = approval.price_quote_expires_at
+    else:
+        city = db.get(City, approval.city_id)
+        branch = db.get(Branch, approval.branch_id)
+        if city is None or branch is None or not city.is_active or not branch.is_active:
+            raise HTTPException(409, "Город или филиал больше не доступен")
+        token, token_expires_at = create_price_quote_token(
+            passenger=passenger,
+            city=city,
+            branch=branch,
+            payload=None,
+            quote=approval.quote,
+            request_fingerprint=approval.request_fingerprint,
+        )
+        approval.price_quote_token = token
+        approval.price_quote_expires_at = token_expires_at
+        db.commit()
+
+    quote = {
+        **approval.quote,
+        "price_quote_token": token,
+        "price_quote_expires_at": token_expires_at,
+    }
+    quote["price_breakdown"] = build_price_breakdown(quote)
+    return {"status": "approved", "quote": quote}
 
 
 @app.post(

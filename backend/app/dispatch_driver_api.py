@@ -17,6 +17,7 @@ from app.models import (
     DriverFinanceTransaction,
     DriverLocation,
     DriverProfile,
+    DriverShift,
     DriverWallet,
     DriverWalletTransaction,
     Order,
@@ -508,6 +509,290 @@ def get_dispatch_finance_summary(
             "Наличные и перевод водителю не являются электронными поступлениями. "
             "Фактические расчёты по картам и СБП требуют интеграции платёжного провайдера."
         ),
+    }
+
+
+
+
+@router.get("/economics/pilot")
+def get_dispatch_pilot_economics(
+    city_code: str = "obolensk",
+    period_days: int = Query(default=30, ge=1, le=90),
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    """Экономика пилота: оборот, комиссия, конверсия заказов и загрузка водителей."""
+    profile = get_dispatcher_profile(db, dispatcher)
+
+    if profile.role == "dispatcher":
+        branch = db.get(Branch, profile.branch_id)
+        if branch is None or not branch.is_active:
+            raise HTTPException(403, "Филиал диспетчера недоступен")
+        city = db.get(City, branch.city_id)
+        if city is None or not city.is_active:
+            raise HTTPException(403, "Город филиала недоступен")
+        branch_id = branch.id
+    else:
+        city = db.scalar(select(City).where(
+            City.code == city_code,
+            City.is_active.is_(True),
+        ))
+        if city is None:
+            raise HTTPException(404, "Город не найден или неактивен")
+        branch_id = None
+
+    period_end = datetime.now(timezone.utc)
+    period_start = period_end - timedelta(days=period_days)
+
+    order_filters = [
+        Order.city_id == city.id,
+        Order.created_at >= period_start,
+        Order.created_at <= period_end,
+    ]
+    finance_filters = [
+        DriverFinanceTransaction.city_id == city.id,
+        DriverFinanceTransaction.created_at >= period_start,
+        DriverFinanceTransaction.created_at <= period_end,
+        DriverFinanceTransaction.transaction_type == "completed_trip",
+    ]
+    driver_filters = [
+        DriverProfile.city_id == city.id,
+        DriverProfile.is_active.is_(True),
+        User.is_active.is_(True),
+    ]
+    if branch_id is not None:
+        order_filters.append(Order.branch_id == branch_id)
+        finance_filters.append(DriverFinanceTransaction.branch_id == branch_id)
+        driver_filters.append(DriverProfile.branch_id == branch_id)
+
+    completed = Order.status == "completed"
+    cancelled = Order.status == "cancelled"
+    no_driver = Order.status == "no_driver_found"
+    finalized = Order.status.in_(("completed", "cancelled", "no_driver_found"))
+
+    order_totals = db.execute(select(
+        func.count(Order.id).label("total_orders"),
+        func.count(Order.id).filter(completed).label("completed_orders"),
+        func.count(Order.id).filter(cancelled).label("cancelled_orders"),
+        func.count(Order.id).filter(no_driver).label("no_driver_found_orders"),
+        func.count(Order.id).filter(finalized).label("finalized_orders"),
+    ).where(*order_filters)).one()
+
+    finance_totals = db.execute(select(
+        func.count(DriverFinanceTransaction.id).label("accounted_completed_trips"),
+        func.coalesce(func.sum(DriverFinanceTransaction.fare_kopecks), 0).label("gross_revenue_kopecks"),
+        func.coalesce(func.sum(DriverFinanceTransaction.commission_kopecks), 0).label("commission_kopecks"),
+    ).where(*finance_filters)).one()
+
+    daily_rows = db.execute(
+        select(
+            func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)).label("day"),
+            func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
+            func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
+            func.count(DriverFinanceTransaction.id).label("trips"),
+        )
+        .where(*finance_filters)
+        .group_by(func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+        .order_by(func.date_trunc("day", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+    ).all()
+
+    hourly_rows = db.execute(
+        select(
+            func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)).label("hour"),
+            func.sum(DriverFinanceTransaction.fare_kopecks).label("revenue_kopecks"),
+            func.sum(DriverFinanceTransaction.commission_kopecks).label("commission_kopecks"),
+            func.count(DriverFinanceTransaction.id).label("trips"),
+        )
+        .where(*finance_filters)
+        .group_by(func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+        .order_by(func.extract("hour", func.timezone("Europe/Moscow", DriverFinanceTransaction.created_at)))
+    ).all()
+
+    shift_filters = [
+        DriverShift.city_id == city.id,
+        DriverShift.started_at <= period_end,
+        (DriverShift.ended_at.is_(None) | (DriverShift.ended_at > period_start)),
+    ]
+    if branch_id is not None:
+        shift_filters.append(DriverShift.branch_id == branch_id)
+
+    shift_rows = db.execute(
+        select(DriverShift, User.username)
+        .join(User, User.id == DriverShift.driver_user_id)
+        .where(*shift_filters)
+        .order_by(DriverShift.started_at)
+    ).all()
+    finance_rows = db.execute(
+        select(DriverFinanceTransaction).where(*finance_filters)
+    ).scalars().all()
+
+    driver_totals = db.execute(select(
+        func.count(DriverProfile.user_id).label("active_drivers"),
+        func.count(DriverProfile.user_id).filter(
+            DriverProfile.is_online.is_(True)
+        ).label("online_drivers"),
+    ).select_from(DriverProfile)
+      .join(User, User.id == DriverProfile.user_id)
+      .where(*driver_filters)).one()
+
+    drivers_with_trips = int(db.scalar(
+        select(func.count(func.distinct(DriverFinanceTransaction.driver_user_id)))
+        .join(DriverProfile, DriverProfile.user_id == DriverFinanceTransaction.driver_user_id)
+        .join(User, User.id == DriverProfile.user_id)
+        .where(
+            *finance_filters,
+            DriverProfile.is_active.is_(True),
+            User.is_active.is_(True),
+            *([DriverProfile.branch_id == branch_id] if branch_id is not None else []),
+        )
+    ) or 0)
+
+    total_orders = int(order_totals.total_orders or 0)
+    completed_orders = int(order_totals.completed_orders or 0)
+    finalized_orders = int(order_totals.finalized_orders or 0)
+    active_drivers = int(driver_totals.active_drivers or 0)
+    accounted_trips = int(finance_totals.accounted_completed_trips or 0)
+    gross_revenue = int(finance_totals.gross_revenue_kopecks or 0)
+    commission = int(finance_totals.commission_kopecks or 0)
+
+    def percent(numerator: int, denominator: int) -> float:
+        return round(numerator * 100.0 / denominator, 1) if denominator else 0.0
+
+    def amount(value: int) -> dict:
+        value = int(value or 0)
+        return {"kopecks": value, "rub": round(value / 100, 2)}
+
+    def utc_aware(value: datetime) -> datetime:
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+    shift_by_driver: dict = {}
+    shift_intervals: dict = {}
+    active_shifts = 0
+    total_shift_seconds = 0
+    for shift, username in shift_rows:
+        started_at = utc_aware(shift.started_at)
+        ended_at = utc_aware(shift.ended_at) if shift.ended_at is not None else period_end
+        overlap_start = max(started_at, period_start)
+        overlap_end = min(ended_at, period_end)
+        seconds = max(0, int((overlap_end - overlap_start).total_seconds()))
+        driver_id = shift.driver_user_id
+        item = shift_by_driver.setdefault(driver_id, {
+            "driver_user_id": str(driver_id),
+            "username": username or "",
+            "shift_count": 0,
+            "hours_worked": 0.0,
+            "trips": 0,
+            "revenue_kopecks": 0,
+            "commission_kopecks": 0,
+        })
+        item["shift_count"] += 1
+        item["hours_worked"] += seconds / 3600
+        total_shift_seconds += seconds
+        if shift.ended_at is None:
+            active_shifts += 1
+        shift_intervals.setdefault(driver_id, []).append((started_at, ended_at, item))
+
+    trips_with_shift = 0
+    for transaction in finance_rows:
+        driver_id = transaction.driver_user_id
+        created_at = utc_aware(transaction.created_at)
+        matched = None
+        for started_at, ended_at, item in shift_intervals.get(driver_id, []):
+            if started_at <= created_at <= ended_at:
+                matched = item
+                break
+        if matched is None:
+            continue
+        matched["trips"] += 1
+        matched["revenue_kopecks"] += int(transaction.fare_kopecks or 0)
+        matched["commission_kopecks"] += int(transaction.commission_kopecks or 0)
+        trips_with_shift += 1
+
+    shift_driver_rows = []
+    total_shift_revenue = 0
+    total_shift_commission = 0
+    for item in shift_by_driver.values():
+        hours = item["hours_worked"]
+        item["hours_worked"] = round(hours, 2)
+        item["revenue_per_hour"] = amount(round(item["revenue_kopecks"] / hours)) if hours else amount(0)
+        item["commission_per_hour"] = amount(round(item["commission_kopecks"] / hours)) if hours else amount(0)
+        item["trips_per_hour"] = round(item["trips"] / hours, 2) if hours else 0.0
+        total_shift_revenue += item["revenue_kopecks"]
+        total_shift_commission += item["commission_kopecks"]
+        shift_driver_rows.append(item)
+    shift_driver_rows.sort(
+        key=lambda item: (item["commission_per_hour"]["kopecks"], item["revenue_kopecks"]),
+        reverse=True,
+    )
+    total_shift_hours = total_shift_seconds / 3600
+
+    return {
+        "city": {"code": city.code, "name": city.name},
+        "branch_id": str(branch_id) if branch_id is not None else None,
+        "period": {
+            "days": period_days,
+            "from": period_start,
+            "to": period_end,
+            "timezone": "Europe/Moscow",
+        },
+        "orders": {
+            "total": total_orders,
+            "completed": completed_orders,
+            "cancelled": int(order_totals.cancelled_orders or 0),
+            "no_driver_found": int(order_totals.no_driver_found_orders or 0),
+            "finalized": finalized_orders,
+            "pending": max(total_orders - finalized_orders, 0),
+        },
+        "completion_rate_percent": percent(completed_orders, finalized_orders),
+        "gross_revenue": amount(gross_revenue),
+        "commission_accrued": amount(commission),
+        "shift_metrics": {
+            "shift_count": sum(item["shift_count"] for item in shift_by_driver.values()),
+            "drivers_with_shifts": len(shift_by_driver),
+            "active_shifts": active_shifts,
+            "total_hours": round(total_shift_hours, 2),
+            "trips_with_shift": trips_with_shift,
+            "trips_without_shift": max(accounted_trips - trips_with_shift, 0),
+            "revenue": amount(total_shift_revenue),
+            "commission": amount(total_shift_commission),
+            "revenue_per_hour": amount(round(total_shift_revenue / total_shift_hours)) if total_shift_hours else amount(0),
+            "commission_per_hour": amount(round(total_shift_commission / total_shift_hours)) if total_shift_hours else amount(0),
+            "trips_per_hour": round(trips_with_shift / total_shift_hours, 2) if total_shift_hours else 0.0,
+            "timezone": "Europe/Moscow",
+        },
+        "driver_shift_performance": shift_driver_rows,
+        "revenue_by_day": [
+            {
+                "date": row.day.date().isoformat() if hasattr(row.day, "date") else str(row.day),
+                "revenue": amount(row.revenue_kopecks),
+                "commission": amount(row.commission_kopecks),
+                "trips": int(row.trips or 0),
+            }
+            for row in daily_rows
+        ],
+        "revenue_by_hour": [
+            {
+                "hour": int(row.hour),
+                "revenue": amount(row.revenue_kopecks),
+                "commission": amount(row.commission_kopecks),
+                "trips": int(row.trips or 0),
+            }
+            for row in hourly_rows
+        ],
+        "accounted_completed_trips": accounted_trips,
+        "drivers": {
+            "active": active_drivers,
+            "online_now": int(driver_totals.online_drivers or 0),
+            "with_completed_trips": drivers_with_trips,
+            "utilization_percent": percent(drivers_with_trips, active_drivers),
+            "trips_per_working_driver": round(accounted_trips / drivers_with_trips, 1) if drivers_with_trips else 0.0,
+        },
+        "metric_notes": {
+            "completion_rate": "Завершённые заказы / закрытые заказы (завершённые, отменённые и без найденного водителя). Ожидающие заказы не входят в знаменатель.",
+            "driver_utilization": "Доля активных водителей, у которых была хотя бы одна завершённая поездка за выбранный период. Это не учёт часов смены.",
+            "gross_revenue": "Оборот по финансовым операциям завершённых поездок; не является чистой прибылью платформы.",
+            "commission": "Начисленная комиссия по финансовым операциям завершённых поездок.",
+        },
     }
 
 

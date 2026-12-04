@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Organizations from "./Organizations";
 import Cities from "./Cities";
 import Orders from "./Orders";
+import ConfigurationAudit from "./ConfigurationAudit";
 
 type AdminUser = {
   username: string;
@@ -11,7 +12,7 @@ type AdminUser = {
 
 const API_BASE = "/api/v1/platform-admin";
 
-type Section = "organizations" | "cities" | "orders" | null;
+type Section = "organizations" | "cities" | "orders" | "configuration" | null;
 
 function App() {
   const [username, setUsername] = useState("");
@@ -194,6 +195,10 @@ function App() {
     return <Orders token={token} onBack={() => setActiveSection(null)} />;
   }
 
+  if (admin && activeSection === "configuration") {
+    return <ConfigurationAudit token={token} onBack={() => setActiveSection(null)} />;
+  }
+
   if (admin) {
     return (
       <main className="admin-screen">
@@ -259,6 +264,12 @@ function App() {
               <span className="module-status">Открыть управление городами →</span>
             </button>
 
+            <button type="button" className="module-card module-card-clickable" onClick={() => setActiveSection("configuration")}>
+              <span className="module-icon">✓</span>
+              <h3>Контроль конфигурации</h3>
+              <p>Проверка настроек по городам и филиалам, журналов изменений и связи с приложениями.</p>
+              <span className="module-status">Открыть аудит →</span>
+            </button>
             <article className="module-card">
               <span className="module-icon">▤</span>
               <h3>Заявки</h3>

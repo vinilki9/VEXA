@@ -22,6 +22,7 @@ from app.dispatch_order_api import (
 )
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import Order, OrderStatusHistory
+from app.dispatcher_automation_api import get_effective_dispatcher_automation
 from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
@@ -107,6 +108,15 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
                     changed_by_user_id=None,
                 ))
                 stats["started"] += 1
+            automation = get_effective_dispatcher_automation(
+                db,
+                order.city_id,
+                order.branch_id,
+            )
+            if not automation["enabled"]:
+                stats["waiting"] += 1
+                continue
+
             deadline_exceeded = (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds
             # Running offer is never cancelled by search timeout alone.
             if deadline_exceeded:
