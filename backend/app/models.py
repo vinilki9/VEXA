@@ -1480,6 +1480,7 @@ class DynamicPricingApproval(Base):
         default="pending",
         nullable=False,
     )
+    # Price-affecting fingerprint only; deliberately excludes passenger PII.
     request_payload: Mapped[dict] = mapped_column(JSON, nullable=False)
     quote: Mapped[dict] = mapped_column(JSON, nullable=False)
     decision_source: Mapped[str | None] = mapped_column(
