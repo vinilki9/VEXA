@@ -11,7 +11,10 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base
 from app.main import create_order, get_price_preview_approval_status, preview_order_price
-from app.dispatcher_automation_api import PriceApprovalDecision, decide_dynamic_pricing_approval
+from app.dispatcher_automation_api import (
+    AutomationModeUpdate, PriceApprovalDecision,
+    decide_dynamic_pricing_approval, update_automation_mode,
+)
 from app.models import (
     Branch, City, DispatcherAutomationSettings, DispatcherProfile,
     DynamicPricingApproval, Order, Tariff, User,
@@ -171,6 +174,49 @@ class TestOrderValidation:
         assert response["quote"]["price_quote_token"]
         assert response["quote"]["dynamic_pricing_approval"]["decision_source"] == "dispatcher"
         assert response["quote"]["dynamic_pricing_breakdown"]["approval"]["decision_source"] == "dispatcher"
+
+    def test_enabling_automation_resolves_pending_quotes_automatically(self):
+        self.db.add(DispatcherAutomationSettings(
+            city_id=self.city.id,
+            branch_id=self.branch.id,
+            enabled=False,
+        ))
+        self.db.commit()
+        with patch("app.main.calculate_order_route_price", return_value=self.route_quote()):
+            with patch("app.main.calculate_order_dynamic_pricing", return_value=self.dynamic_quote("1.25")):
+                pending = preview_order_price(self.payload, passenger=self.passenger, db=self.db)
+
+        dispatcher_user = User(username="chief-automation", is_active=True)
+        self.db.add(dispatcher_user)
+        self.db.flush()
+        self.db.add(DispatcherProfile(
+            user_id=dispatcher_user.id,
+            branch_id=None,
+            role="chief_dispatcher",
+            is_active=True,
+        ))
+        self.db.commit()
+
+        update_automation_mode(
+            payload=AutomationModeUpdate(enabled=True),
+            city_id=self.city.id,
+            branch_id=self.branch.id,
+            dispatcher=dispatcher_user,
+            db=self.db,
+        )
+        approval = self.db.get(DynamicPricingApproval, pending["approval_id"])
+        assert approval.status == "approved"
+        assert approval.decision_source == "automation"
+        assert approval.decided_by_user_id is None
+        assert approval.quote["dynamic_pricing_breakdown"]["approval"]["decision_source"] == "automation"
+
+        response = get_price_preview_approval_status(
+            approval_id=pending["approval_id"],
+            passenger=self.passenger,
+            db=self.db,
+        )
+        assert response["status"] == "approved"
+        assert response["quote"]["price_quote_token"]
 
     def test_inactive_city_is_rejected(self):
         self.city.is_active = False
