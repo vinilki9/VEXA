@@ -244,6 +244,31 @@ def get_automation_mode_history(
     }
 
 
+@router.get("/branches")
+def list_automation_branches(
+    city_id: UUID,
+    dispatcher: User = Depends(get_current_dispatcher),
+    db: Session = Depends(get_db),
+):
+    profile = _profile(db, dispatcher)
+    if profile.role != "chief_dispatcher":
+        raise HTTPException(403, "Список филиалов доступен главному диспетчеру")
+    city = db.get(City, city_id)
+    if city is None or not city.is_active:
+        raise HTTPException(404, "Город не найден или отключён")
+    branches = db.scalars(
+        select(Branch)
+        .where(Branch.city_id == city.id, Branch.is_active.is_(True))
+        .order_by(Branch.name)
+    ).all()
+    return {
+        "items": [
+            {"id": str(branch.id), "name": branch.name}
+            for branch in branches
+        ]
+    }
+
+
 class PriceApprovalDecision(BaseModel):
     decision: str = Field(pattern="^(approve|reject)$")
     reason: str | None = Field(default=None, max_length=500)
