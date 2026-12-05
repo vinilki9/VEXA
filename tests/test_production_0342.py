@@ -20,6 +20,7 @@ def test_ci_builds_before_explicit_manual_production_deploy():
 
     deploy = jobs['deploy-production']
     assert deploy['needs'] == 'ci'
+    assert "github.event_name == 'push'" in deploy['if']
     assert "workflow_dispatch" in deploy['if']
     assert "inputs.deploy_production" in deploy['if']
     assert deploy['environment'] == 'production'
@@ -27,6 +28,8 @@ def test_ci_builds_before_explicit_manual_production_deploy():
     assert any(step.get('name') == 'Download tested Docker images' for step in deploy_steps)
     deploy_run = next(step['run'] for step in deploy_steps if step.get('name') == 'Transfer images and deploy to VPS')
     assert '/opt/vexa-deploy/deploy.sh' in deploy_run
+    assert '/opt/vexa-deploy/backup.sh' in deploy_run or 'test -x /opt/vexa-deploy/backup.sh' in deploy_run
+    assert 'df -Pk /var/lib/docker' in deploy_run
     assert 'docker load -i "$archive"' in deploy_run
     assert 'scp' in deploy_run
     assert 'vexa-deploy' in deploy_run
