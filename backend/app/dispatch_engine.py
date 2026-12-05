@@ -114,7 +114,11 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
                 order.branch_id,
             )
             if not automation["enabled"]:
+                # Manual mode still moves a new order into the dispatcher's
+                # assignable queue. Commit the status transition before the
+                # worker's finally block releases the transaction.
                 stats["waiting"] += 1
+                db.commit()
                 continue
 
             deadline_exceeded = (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds
