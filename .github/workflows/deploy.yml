@@ -192,7 +192,7 @@ jobs:
           ssh -i ~/.ssh/vexa_deploy \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            'test -f /opt/vexa-deploy/enabled && test -x /opt/vexa-deploy/deploy.sh && test -x /opt/vexa-deploy/backup.sh && test -x /opt/vexa-deploy/healthcheck.sh && test -d /opt/vexa-deploy/state && test -f /opt/vexa/.env && test $(df -Pk /var/lib/docker | awk "NR==2 {print \\$4}") -ge 5242880'
+            'test -f /opt/vexa-deploy/enabled && test -x /opt/vexa-deploy/deploy.sh && test -x /opt/vexa-deploy/backup.sh && test -x /opt/vexa-deploy/healthcheck.sh && test -d /opt/vexa-deploy/state && test -f /opt/vexa/.env && test $(df -Pk /var/lib/docker | awk "NR==2 {print \$4}") -ge 5242880'
 
           remote_archive="/tmp/vexa-images-$GITHUB_SHA.tar.gz"
           scp -i ~/.ssh/vexa_deploy \
