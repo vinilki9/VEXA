@@ -20,7 +20,12 @@ def test_ci_builds_before_explicit_manual_production_deploy():
     assert 'Send tested images and deploy' not in labels
 
     deploy = jobs['deploy-production']
-    assert deploy['needs'] == 'ci'
+    assert set(deploy['needs']) == {'ci', 'android-build'}
+    android = jobs['android-build']
+    android_steps = [step.get('run', '') for step in android['steps']]
+    android_commands = '\\n'.join(android_steps)
+    assert 'android/client' in android_commands and ':app:assembleDebug' in android_commands
+    assert 'android/driver' in android_commands and ':app:assembleDebug' in android_commands
     assert "workflow_dispatch" in deploy['if']
     assert "inputs.deploy_production" in deploy['if']
     assert deploy['environment'] == 'production'

@@ -782,7 +782,92 @@ CREATE INDEX ix_dynamic_pricing_change_history_changed_at
 
 
 -- ============================================================
--- 19. DRIVER ORDER OFFERS
+-- 19. DISPATCHER AUTOMATION SETTINGS
+-- Общий режим автоматизации города/филиала.
+-- ============================================================
+
+CREATE TABLE dispatcher_automation_settings (
+    id UUID PRIMARY KEY NOT NULL,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID REFERENCES branches(id) ON DELETE RESTRICT,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uq_dispatcher_automation_city_branch
+        UNIQUE (city_id, branch_id)
+);
+
+CREATE INDEX ix_dispatcher_automation_city_branch
+    ON dispatcher_automation_settings (city_id, branch_id);
+CREATE INDEX ix_dispatcher_automation_settings_city_id
+    ON dispatcher_automation_settings (city_id);
+CREATE INDEX ix_dispatcher_automation_settings_branch_id
+    ON dispatcher_automation_settings (branch_id);
+
+
+-- ============================================================
+-- 20. DISPATCHER AUTOMATION CHANGE HISTORY
+-- ============================================================
+
+CREATE TABLE dispatcher_automation_change_history (
+    id UUID PRIMARY KEY NOT NULL,
+    settings_id UUID NOT NULL
+        REFERENCES dispatcher_automation_settings(id) ON DELETE RESTRICT,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID REFERENCES branches(id) ON DELETE RESTRICT,
+    changed_by_user_id UUID NOT NULL
+        REFERENCES users(id) ON DELETE RESTRICT,
+    action VARCHAR(20) NOT NULL,
+    old_values JSON,
+    new_values JSON NOT NULL,
+    changed_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX ix_dispatcher_automation_history_city_changed
+    ON dispatcher_automation_change_history (city_id, changed_at);
+CREATE INDEX ix_dispatcher_automation_history_settings_changed
+    ON dispatcher_automation_change_history (settings_id, changed_at);
+CREATE INDEX ix_dispatcher_automation_change_history_changed_by_user_id
+    ON dispatcher_automation_change_history (changed_by_user_id);
+CREATE INDEX ix_dispatcher_automation_change_history_changed_at
+    ON dispatcher_automation_change_history (changed_at);
+
+
+-- ============================================================
+-- 21. DYNAMIC PRICING APPROVALS
+-- Решения системы и диспетчера по динамическому коэффициенту.
+-- ============================================================
+
+CREATE TABLE dynamic_pricing_approvals (
+    id UUID PRIMARY KEY NOT NULL,
+    passenger_user_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    request_fingerprint JSON NOT NULL,
+    quote JSON NOT NULL,
+    decision_source VARCHAR(24),
+    decided_by_user_id UUID REFERENCES users(id) ON DELETE RESTRICT,
+    decision_reason TEXT,
+    price_quote_token TEXT,
+    price_quote_expires_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    decided_at TIMESTAMPTZ,
+    CONSTRAINT dynamic_pricing_approval_status_valid
+        CHECK (status IN ('pending', 'approved', 'rejected', 'expired'))
+);
+
+CREATE INDEX ix_dynamic_pricing_approvals_passenger_user_id
+    ON dynamic_pricing_approvals (passenger_user_id);
+CREATE INDEX ix_dynamic_pricing_approvals_scope_status
+    ON dynamic_pricing_approvals (city_id, branch_id, status, expires_at);
+CREATE INDEX ix_dynamic_pricing_approvals_passenger_created
+    ON dynamic_pricing_approvals (passenger_user_id, created_at);
+
+
+-- ============================================================
+-- 22. DRIVER ORDER OFFERS
 -- История предложений заказов водителям.
 -- ============================================================
 

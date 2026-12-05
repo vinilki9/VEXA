@@ -68,6 +68,14 @@ object PassengerOrderRepository {
         return JSONObject(response)
     }
 
+    suspend fun getPricePreviewApprovalStatus(
+        approvalId: String
+    ): JSONObject {
+        return JSONObject(
+            ApiClient.getPricePreviewApprovalStatus(approvalId)
+        )
+    }
+
     /**
      * Создать заказ пассажира через API VEXA.
      *

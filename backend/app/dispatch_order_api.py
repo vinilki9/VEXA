@@ -25,6 +25,7 @@ from app.models import (
 )
 from app.trip_feedback import TripFeedback, feedback_data, support_timestamp
 from app.security import get_current_dispatcher
+from app.dispatcher_automation_api import get_effective_dispatcher_automation
 
 
 router = APIRouter(
@@ -731,6 +732,25 @@ def create_next_driver_offer(
             "К заказу уже назначен водитель",
         )
 
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        # Preserve any expired-offer transition, but do not start another wave.
+        db.commit()
+        return {
+            "success": True,
+            "offered": False,
+            "assigned": False,
+            "automation_enabled": False,
+            "message": "Автоматизация отключена. Требуется ручное назначение водителя.",
+            "order_id": str(order.id),
+            "public_number": order.public_number,
+            "status": order.status,
+        }
+
     previous_offers = db.scalars(
         select(DriverOrderOffer.driver_user_id).where(
             DriverOrderOffer.order_id == order.id,
@@ -1026,6 +1046,14 @@ def list_available_drivers_for_order(
         )
 
     busy_driver_ids = get_busy_driver_ids(db)
+    pending_offer_driver_ids = set(
+        db.scalars(
+            select(DriverOrderOffer.driver_user_id).where(
+                DriverOrderOffer.status == "pending",
+                DriverOrderOffer.expires_at > datetime.now(timezone.utc),
+            )
+        ).all()
+    )
 
     driver_profiles = db.scalars(
         select(DriverProfile).where(
@@ -1041,7 +1069,7 @@ def list_available_drivers_for_order(
     for driver_profile in driver_profiles:
         driver_id = driver_profile.user_id
 
-        if driver_id in busy_driver_ids:
+        if driver_id in busy_driver_ids or driver_id in pending_offer_driver_ids:
             continue
 
         driver_user = db.get(
@@ -1208,6 +1236,19 @@ def assign_order_to_driver(
             "У водителя уже есть активный заказ",
         )
 
+    pending_offer = db.scalar(
+        select(DriverOrderOffer.id).where(
+            DriverOrderOffer.driver_user_id == payload.driver_user_id,
+            DriverOrderOffer.status == "pending",
+            DriverOrderOffer.expires_at > datetime.now(timezone.utc),
+        ).limit(1)
+    )
+    if pending_offer is not None:
+        raise HTTPException(
+            409,
+            "Водитель уже рассматривает другое предложение",
+        )
+
     return save_driver_assignment(
         db=db,
         order=order,
@@ -1242,6 +1283,17 @@ def auto_assign_order(
         )
 
     ensure_order_access(profile, order)
+
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        raise HTTPException(
+            409,
+            "Автоматизация отключена. Назначьте водителя вручную.",
+        )
 
     validate_order_for_assignment(
         db,
@@ -1304,6 +1356,26 @@ def accept_order_and_assign_driver(
     except Exception:
         db.rollback()
         raise
+
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+    )
+    if not automation["enabled"]:
+        return {
+            "success": True,
+            "accepted": True,
+            "offered": False,
+            "assigned": False,
+            "automation_enabled": False,
+            "message": "Заказ принят. Автоматизация отключена — назначьте водителя вручную.",
+            "order_id": str(order.id),
+            "public_number": order.public_number,
+            "status": "accepted",
+            "driver_user_id": None,
+            "vehicle_id": None,
+        }
 
     try:
         assignment_result = auto_assign_order(

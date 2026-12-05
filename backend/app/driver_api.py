@@ -329,6 +329,9 @@ def driver_order_response(
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        "dynamic_pricing_multiplier": str(getattr(order, "dynamic_pricing_multiplier", None) or "1"),
+        "fare_dynamic_adjustment_kopecks": int(getattr(order, "fare_dynamic_adjustment_kopecks", 0) or 0),
+        "dynamic_pricing_breakdown": getattr(order, "dynamic_pricing_breakdown", None) or {},
         "cargo": (
             {
                 "vehicle": order.cargo_vehicle,

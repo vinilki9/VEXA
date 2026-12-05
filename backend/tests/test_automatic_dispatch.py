@@ -20,7 +20,7 @@ from app.wallet_service import record_verified_electronic_payment
 from app.driver_order_offer_models import DriverOrderOffer
 from app.legal_dispatch_models import LegalDispatchVerification
 from app.models import (City, Branch, DriverProfile, DriverLocation, Order,
-                        OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWallet, DriverWalletTransaction)
+                        OrderStatusHistory, User, Vehicle, DriverFinanceTransaction, DriverWallet, DriverWalletTransaction, DispatcherAutomationSettings)
 
 
 @pytest.fixture
@@ -197,6 +197,29 @@ def test_wait_for_driver_then_offer_when_one_comes_online(state):
     second = process_automatic_dispatch(db)
     assert second["offered"] == 1
     assert len(offers(db, order)) == 1
+
+
+def test_manual_mode_keeps_new_order_assignable_without_driver_offers(state):
+    db, city, branch, passenger = state
+    db.add(DispatcherAutomationSettings(
+        city_id=city.id,
+        branch_id=None,
+        enabled=False,
+    ))
+    db.commit()
+    order = make_order(db, city, branch, passenger)
+
+    stats = process_automatic_dispatch(db)
+    db.refresh(order)
+
+    assert stats["started"] == 1
+    assert stats["waiting"] == 1
+    assert order.status == "accepted"
+    assert offers(db, order) == []
+    transitions = db.scalars(
+        select(OrderStatusHistory).where(OrderStatusHistory.order_id == order.id)
+    ).all()
+    assert [(item.old_status, item.new_status) for item in transitions] == [("new", "accepted")]
 
 
 def test_cancelled_order_never_gets_new_offer(state):
