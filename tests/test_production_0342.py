@@ -23,6 +23,7 @@ def test_ci_builds_before_explicit_manual_production_deploy():
     assert "github.event_name == 'push'" in deploy['if']
     assert "workflow_dispatch" in deploy['if']
     assert "inputs.deploy_production" in deploy['if']
+    assert "github.event_name == 'pull_request'" not in deploy['if']
     assert deploy['environment'] == 'production'
     deploy_steps = deploy['steps']
     assert any(step.get('name') == 'Download tested Docker images' for step in deploy_steps)
