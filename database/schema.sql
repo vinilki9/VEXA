@@ -26,6 +26,7 @@ CREATE TABLE cities (
     id UUID PRIMARY KEY NOT NULL,
     code VARCHAR(80) NOT NULL,
     name VARCHAR(120) NOT NULL,
+    timezone VARCHAR(64) NOT NULL DEFAULT 'Europe/Moscow',
     is_active BOOLEAN NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT cities_code_key UNIQUE (code)
@@ -782,7 +783,121 @@ CREATE INDEX ix_dynamic_pricing_change_history_changed_at
 
 
 -- ============================================================
--- 19. DRIVER ORDER OFFERS
+-- 19. DISPATCHER AUTOMATION SETTINGS
+-- Общий режим автоматизации города/филиала.
+-- ============================================================
+
+CREATE TABLE dispatcher_automation_settings (
+    id UUID PRIMARY KEY NOT NULL,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID REFERENCES branches(id) ON DELETE RESTRICT,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    shadow_mode BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uq_dispatcher_automation_city_branch
+        UNIQUE (city_id, branch_id)
+);
+
+CREATE INDEX ix_dispatcher_automation_city_branch
+    ON dispatcher_automation_settings (city_id, branch_id);
+CREATE INDEX ix_dispatcher_automation_settings_city_id
+    ON dispatcher_automation_settings (city_id);
+CREATE INDEX ix_dispatcher_automation_settings_branch_id
+    ON dispatcher_automation_settings (branch_id);
+
+
+-- ============================================================
+-- 20. DISPATCHER AUTOMATION CHANGE HISTORY
+-- ============================================================
+
+CREATE TABLE dispatcher_automation_change_history (
+    id UUID PRIMARY KEY NOT NULL,
+    settings_id UUID NOT NULL
+        REFERENCES dispatcher_automation_settings(id) ON DELETE RESTRICT,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID REFERENCES branches(id) ON DELETE RESTRICT,
+    changed_by_user_id UUID NOT NULL
+        REFERENCES users(id) ON DELETE RESTRICT,
+    action VARCHAR(20) NOT NULL,
+    old_values JSON,
+    new_values JSON NOT NULL,
+    changed_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX ix_dispatcher_automation_history_city_changed
+    ON dispatcher_automation_change_history (city_id, changed_at);
+CREATE INDEX ix_dispatcher_automation_history_settings_changed
+    ON dispatcher_automation_change_history (settings_id, changed_at);
+CREATE INDEX ix_dispatcher_automation_change_history_changed_by_user_id
+    ON dispatcher_automation_change_history (changed_by_user_id);
+CREATE INDEX ix_dispatcher_automation_change_history_changed_at
+    ON dispatcher_automation_change_history (changed_at);
+
+
+-- ============================================================
+-- 21. DYNAMIC PRICING APPROVALS
+-- Решения системы и диспетчера по динамическому коэффициенту.
+-- ============================================================
+
+CREATE TABLE dynamic_pricing_approvals (
+    id UUID PRIMARY KEY NOT NULL,
+    passenger_user_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+    branch_id UUID NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    request_fingerprint JSON NOT NULL,
+    quote JSON NOT NULL,
+    decision_source VARCHAR(24),
+    decided_by_user_id UUID REFERENCES users(id) ON DELETE RESTRICT,
+    decision_reason TEXT,
+    price_quote_token TEXT,
+    price_quote_expires_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    decided_at TIMESTAMPTZ,
+    CONSTRAINT dynamic_pricing_approval_status_valid
+        CHECK (status IN ('pending', 'approved', 'rejected', 'expired'))
+);
+
+CREATE INDEX ix_dynamic_pricing_approvals_passenger_user_id
+    ON dynamic_pricing_approvals (passenger_user_id);
+CREATE INDEX ix_dynamic_pricing_approvals_scope_status
+    ON dynamic_pricing_approvals (city_id, branch_id, status, expires_at);
+CREATE INDEX ix_dynamic_pricing_approvals_passenger_created
+    ON dynamic_pricing_approvals (passenger_user_id, created_at);
+
+
+-- ============================================================
+-- 22. DISPATCH SHADOW ASSIGNMENTS
+-- Предполагаемый кандидат без реального предложения водителю.
+-- ============================================================
+
+CREATE TABLE dispatch_shadow_decisions (
+    id UUID PRIMARY KEY NOT NULL,
+    order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+    branch_id UUID REFERENCES branches(id) ON DELETE SET NULL,
+    candidate_driver_user_id UUID REFERENCES driver_profiles(user_id) ON DELETE SET NULL,
+    candidate_vehicle_id UUID REFERENCES vehicles(id) ON DELETE SET NULL,
+    distance_meters INTEGER,
+    candidate_count INTEGER NOT NULL DEFAULT 0,
+    status VARCHAR(24) NOT NULL,
+    reason TEXT,
+    evaluated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uq_dispatch_shadow_decisions_order UNIQUE (order_id)
+);
+
+CREATE INDEX ix_dispatch_shadow_decisions_scope_evaluated
+    ON dispatch_shadow_decisions (city_id, branch_id, evaluated_at);
+CREATE INDEX ix_dispatch_shadow_decisions_city_id
+    ON dispatch_shadow_decisions (city_id);
+CREATE INDEX ix_dispatch_shadow_decisions_branch_id
+    ON dispatch_shadow_decisions (branch_id);
+
+
+-- ============================================================
+-- 23. DRIVER ORDER OFFERS
 -- История предложений заказов водителям.
 -- ============================================================
 
@@ -848,5 +963,40 @@ CREATE INDEX ix_driver_order_offers_status_expires
 -- ============================================================
 -- END OF VEXA DATABASE SCHEMA
 -- ============================================================
+
+
+-- ============================================================
+-- 24. HOURLY DEMAND FORECAST SNAPSHOTS
+-- Прогноз спроса и доступности водителей; только аналитика.
+-- ============================================================
+
+CREATE TABLE demand_forecast_snapshots (
+    id UUID PRIMARY KEY NOT NULL,
+    city_id UUID NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+    branch_id UUID REFERENCES branches(id) ON DELETE CASCADE,
+    target_hour TIMESTAMPTZ NOT NULL,
+    generated_at TIMESTAMPTZ NOT NULL,
+    forecast_orders NUMERIC(10, 2) NOT NULL CHECK (forecast_orders >= 0),
+    forecast_drivers_needed INTEGER NOT NULL CHECK (forecast_drivers_needed >= 0),
+    forecast_drivers_available NUMERIC(10, 2) NOT NULL CHECK (forecast_drivers_available >= 0),
+    forecast_shortage INTEGER NOT NULL CHECK (forecast_shortage >= 0),
+    sample_days INTEGER NOT NULL CHECK (sample_days >= 0),
+    sampled_orders INTEGER NOT NULL CHECK (sampled_orders >= 0),
+    confidence VARCHAR(16) NOT NULL,
+    service_minutes NUMERIC(8, 2) NOT NULL,
+    service_time_source VARCHAR(32) NOT NULL,
+    model_version VARCHAR(64) NOT NULL,
+    actual_orders INTEGER,
+    actual_drivers_available INTEGER,
+    evaluated_at TIMESTAMPTZ
+);
+
+CREATE INDEX ix_demand_forecast_scope_target
+    ON demand_forecast_snapshots (city_id, branch_id, target_hour);
+CREATE INDEX ix_demand_forecast_scope_generated
+    ON demand_forecast_snapshots (city_id, branch_id, generated_at);
+CREATE INDEX ix_demand_forecast_pending_evaluation
+    ON demand_forecast_snapshots (target_hour, evaluated_at);
+
 
 COMMIT;

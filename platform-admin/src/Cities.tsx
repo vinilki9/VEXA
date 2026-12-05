@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 
 const API_BASE = "/api/v1/platform-admin";
 
@@ -8,6 +8,7 @@ type City = {
   name: string;
   code: string;
   is_active: boolean;
+  timezone: string;
   created_at?: string;
 };
 
@@ -20,6 +21,27 @@ type Props = {
   token: string;
   onBack?: () => void;
 };
+
+const TIMEZONES = [
+  ["Europe/Kaliningrad", "Калининград"],
+  ["Europe/Moscow", "Москва"],
+  ["Europe/Samara", "Самара"],
+  ["Europe/Saratov", "Саратов"],
+  ["Asia/Yekaterinburg", "Екатеринбург"],
+  ["Asia/Omsk", "Омск"],
+  ["Asia/Novosibirsk", "Новосибирск"],
+  ["Asia/Barnaul", "Барнаул"],
+  ["Asia/Krasnoyarsk", "Красноярск"],
+  ["Asia/Irkutsk", "Иркутск"],
+  ["Asia/Chita", "Чита"],
+  ["Asia/Yakutsk", "Якутск"],
+  ["Asia/Vladivostok", "Владивосток"],
+  ["Asia/Sakhalin", "Сахалин"],
+  ["Asia/Magadan", "Магадан"],
+  ["Asia/Srednekolymsk", "Среднеколымск"],
+  ["Asia/Kamchatka", "Камчатка"],
+  ["Asia/Anadyr", "Анадырь"],
+] as const;
 
 function getApiError(data: unknown): string {
   if (!data || typeof data !== "object") {
@@ -65,10 +87,13 @@ export default function Cities({ token, onBack }: Props) {
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [timezone, setTimezone] = useState("Europe/Moscow");
 
   const [editingId, setEditingId] = useState("");
   const [editName, setEditName] = useState("");
   const [editCode, setEditCode] = useState("");
+  const [editTimezone, setEditTimezone] = useState("Europe/Moscow");
+  const touchStartY = useRef<number | null>(null);
 
   async function apiRequest<T>(
     path: string,
@@ -150,11 +175,13 @@ export default function Cities({ token, onBack }: Props) {
         body: JSON.stringify({
           name: cleanName,
           code: cleanCode,
+          timezone,
         }),
       });
 
       setName("");
       setCode("");
+      setTimezone("Europe/Moscow");
       setSuccess("Город успешно создан.");
 
       await loadCities();
@@ -173,6 +200,7 @@ export default function Cities({ token, onBack }: Props) {
     setEditingId(city.id);
     setEditName(city.name);
     setEditCode(city.code);
+    setEditTimezone(city.timezone || "Europe/Moscow");
     setError("");
     setSuccess("");
   }
@@ -181,6 +209,7 @@ export default function Cities({ token, onBack }: Props) {
     setEditingId("");
     setEditName("");
     setEditCode("");
+    setEditTimezone("Europe/Moscow");
   }
 
   async function handleUpdate(
@@ -217,6 +246,7 @@ export default function Cities({ token, onBack }: Props) {
           body: JSON.stringify({
             name: cleanName,
             code: cleanCode,
+            timezone: editTimezone,
           }),
         },
       );
@@ -237,6 +267,19 @@ export default function Cities({ token, onBack }: Props) {
       );
     } finally {
       setActionId("");
+    }
+  }
+
+  function onTouchStart(event: TouchEvent<HTMLElement>) {
+    touchStartY.current = event.touches[0]?.clientY ?? null;
+  }
+
+  function onTouchEnd(event: TouchEvent<HTMLElement>) {
+    const start = touchStartY.current;
+    const end = event.changedTouches[0]?.clientY;
+    touchStartY.current = null;
+    if (start !== null && end !== undefined && end - start > 64 && window.scrollY <= 4) {
+      void loadCities();
     }
   }
 
@@ -289,7 +332,7 @@ export default function Cities({ token, onBack }: Props) {
   }
 
   return (
-    <section className="org-page">
+    <section className="org-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="org-header">
         <div>
           <h1>Города и населённые пункты</h1>
@@ -297,15 +340,7 @@ export default function Cities({ token, onBack }: Props) {
         </div>
 
         <div className="org-header-actions">
-          <button
-            type="button"
-            className="org-button org-button-secondary"
-            onClick={() => void loadCities()}
-            disabled={loading}
-          >
-            {loading ? "Загрузка..." : "Обновить"}
-          </button>
-
+          <span className="org-form-hint">Потяните вниз для обновления</span>
           {onBack && (
             <button
               type="button"
@@ -364,9 +399,15 @@ export default function Cities({ token, onBack }: Props) {
             />
           </label>
 
+          <label>
+            Часовой пояс
+            <select value={timezone} onChange={(event) => setTimezone(event.target.value)} disabled={saving}>
+              {TIMEZONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+
           <div className="org-form-hint">
-            Используйте латинские буквы, цифры и дефисы.
-            Код должен быть уникальным.
+            Код должен быть уникальным. Часовой пояс используется для расписаний и прогноза спроса.
           </div>
 
           <button
@@ -432,6 +473,13 @@ export default function Cities({ token, onBack }: Props) {
                           maxLength={80}
                           required
                         />
+                      </label>
+
+                      <label>
+                        Часовой пояс
+                        <select value={editTimezone} onChange={(event) => setEditTimezone(event.target.value)} disabled={actionId === city.id}>
+                          {TIMEZONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        </select>
                       </label>
 
                       <div className="org-header-actions">

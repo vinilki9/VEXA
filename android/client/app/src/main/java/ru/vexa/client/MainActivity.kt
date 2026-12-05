@@ -397,6 +397,10 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
   mutableStateOf<String?>(null)
  }
 
+ var priceApprovalWaiting by remember {
+  mutableStateOf(false)
+ }
+
  var priceQuoteSecondsRemaining by remember {
   mutableIntStateOf(0)
  }
@@ -1047,6 +1051,21 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
       }
      }
 
+     if (priceApprovalWaiting) {
+      Surface(
+       modifier = Modifier.fillMaxWidth(),
+       shape = RoundedCornerShape(12.dp),
+       color = Teal.copy(alpha = 0.10f)
+      ) {
+       Text(
+        "Ожидаем подтверждения диспетчера. Цена пока не зафиксирована.",
+        modifier = Modifier.padding(12.dp),
+        color = Ink,
+        fontSize = 12.sp
+       )
+      }
+     }
+
      // Здесь отображается карточка предварительного расчёта.
      // Пассажиру показываем только итоговую стоимость поездки.
      if (
@@ -1113,6 +1132,36 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
           },
           fontSize = 12.sp
          )
+
+         val dynamicMultiplier = preview.optString("dynamic_pricing_multiplier", "1")
+         val dynamicAdjustment = preview.optLong("fare_dynamic_adjustment_kopecks", 0L)
+         val dynamicBreakdown = preview.optJSONObject("dynamic_pricing_breakdown")
+         val dynamicApproval = dynamicBreakdown?.optJSONObject("approval")
+         val dynamicReasons = dynamicBreakdown?.optJSONArray("reasons")
+         val multiplierValue = dynamicMultiplier.toBigDecimalOrNull()
+         if (multiplierValue != null && multiplierValue > java.math.BigDecimal.ONE) {
+          Text(
+           "Повышающий коэффициент: ×$dynamicMultiplier",
+           color = Teal,
+           fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+           fontSize = 13.sp
+          )
+          if (dynamicAdjustment > 0L) {
+           val surcharge = java.math.BigDecimal.valueOf(dynamicAdjustment, 2)
+            .stripTrailingZeros().toPlainString().replace('.', ',')
+           Text("Доплата по коэффициенту: $surcharge ₽", color = secondaryText, fontSize = 12.sp)
+          }
+          when (dynamicApproval?.optString("decision_source")) {
+           "automation" -> Text("Коэффициент подтверждён автоматизацией", color = secondaryText, fontSize = 11.sp)
+           "dispatcher" -> Text("Коэффициент подтверждён диспетчером", color = secondaryText, fontSize = 11.sp)
+          }
+          if (dynamicReasons != null) {
+           for (index in 0 until dynamicReasons.length()) {
+            val reason = dynamicReasons.optString(index).takeIf { it.isNotBlank() }
+            if (reason != null) Text("• $reason", color = secondaryText, fontSize = 11.sp)
+           }
+          }
+         }
 
          Text(
           "После подтверждения заказа стоимость фиксируется.",
@@ -1217,7 +1266,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
        coroutineScope.launch {
         try {
          if (!hasCurrentPreview) {
-          val preview =
+          var preview =
            PassengerOrderRepository.previewOrderPrice(
             tariffLabel = tariff,
             customerName = customerName.trim(),
@@ -1236,6 +1285,37 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
             pickupComment = pickupComment
            )
 
+          if (preview.optString("status") == "pending_approval") {
+           val approvalId = preview.optString("approval_id")
+           if (approvalId.isBlank()) {
+            throw IllegalStateException("Сервер не вернул номер согласования цены")
+           }
+           priceApprovalWaiting = true
+           val deadline = System.currentTimeMillis() + 120_000L
+           var approvedQuote: JSONObject? = null
+           while (System.currentTimeMillis() < deadline) {
+            delay(2000)
+            val approvalStatus =
+             PassengerOrderRepository.getPricePreviewApprovalStatus(approvalId)
+            when (approvalStatus.optString("status")) {
+             "approved" -> {
+              approvedQuote = approvalStatus.optJSONObject("quote")
+              break
+             }
+             "rejected" -> throw IllegalStateException(
+              approvalStatus.optString("message", "Диспетчер отклонил повышающий коэффициент")
+             )
+             "expired" -> throw IllegalStateException(
+              approvalStatus.optString("message", "Срок ожидания подтверждения истёк")
+             )
+            }
+           }
+           preview = approvedQuote ?: throw IllegalStateException(
+            "Диспетчер ещё не подтвердил коэффициент. Попробуйте рассчитать стоимость заново."
+           )
+          }
+
+          priceApprovalWaiting = false
           pricePreview = preview
           pricePreviewSignature = requestSignature
 
@@ -1322,6 +1402,7 @@ fun ClientScreen(onOpenSettings: () -> Unit, defaultPayment: String, settingsRev
           orderError = errorMessage
          }
         } finally {
+         priceApprovalWaiting = false
          orderSubmitting = false
         }
        }

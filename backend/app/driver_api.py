@@ -10,6 +10,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dispatcher_automation_api import get_effective_dispatcher_automation
 from app.config import settings
 from app.wallet_service import credit_confirmed_trip, get_locked_wallet
 from app.legal_dispatch_gate import legal_eligibility
@@ -329,6 +330,9 @@ def driver_order_response(
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        "dynamic_pricing_multiplier": str(getattr(order, "dynamic_pricing_multiplier", None) or "1"),
+        "fare_dynamic_adjustment_kopecks": int(getattr(order, "fare_dynamic_adjustment_kopecks", 0) or 0),
+        "dynamic_pricing_breakdown": getattr(order, "dynamic_pricing_breakdown", None) or {},
         "cargo": (
             {
                 "vehicle": order.cargo_vehicle,
@@ -1093,10 +1097,40 @@ def _advance_after_driver_offer(
             "message": "Заказ больше не ожидает назначения водителя",
         }
 
-    # Automatic search is bounded, including the fast rejection path.
-    from app.dispatch_engine import mark_no_driver_found
+    # Serialize the fast rejection path with city/branch automation changes.
+    from app.dispatch_engine import evaluate_shadow_assignment, mark_no_driver_found
     from app.config import settings
     now = datetime.now(timezone.utc)
+    automation = get_effective_dispatcher_automation(
+        db,
+        order.city_id,
+        order.branch_id,
+        lock=True,
+    )
+    if not automation["enabled"]:
+        db.commit()
+        return {
+            "success": True,
+            "offered": False,
+            "search_in_progress": False,
+            "automation_enabled": False,
+            "message": "Автоматизация отключена. Требуется ручное назначение водителя.",
+        }
+    if automation.get("shadow_mode", False):
+        result = evaluate_shadow_assignment(db, order, now)
+        db.commit()
+        return {
+            "success": True,
+            "offered": False,
+            "assigned": False,
+            "shadow_mode": True,
+            "candidate_found": result["candidate_found"],
+            "candidate_count": result["candidate_count"],
+            "order_id": str(order.id),
+            "message": "Тестовый режим: кандидат рассчитан, предложение водителю не отправлено.",
+        }
+
+    # Automatic search is bounded, including the fast rejection path.
     created_at = normalize_datetime(order.created_at)
     if (now - created_at).total_seconds() >= settings.dispatch_search_timeout_seconds:
         if mark_no_driver_found(db, order, now):
