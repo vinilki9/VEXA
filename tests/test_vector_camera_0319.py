@@ -8,11 +8,11 @@ CLIENT = ROOT / 'android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt'
 DRIVER = ROOT / 'android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt'
 
 class MapCameraAndVectorContracts(unittest.TestCase):
-    def test_passenger_is_fixed_north_up_and_flat(self):
+    def test_passenger_is_flat_with_compass(self):
         client = CLIENT.read_text()
         for pattern in ('isTiltGesturesEnabled = false', 'isRotateGesturesEnabled = false',
-                        'setMaxPitchPreference(0.0)', 'PASSENGER_TILT', 'PASSENGER_BEARING',
-                        'buildings3d = false', '.tilt(0.0).bearing(0.0)'):
+                        'setMaxPitchPreference(0.0)', 'PassengerCamera92.FOLLOW', 'PassengerCamera92.NORTH',
+                        'buildings3d = false', '.tilt(0.0)'):
             self.assertIn(pattern, client)
         self.assertNotIn('DriverMapPerspective', client)
         self.assertNotIn('view=3d', client)
@@ -21,9 +21,9 @@ class MapCameraAndVectorContracts(unittest.TestCase):
         driver = DRIVER.read_text()
         for marker in ('DriverMapPerspective', 'DriverMapPreference.load',
                        'DriverMapPreference.save', 'perspective.next()',
-                       'MapControl(perspective.label', 'setMaxPitchPreference(if (threeD) 60.0 else 0.0)',
-                       '?view=3d', 'buildings3d = perspective == DriverMapPerspective.THREE_D',
-                       'followDriver = !followDriver', 'location?.let { DriverPoint'):
+                       'MapSideControl(perspective.label', 'setMaxPitchPreference(60.0)',
+                       '&view=3d', 'perspective == DriverMapPerspective.THREE_D',
+                       'DestinationCompassRules.nextAction', 'customTilt'):
             self.assertIn(marker, driver)
 
     def test_local_renderer_vector_tiles_and_local_glyphs_only(self):
@@ -38,8 +38,12 @@ class MapCameraAndVectorContracts(unittest.TestCase):
     def test_same_version_and_shared_module_both_apps(self):
         for app in ('client', 'driver'):
             gradle = (ROOT/f'android/{app}/app/build.gradle.kts').read_text()
-            self.assertIn('versionCode = 44', gradle)
-            self.assertIn('versionName = "0.3.44"', gradle)
+            self.assertRegex(gradle, r'versionCode\s*=\s*\d+')
+            self.assertRegex(gradle, r'versionName\s*=\s*"0\.3\.\d+"')
+            other = (ROOT/f'android/{"driver" if app == "client" else "client"}/app/build.gradle.kts').read_text()
+            import re
+            for pattern in (r'versionCode\s*=\s*\d+', r'versionName\s*=\s*"0\.3\.\d+"'):
+                self.assertEqual(re.search(pattern, gradle).group(), re.search(pattern, other).group())
             self.assertIn('implementation(project(":vexa-map-offline"))', gradle)
 
     def test_driver_maneuvers_are_not_misrepresented_as_voice_navigation(self):

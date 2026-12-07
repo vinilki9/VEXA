@@ -48,12 +48,13 @@ class DriverSettingsMoneyContract(unittest.TestCase):
         self.assertIn('DriverSettingsScreen(', self.main)
         self.assertIn('onValueChange = ::updatePreferences', self.main)
         self.assertIn('DriverPreferences.save(context, next)', self.main)
-        self.assertIn('"Настройки водителя"', self.settings)
+        self.assertIn('"Профиль и аккаунт"', self.settings)
 
     def test_offer_notification_is_deduplicated_by_id(self):
         alerts = (SRC / "DriverOfferAlerts.kt").read_text(encoding="utf-8")
-        self.assertIn('DriverOfferAlertPolicy.newOfferId(', alerts)
-        self.assertIn('DriverOfferAlerts.onPoll(this@DriverLocationService, response)', self.service)
+        self.assertIn('seen.mark(id, deadline, now)', alerts)
+        self.assertIn('DriverApiClient.isOfferPollCurrent(stamp)', alerts)
+        self.assertIn('DriverOfferAlerts.onPoll(this@DriverLocationService, response, stamp)', self.service)
 
 
 if __name__ == '__main__':

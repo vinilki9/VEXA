@@ -17,16 +17,16 @@ class AdditionalFeaturesContracts(unittest.TestCase):
 
     def test_mobile_history_uses_existing_authenticated_api(self):
         api = (CLIENT / "ApiClient.kt").read_text()
-        self.assertIn('suspend fun getPassengerOrders()', api)
+        self.assertIn('suspend fun getPassengerOrders(', api)
         self.assertIn('header("Authorization", "Bearer $token")', api)
         history = (CLIENT / "VexaTripHistoryDialog.kt").read_text()
-        self.assertIn("JSONArray(ApiClient.getPassengerOrders())", history)
+        self.assertIn("JSONArray(ApiClient.getPassengerOrders(51, page * 50, supportOnly))", history)
 
     def test_history_handles_auth_and_network_error(self):
         history = (CLIENT / "VexaTripHistoryDialog.kt").read_text()
-        self.assertIn('error.statusCode == 401', history)
-        self.assertIn('error.statusCode == 403', history)
-        self.assertIn('"Обновить"', history)
+        self.assertIn('error.statusCode in setOf(401, 403)', history)
+        self.assertIn('Обновить поездки', history)
+        self.assertIn('requestToken != ApiClient.getAccessToken()', history)
         self.assertIn('orders = emptyList()', history)
 
     def test_repeat_trip_uses_validated_coordinates_and_never_creates_order(self):

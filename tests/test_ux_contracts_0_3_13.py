@@ -46,18 +46,17 @@ class UXContracts(unittest.TestCase):
 
     def test_driver_first_screen_prioritizes_offer_and_map(self):
         s = self.read(DRIVER/'MainActivity.kt')
-        self.assertLess(s.index('if (currentOffer != null && online) {\n      item {'),
-                        s.index('DriverHomeMapCard('))
-        self.assertLess(s.index('DriverHomeMapCard('),
-                        s.index('text = "Финансы",'))
+        self.assertIn('if (mainTab == 2)', s)
+        self.assertLess(s.index('DriverHomeMapCard('), s.index('if (currentOffer != null && online) {', s.index('DriverHomeMapCard(')))
+        self.assertIn('DriverShiftScreen(', s)
 
     def test_driver_break_is_real_offline_request_and_guarded(self):
         s = self.read(DRIVER/'MainActivity.kt')
-        self.assertIn('changeOnlineStatus(false, startBreak = true)',s)
+        self.assertIn('changeOnlineStatus(false, true)',s)
         self.assertIn('DriverDutyRules.canStartBreak(',s)
         self.assertIn('DriverLocationService.stop(context)',s)
         self.assertIn('setOnline(value)', s)
-        self.assertIn('!online || canBreak', s)
+        self.assertIn('!online || canBreak', self.read(DRIVER/'DriverShiftScreen.kt'))
 
     def test_no_new_gis_dependency(self):
         for app in ('client','driver'):

@@ -11,10 +11,10 @@ PREFS = (SRC / "VexaClientPreferences.kt").read_text(encoding="utf-8")
 GRADLE = (ROOT / "android/client/app/build.gradle.kts").read_text(encoding="utf-8")
 
 
-def test_three_dots_in_upper_right_open_settings():
-    assert "Icons.Default.MoreVert" in MAIN
+def test_gear_in_upper_right_opens_settings():
+    assert "Icons.Default.Settings" in MAIN
     assert "Alignment.TopEnd" in MAIN
-    assert 'contentDescription = "Открыть настройки приложения"' in MAIN
+    assert 'contentDescription = "Настройки VEXA"' in MAIN
     assert "onClick = onOpenSettings" in MAIN
     assert "settingsOpen = true" in MAIN
 

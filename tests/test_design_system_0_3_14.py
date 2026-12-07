@@ -77,16 +77,19 @@ def test_web_dashboard_and_admin_same_palette():
 def test_android_route_color_exclusive_to_map_components():
     for app, file in (('client','VexaMapView.kt'),('driver','DriverMap.kt')):
         source = (ROOT / f'android/{app}/app/src/main/java/ru/vexa/{app}/{file}').read_text()
-        assert 'VexaDesign.brightRoute.toArgb()' in source
+        assert "style.updateGreenRoute96(" in source
+    shared = (ROOT / "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapBrand96.kt").read_text()
+    assert 'add("vexa-route-soft-top",.76,"#45F52C",1f,0f)' in shared
+    assert 'add("vexa-route-glow96",1.30,"#45F52C",.32f,3f)' in shared
     client = (ROOT / 'android/client/app/src/main/java/ru/vexa/client/MainActivity.kt').read_text()
-    assert 'private val Teal = VexaDesign.mutedTeal' in client
+    assert 'val Teal = panelColors.primary' in client
     driver = (ROOT / 'android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt').read_text()
     assert 'private val VexaTeal = VexaDesign.mutedTeal' in driver
 
 
 def test_passenger_order_card_respects_graphite():
     source = (ROOT / 'android/client/app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt').read_text()
-    assert 'containerColor = MaterialTheme.colorScheme.surfaceVariant' in source
+    assert 'MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant' in source
     assert 'Color(0xFFF7FAFA)' not in source
     assert 'MaterialTheme.colorScheme.onSurface' in source
 

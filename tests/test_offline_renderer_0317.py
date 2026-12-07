@@ -31,15 +31,20 @@ class RasterOfflineContracts(unittest.TestCase):
             p = ROOT/f'android/{app}/app/src/main/java/ru/vexa/{app}/{name}'
             txt=p.read_text()
             for line in ('OfflineMbtilesServer(context)', 'Style.Builder().fromJson(json)',
-                         'offlineSource.start()', 'OfflineMapMode.load(context)',
-                         ('Карта: ${mapMode.label}' if app == 'client' else 'MapControl(mapMode.label'), 'styleVersion++'):
+                         ('offline.start()' if app == 'client' else 'offlineSource.start()'), 'OfflineMapMode.load(context)'):
                 with self.subTest(app=app,line=line): self.assertIn(line, txt)
+            self.assertIn('loadedStyle = style' if app == 'client' else 'styleVersion++', txt)
+            settings_file = 'VexaClientSettingsScreen.kt' if app == 'client' else 'DriverSettingsScreen.kt'
+            settings = (p.parent/settings_file).read_text()
+            self.assertIn('Источник карты', settings)
+            self.assertIn('OfflineMapMode', settings)
 
     def test_offline_driver_does_not_fetch_online_route(self):
         src=(ROOT/'android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt').read_text()
         self.assertIn('if (offlineSelected)', src)
-        self.assertIn('OfflineNavigation(context).route(', src)
-        self.assertIn('routeLine = fetchDriverRoute(pickup, destination)', src)
+        self.assertIn('val navigation = OfflineNavigation(context)', src)
+        self.assertEqual(src.count('if (offlineSelected) requireNotNull(calculated).points'), 2)
+        self.assertEqual(src.count('else fetchDriverRoute(start, target)'), 2)
 
     def test_raster_mode_selection_in_downloads(self):
         src=(SHARED/'OfflineMapsScreen.kt').read_text()

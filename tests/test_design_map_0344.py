@@ -8,13 +8,13 @@ S = A/'shared/vexa-map-offline/src/main/java/ru/vexa/offline'
 
 def test_fixed_home_and_five_tabs():
     src=(D/'MainActivity.kt').read_text()
-    home=src.split('if (mainTab == 0 || mainTab == 2) {',1)[1].split('} else if (mainTab == 4)',1)[0]
+    home=src.split('if (mainTab == 2) {',1)[1].split('} else if (mainTab == 0)',1)[0]
     assert '.weight(1f)' in home
     assert 'verticalScroll' not in home and 'LazyColumn' not in home
-    assert '"Главная", "Заказы", "Навигатор", "Деньги", "Профиль"' in src
+    assert '"Смена", "Заказы", "Навигатор", "Деньги", "Профиль"' in src
     assert 'NavigationBarItem(' in src and 'DriverFinancePanel(' in src
     badge=(D/'DriverDashboardWidgets.kt').read_text()
-    assert '0xFF39FF14' in badge and '0xFFFFD600' in badge
+    assert 'if (online) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary' in badge
 
 def test_map_theme_and_import():
     rules=(S/'OfflineMapRules.kt').read_text()

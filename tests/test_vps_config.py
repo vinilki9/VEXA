@@ -11,13 +11,12 @@ def test_android_debug_release_endpoints():
         root = ROOT / 'android' / app
         props = (root / 'gradle.properties').read_text()
         gradle = (root / 'app/build.gradle.kts').read_text()
-        assert f'vexaServerHost={IP}' in props
-        assert 'vexaServerScheme=https' in props
-        assert f'vexaReleaseApiBaseUrl={URL}' in props
-        assert f'vexaReleaseMapBaseUrl={URL}/maps' in props
-        assert ':8000' not in gradle and ':8090' not in gradle
-        assert f'.orElse("{URL}")' in gradle
-        assert f'.orElse("{URL}/maps")' in gradle
+        assert 'vexaServerHost=10.0.2.2' in props
+        assert 'vexaServerScheme=http' in props
+        assert 'vexaDirectLocal' in gradle
+        assert 'vexaReleaseApiBaseUrl' in gradle and 'vexaReleaseMapBaseUrl' in gradle
+        assert 'apiUrl.startsWith("https://")' in gradle and 'mapUrl.startsWith("https://")' in gradle
+        assert '!apiUrl.contains(".invalid")' in gradle and '!mapUrl.contains(".invalid")' in gradle
 
 
 def test_production_gateway_and_internal_services():

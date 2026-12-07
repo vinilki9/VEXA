@@ -60,7 +60,7 @@ class OfflineAndroidContracts(unittest.TestCase):
         self.assertIn('serverId(localId: String)', rules)
         self.assertIn('PNG/JPEG/WebP', screen)
         self.assertIn('навигационного индекса VEXA v1', screen)
-        self.assertIn('не учитывают повороты', screen)
+        self.assertIn('запреты поворотов могут быть неполными', screen)
 
     def test_server_protocol_is_same(self):
         server = (ROOT/'VEXA_MAP/server/vexa_map_server.py').read_text()
