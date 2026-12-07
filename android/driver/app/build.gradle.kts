@@ -13,8 +13,8 @@ android {
         applicationId = "ru.vexa.driver"
         minSdk = 26
         targetSdk = 35
-        versionCode = 44
-        versionName = "0.3.44"
+        versionCode = 46
+        versionName = "0.3.46"
         val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
         val scheme = providers.gradleProperty("vexaServerScheme").orElse("http").get()
         val cityCode = providers.gradleProperty("vexaCityCode").orElse("obolensk").get()
@@ -96,6 +96,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.animation:animation-core")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
