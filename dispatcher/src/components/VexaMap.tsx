@@ -10,13 +10,20 @@ export type VexaMapDriver = {
   location?: { latitude: number; longitude: number; recorded_at?: string | null; updated_at?: string | null } | null;
 };
 
-type VexaMapProps = { drivers?: VexaMapDriver[]; height?: number | string };
+export type VexaMapPassengerLocation = {
+  order_id: string;
+  order_number: string;
+  location: { latitude: number; longitude: number; updated_at?: string; age_seconds?: number; stale?: boolean };
+};
+
+type VexaMapProps = { drivers?: VexaMapDriver[]; passengerLocations?: VexaMapPassengerLocation[]; height?: number | string };
 const OBOLENSK_CENTER: [number, number] = [37.23, 54.98];
 
-export default function VexaMap({ drivers = [], height = 430 }: VexaMapProps) {
+export default function VexaMap({ drivers = [], passengerLocations = [], height = 430 }: VexaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const passengerMarkersRef = useRef<Marker[]>([]);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
   const styleUrl = import.meta.env.VITE_VEXA_MAP_STYLE_URL?.trim() || '/maps/style.json';
@@ -42,6 +49,8 @@ export default function VexaMap({ drivers = [], height = 430 }: VexaMapProps) {
     return () => {
       markersRef.current.forEach(marker => marker.remove());
       markersRef.current = [];
+      passengerMarkersRef.current.forEach(marker => marker.remove());
+      passengerMarkersRef.current = [];
       mapRef.current = null;
       setReady(false);
       map.remove();
@@ -65,6 +74,27 @@ export default function VexaMap({ drivers = [], height = 430 }: VexaMapProps) {
     }
     return () => { markersRef.current.forEach(marker => marker.remove()); markersRef.current = []; };
   }, [drivers, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    passengerMarkersRef.current.forEach(marker => marker.remove());
+    passengerMarkersRef.current = [];
+    for (const passenger of passengerLocations) {
+      const loc = passenger.location;
+      if (!loc || !Number.isFinite(loc.latitude) || !Number.isFinite(loc.longitude) ||
+          Math.abs(loc.latitude) > 90 || Math.abs(loc.longitude) > 180) continue;
+      const stale = Boolean(loc.stale);
+      const marker = new maplibregl.Marker({ color: stale ? '#8A9298' : '#E5A33B' })
+        .setLngLat([loc.longitude, loc.latitude])
+        .setPopup(new maplibregl.Popup().setText(
+          stale ? `Пассажир · заказ №${passenger.order_number} · последняя точка` : `Пассажир · заказ №${passenger.order_number} · онлайн`
+        ))
+        .addTo(map);
+      passengerMarkersRef.current.push(marker);
+    }
+    return () => { passengerMarkersRef.current.forEach(marker => marker.remove()); passengerMarkersRef.current = []; };
+  }, [passengerLocations, ready]);
 
   return <div style={{ position: 'relative', width: '100%', height, minHeight: 300, borderRadius: 12, overflow: 'hidden', background: 'var(--vexa-surface-2)' }}>
     <div ref={containerRef} style={{ width: '100%', height: '100%' }} />

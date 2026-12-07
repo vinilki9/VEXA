@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ChevronDown,
@@ -63,6 +63,7 @@ type FinanceHistoryResponse = {
 };
 
 type Props = {
+  refreshRevision?: number;
   token: string;
   cityCode: string;
   onOpenOrder?: (orderId: string) => void;
@@ -175,6 +176,7 @@ async function financeRequest(
 }
 
 export default function DriverFinancePanel({
+  refreshRevision = 0,
   token,
   cityCode,
   onOpenOrder,
@@ -189,9 +191,12 @@ export default function DriverFinancePanel({
   const [historyError, setHistoryError] = useState('');
   const [historyOffset, setHistoryOffset] = useState(0);
 
+  const requestGeneration = useRef(0);
   const loadFinance = useCallback(async () => {
     if (!token) return;
 
+    const generation = ++requestGeneration.current;
+    const current = () => generation === requestGeneration.current;
     setLoading(true);
     setError('');
 
@@ -201,15 +206,17 @@ export default function DriverFinancePanel({
         token,
       );
 
+      if (!current()) return;
       setDrivers(Array.isArray(data?.drivers) ? data.drivers : []);
     } catch (err) {
+      if (!current()) return;
       setError(
         err instanceof Error
           ? err.message
           : 'Не удалось загрузить финансовые данные',
       );
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
   }, [token, cityCode]);
 
@@ -245,7 +252,8 @@ export default function DriverFinancePanel({
 
   useEffect(() => {
     loadFinance();
-  }, [loadFinance]);
+    return () => { requestGeneration.current++; };
+  }, [loadFinance, refreshRevision]);
 
   const totalBalance = drivers.reduce(
     (sum, driver) => sum + driver.balance_kopecks,

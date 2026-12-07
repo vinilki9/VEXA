@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Wallet,
   TrendingUp,
@@ -66,6 +66,7 @@ type FinanceSummary = {
 };
 
 type Props = {
+  refreshRevision?: number;
   token: string;
   cityCode: string;
 };
@@ -312,6 +313,7 @@ function BreakdownRow({
 }
 
 export default function FinanceSummaryPanel({
+  refreshRevision = 0,
   token,
   cityCode,
 }: Props) {
@@ -332,9 +334,12 @@ export default function FinanceSummaryPanel({
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState('');
 
+  const requestGeneration = useRef(0);
   const loadSummary = useCallback(async () => {
     if (!token || !cityCode) return;
 
+    const generation = ++requestGeneration.current;
+    const current = () => generation === requestGeneration.current;
     setLoading(true);
     setError('');
 
@@ -345,19 +350,21 @@ export default function FinanceSummaryPanel({
         periodDays,
       );
 
+      if (!current()) return;
       setSummary(result);
       setUpdatedAt(new Date().toLocaleTimeString('ru-RU', {
         hour: '2-digit',
         minute: '2-digit',
       }));
     } catch (err) {
+      if (!current()) return;
       setError(
         err instanceof Error
           ? err.message
           : 'Не удалось загрузить финансовую сводку',
       );
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
   }, [token, cityCode, periodDays]);
 
@@ -392,7 +399,8 @@ export default function FinanceSummaryPanel({
 
   useEffect(() => {
     loadSummary();
-  }, [loadSummary]);
+    return () => { requestGeneration.current++; };
+  }, [loadSummary, refreshRevision]);
 
   return (
     <section style={{
