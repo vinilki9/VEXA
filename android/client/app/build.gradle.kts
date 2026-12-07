@@ -9,13 +9,15 @@ android {
     compileSdk = 35
 
     defaultConfig {
+        buildConfigField("boolean", "VEXA_PREVIEW", "false")
         applicationId = "ru.vexa.client"
         minSdk = 26
+
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.3.19"
-        val host = providers.gradleProperty("vexaServerHost").orElse("45.143.139.162").get()
-        val scheme = providers.gradleProperty("vexaServerScheme").orElse("https").get()
+        versionCode = 46
+        versionName = "0.3.46"
+        val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
+        val scheme = providers.gradleProperty("vexaServerScheme").orElse("http").get()
         val cityCode = providers.gradleProperty("vexaCityCode").orElse("obolensk").get()
         require(cityCode.matches(Regex("[a-z0-9_-]{1,80}"))) { "Invalid vexaCityCode" }
         buildConfigField("String", "VEXA_CITY_CODE", "\"${cityCode}\"")
@@ -27,14 +29,28 @@ android {
     }
 
     buildTypes {
-        getByName("debug") { manifestPlaceholders["vexaCleartext"] = "true" }
+        getByName("debug") {
+            buildConfigField("boolean", "VEXA_PREVIEW", providers.gradleProperty("vexaPreview").orElse("true").get().toBooleanStrict().toString())
+            if (providers.gradleProperty("vexaDirectLocal").orElse("false").get().toBooleanStrict()) {
+                val host = providers.gradleProperty("vexaServerHost").orElse("10.0.2.2").get()
+                require(host.matches(Regex("[a-zA-Z0-9.-]+"))) { "For direct mode set vexaServerHost without a port" }
+                val apiPort = providers.gradleProperty("vexaApiPort").orElse("8000").get().toInt()
+                val mapPort = providers.gradleProperty("vexaMapPort").orElse("8090").get().toInt()
+                require(apiPort in 1..65535 && mapPort in 1..65535) { "Invalid local server port" }
+                buildConfigField("String", "VEXA_API_BASE_URL", "\"http://${host}:${apiPort}\"")
+                buildConfigField("String", "VEXA_MAP_BASE_URL", "\"http://${host}:${mapPort}\"")
+            }
+            manifestPlaceholders["vexaCleartext"] = "true"
+
+        }
         getByName("release") {
+            buildConfigField("boolean", "VEXA_PREVIEW", "false")
             manifestPlaceholders["vexaCleartext"] = "false"
             // Real-server addresses are supplied at build time; no local/LAN HTTP in a release.
             val apiUrl = providers.gradleProperty("vexaReleaseApiBaseUrl")
-                .orElse("https://45.143.139.162").get().trimEnd('/')
+                .orElse("https://configure-vexa-api.invalid").get().trimEnd('/')
             val mapUrl = providers.gradleProperty("vexaReleaseMapBaseUrl")
-                .orElse("https://45.143.139.162/maps").get().trimEnd('/')
+                .orElse("https://configure-vexa-map.invalid/maps").get().trimEnd('/')
             val buildingRelease = gradle.startParameter.taskNames.any {
                 it.contains("release", ignoreCase = true) || it.contains("publish", ignoreCase = true)
             }
