@@ -1,0 +1,11 @@
+VexaMapView.kt: 0 syntax errors
+MainActivity.kt: 0 syntax errors
+DriverRoadHd.kt: 0 syntax errors
+DriverMap.kt: 0 syntax errors
+MainActivity.kt: 0 syntax errors
+DriverRouteVoice.kt: 0 syntax errors
+MapVisualSettings.kt: 0 syntax errors
+RoadObjects97.kt: 0 syntax errors
+RealisticMap97.kt: 0 syntax errors
+MapBrand96.kt: 0 syntax errors
+Total: 0 errors in 10 files

@@ -1,0 +1,37 @@
+PASS draft geometry and exact metrics round trip
+PASS active route geometry and ID round trip
+PASS offline flag preserved
+PASS online flag preserved
+PASS active trip snapshot round trip
+PASS optional trip endpoints
+PASS draft reusable for same endpoints
+PASS draft promoted to order
+PASS same active order reused
+PASS different active order rejected
+PASS old order not reused as draft
+PASS different owner rejected
+PASS changed endpoints rejected
+PASS identical endpoint coordinates
+PASS renamed address at same coordinates
+PASS changed pickup rejected
+PASS changed destination rejected
+PASS missing endpoint rejected
+PASS reversed route rejected
+PASS valid route accepted
+PASS one point rejected
+PASS negative distance rejected
+PASS nonfinite duration rejected
+PASS invalid coordinates rejected
+PASS nonfinite coordinate rejected
+PASS null storage safe
+PASS corrupt base64 safe
+PASS truncated cache safe
+PASS wrong record type safe
+PASS oversized record rejected
+PASS missing trip ID rejected
+PASS all terminal statuses
+PASS active states never terminal
+PASS unknown status not treated as terminal
+PASS maximum bounded route round trip
+PASS too many points rejected
+PASS 36/36 JVM rule/codec checks

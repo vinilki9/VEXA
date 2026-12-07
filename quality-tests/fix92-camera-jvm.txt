@@ -1,0 +1,37 @@
+PASS standard zoom both apps
+PASS Client old default migrates
+PASS Driver old default migrates
+PASS custom legacy zoom preserved
+PASS custom Client zoom preserved
+PASS half step zoom
+PASS at standstill
+PASS at threshold
+PASS visible width at 75.0
+PASS visible width at 90.0
+PASS visible width at 105.0
+PASS visible width at 120.0
+PASS visible width at 135.0
+PASS visible width at 150.0
+PASS continuous between thresholds
+PASS speed decrease zooms closer
+PASS speed decrease reaches exactly standard
+PASS custom base
+PASS manual overrides fast speed
+PASS manual overrides low speed
+PASS disabled speed zoom
+PASS configurable threshold
+PASS configurable step and percentage
+PASS invalid speed
+PASS nonfinite manual ignored
+PASS GPS smoothing
+PASS GPS loss holds last known speed
+PASS no jump on invalid speed
+PASS initial reliable GPS speed
+PASS two second zoom resume
+PASS pan resume unchanged
+PASS red to black
+PASS black to yellow
+PASS black without target to red
+PASS yellow to red
+PASS manual compass to red
+FIX92: 36/36 checks passed

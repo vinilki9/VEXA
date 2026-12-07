@@ -1,0 +1,7 @@
+OK DriverMap.kt
+OK DriverRouteStore90.kt
+OK RouteIdentity90.kt
+OK MainActivity.kt
+OK DriverHomeMapCard.kt
+OK Route90Smoke.kt
+Files=6; syntax errors=0

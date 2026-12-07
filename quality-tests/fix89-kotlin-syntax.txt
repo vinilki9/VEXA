@@ -1,0 +1,11 @@
+OK VexaDesign.kt
+OK PassengerAuthDialog.kt
+OK MainActivity.kt
+OK VexaClientSettingsScreen.kt
+OK VexaSectionUi.kt
+OK RoadStyleEditor68.kt
+OK OfflineMapsScreen.kt
+OK VexaDesign.kt
+OK MainActivity.kt
+OK DriverSettingsScreen.kt
+Files=10; syntax errors=0

@@ -1,0 +1,15 @@
+OK /tmp/f92/VEXA/android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+OK /tmp/f92/VEXA/android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt
+OK /tmp/f92/VEXA/android/driver/app/src/main/java/ru/vexa/driver/CameraControl76.kt
+OK /tmp/f92/VEXA/android/driver/app/src/main/java/ru/vexa/driver/CameraControl87.kt
+OK /tmp/f92/VEXA/android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt
+OK /tmp/f92/VEXA/android/driver/app/src/main/java/ru/vexa/driver/DriverSettingsScreen.kt
+OK /tmp/f92/VEXA/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapVisualSettings.kt
+OK /tmp/f92/VEXA/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadLabelFit65.kt
+OK /tmp/f92/VEXA/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadStyleEditor68.kt
+OK /tmp/f92/VEXA/quality-tests/Smoke87.kt
+OK /tmp/f92/VEXA/quality-tests/Camera92Smoke.kt
+OK /tmp/f92/VEXA/android/driver/app/src/main/java/ru/vexa/driver/SpeedZoom92.kt
+OK /tmp/f92/VEXA/android/client/app/src/main/java/ru/vexa/client/PassengerCamera92.kt
+OK /tmp/f92/VEXA/android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapCamera92.kt
+Files=14; syntax errors=0

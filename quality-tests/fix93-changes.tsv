@@ -1,0 +1,14 @@
+status	path
+modified	android/client/app/src/main/java/ru/vexa/client/ApiClient.kt
+modified	android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+modified	android/client/app/src/main/java/ru/vexa/client/PassengerDraft.kt
+modified	android/client/app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt
+added	README_FIX93_CLIENT_ROUTE_MEMORY_RU.md
+added	android/client/app/src/main/java/ru/vexa/client/PassengerRouteCodec93.kt
+added	android/client/app/src/main/java/ru/vexa/client/PassengerRouteMemory.kt
+added	android/client/app/src/main/java/ru/vexa/client/PassengerRouteRules93.kt
+added	quality-tests/PassengerRoute93Smoke.kt
+added	quality-tests/fix93-kotlin-syntax.txt
+added	quality-tests/fix93-regression.txt
+added	quality-tests/fix93-route-memory-jvm.txt
+modified	MANIFEST.json

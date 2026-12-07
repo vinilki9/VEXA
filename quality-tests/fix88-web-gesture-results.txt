@@ -1,0 +1,19 @@
+PASS dispatcher: valid vertical swipe
+PASS dispatcher: horizontal swipe rejected
+PASS dispatcher: upward swipe rejected
+PASS dispatcher: small and long gestures rejected
+PASS dispatcher: list reload once
+PASS dispatcher: map and descendants excluded
+PASS dispatcher: scrolled document and container excluded
+PASS dispatcher: multitouch excluded
+PASS dispatcher: disabled, cancellation, wrong finger
+PASS platform-admin: valid vertical swipe
+PASS platform-admin: horizontal swipe rejected
+PASS platform-admin: upward swipe rejected
+PASS platform-admin: small and long gestures rejected
+PASS platform-admin: list reload once
+PASS platform-admin: map and descendants excluded
+PASS platform-admin: scrolled document and container excluded
+PASS platform-admin: multitouch excluded
+PASS platform-admin: disabled, cancellation, wrong finger
+18 checks passed

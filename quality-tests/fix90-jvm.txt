@@ -1,0 +1,20 @@
+PASS flat map
+PASS forward tilt
+PASS backward tilt
+PASS max tilt
+PASS invalid tilt
+PASS small noise ignored
+PASS user tilt detected
+PASS nonfinite ignored
+PASS same pickup leg
+PASS trip leg changes key
+PASS different order changes key
+PASS endpoint changes key
+PASS valid point
+PASS invalid point
+PASS invalid longitude
+PASS NaN rejected
+PASS active route retained
+PASS completed route removed
+PASS foreign route removed
+19/19 rule checks passed

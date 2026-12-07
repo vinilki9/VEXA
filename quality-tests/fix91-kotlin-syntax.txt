@@ -1,0 +1,12 @@
+OK android/driver/app/src/main/java/ru/vexa/driver/MapVisual63.kt
+OK android/client/app/src/main/java/ru/vexa/client/MapVisual63.kt
+OK android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+OK android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerVisuals.kt
+OK android/client/app/src/main/java/ru/vexa/client/VexaClientSettingsScreen.kt
+OK android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadLabelFit65.kt
+OK android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapVisualSettings.kt
+OK android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMbtilesServer.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerPanelRules91.kt
+OK quality-tests/Panel91Smoke.kt
+Files=11; syntax errors=0

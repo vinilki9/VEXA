@@ -1,0 +1,10 @@
+FAILED backend/tests/test_admin_portal_contract.py::test_dispatcher_verifies_token_before_showing_workspace
+FAILED backend/tests/test_driver_status_retry_contract.py::test_android_driver_invalidates_offer_cache_on_actions_and_account_switch
+FAILED backend/tests/test_mobile_integration_contract.py::test_android_uses_authenticated_detail_endpoint_instead_of_first_50
+FAILED backend/tests/test_mobile_integration_contract.py::test_all_mobile_http_paths_exist_in_backend
+ERROR backend/tests/test_automatic_dispatch.py
+ERROR backend/tests/test_driver_public_profile_0344.py
+ERROR backend/tests/test_order_idempotency.py
+ERROR backend/tests/test_order_response.py
+ERROR backend/tests/test_order_validation.py
+4 failed, 180 passed, 5 errors, 54 subtests passed in 1.93s

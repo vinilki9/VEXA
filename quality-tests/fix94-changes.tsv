@@ -1,0 +1,14 @@
+status	path
+modified	android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+modified	android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt
+modified	android/client/app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt
+added	android/client/app/src/main/java/ru/vexa/client/PassengerLocationShareButton94.kt
+added	android/client/app/src/main/java/ru/vexa/client/PassengerPickupPin94.kt
+added	android/client/app/src/main/res/drawable-nodpi/vexa_pedestrian94.png
+added	design/markers/vexa_pedestrian94.svg
+added	tests/test_fix94_client_map_contract.py
+added	README_FIX94_CLIENT_MAP_AND_LOCATION_RU.md
+added	quality-tests/fix94-kotlin-syntax.txt
+added	quality-tests/fix94-location-backend-contracts.txt
+added	quality-tests/fix94-client-contracts.txt
+added	quality-tests/fix94-regression.txt

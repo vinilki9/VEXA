@@ -1,0 +1,31 @@
+status	path
+modified	VERSION
+modified	VEXA_MAP/VEXA_MAP_Builder/tools/prepare_road_hd.py
+modified	VEXA_MAP/tests/test_road_hd.py
+modified	VEXA_MAP/tools/prepare_road_hd.py
+modified	android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+modified	android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt
+modified	android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt
+modified	android/driver/app/src/main/java/ru/vexa/driver/DriverRoadHd.kt
+modified	android/driver/app/src/main/java/ru/vexa/driver/DriverRouteVoice.kt
+modified	android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapBrand96.kt
+modified	android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapVisualSettings.kt
+modified	tests/test_fix94_client_map_contract.py
+modified	tests/test_fix96_visual_contract.py
+added	README_FIX97_REALISTIC_WORLD_RU.md
+added	android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RealisticMap97.kt
+added	android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadObjects97.kt
+added	android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy97_day.png
+added	android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy97_night.png
+added	quality-tests/fix97-kotlin-syntax.txt
+added	quality-tests/fix97-map-tests.txt
+added	quality-tests/fix97-root-tests.txt
+added	quality-tests/fix97-standalone-map-tests.txt
+added	tests/test_fix97_realistic_world.py
+added	tools/generate_canopy97.py
+removed cache	backend/app/__pycache__/__init__.cpython-313.pyc
+removed cache	backend/app/__pycache__/passenger_live_location_queries.cpython-313.pyc
+removed cache	backend/app/__pycache__/passenger_location_query.cpython-313.pyc
+removed cache	backend/tests/__pycache__/test_passenger_live_location_contract.cpython-313-pytest-9.0.2.pyc
+removed cache	backend/tests/__pycache__/test_passenger_location_sql.cpython-313-pytest-9.0.2.pyc
+removed cache	backend/tests/__pycache__/test_position_ttl_70.cpython-313-pytest-9.0.2.pyc

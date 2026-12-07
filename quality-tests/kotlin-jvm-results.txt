@@ -1,0 +1,32 @@
+PASS north fixed
+PASS course without route
+PASS last bearing
+PASS compass north
+PASS compass wrap
+PASS zoom clamp high
+PASS zoom clamp low
+PASS manual zoom
+PASS cursor 82%
+PASS route panel clearance
+PASS weak fix projects to verified road
+PASS no known road
+PASS expired anchor
+PASS too inaccurate
+PASS opposite heading
+PASS no speed
+PASS far lateral jump
+PASS backward movement
+PASS stopped stable
+PASS implausible motion
+PASS destination projected onto road
+PASS unreachable road not invented
+22 checks passed
+20/20 current-street matching checks passed
+PASS strict route forbids turn
+PASS fallback forbids turn
+PASS closer fallback selected
+PASS close normal only
+PASS normal retained if fallback fails
+PASS normal retained if fallback worse
+PASS cancel propagated
+7 checks passed

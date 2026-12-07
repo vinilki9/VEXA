@@ -1,0 +1,58 @@
+FIX94: 30 failed, 79 passed, 25 subtests passed
+FIX95: 3 failed, 107 passed, 25 subtests passed
+No new failing identifiers.
+
+Resolved/updated source contracts:
+tests/test_additional_features_0_3_8_contract.py::AdditionalFeaturesContracts::test_history_handles_auth_and_network_error
+tests/test_additional_features_0_3_8_contract.py::AdditionalFeaturesContracts::test_mobile_history_uses_existing_authenticated_api
+tests/test_android_offline_manager_0316.py::OfflineAndroidContracts::test_catalog_districts_and_navigation_capability_disclosure
+tests/test_client_settings_contract.py::test_three_dots_in_upper_right_open_settings
+tests/test_design_map_0344.py::test_fixed_home_and_five_tabs
+tests/test_design_system_0_3_14.py::test_android_color_schemes_generated_for_both_apps
+tests/test_design_system_0_3_14.py::test_android_route_color_exclusive_to_map_components
+tests/test_design_system_0_3_14.py::test_passenger_order_card_respects_graphite
+tests/test_driver_settings_money_contract.py::DriverSettingsMoneyContract::test_offer_notification_is_deduplicated_by_id
+tests/test_driver_settings_money_contract.py::DriverSettingsMoneyContract::test_settings_entry_and_page_connected
+tests/test_offline_navigation_0318.py::OfflineNavContracts::test_client_uses_online_and_local_search_and_route
+tests/test_offline_navigation_0318.py::OfflineNavContracts::test_common_navigation_is_in_both_android_apps
+tests/test_offline_navigation_0318.py::OfflineNavContracts::test_driver_routes_locally_in_offline_mode
+tests/test_offline_navigation_0318.py::OfflineNavContracts::test_index_bounds_and_no_shortest_line_fallback
+tests/test_offline_navigation_0318.py::OfflineNavContracts::test_map_manager_shows_index_capabilities
+tests/test_offline_renderer_0317.py::RasterOfflineContracts::test_offline_driver_does_not_fetch_online_route
+tests/test_offline_renderer_0317.py::RasterOfflineContracts::test_offline_navigation_requires_navigation_index
+tests/test_ux_contracts_0_3_13.py::UXContracts::test_driver_break_is_real_offline_request_and_guarded
+tests/test_ux_contracts_0_3_13.py::UXContracts::test_driver_first_screen_prioritizes_offer_and_map
+tests/test_vector_camera_0319.py::MapCameraAndVectorContracts::test_driver_can_toggle_and_persist_perspective
+tests/test_vector_camera_0319.py::MapCameraAndVectorContracts::test_passenger_is_fixed_north_up_and_flat
+tests/test_vector_camera_0319.py::MapCameraAndVectorContracts::test_same_version_and_shared_module_both_apps
+tests/test_vps_config.py::test_android_debug_release_endpoints
+
+Outstanding:
+tests/test_design_system_0_3_14.py::test_web_dashboard_and_admin_same_palette
+tests/test_design_system_0_3_14.py::test_map_server_background_and_palette_metadata
+tests/test_release_contracts.py::test_ui_brand_color_consistency
+
+Backend full collection blocked by missing python-jose (5 modules). Partial set excluding those modules: 181 passed, 8 failed, 54 subtests passed, same on FIX94 and FIX95.
+tests/test_admin_portal_contract.py::test_dispatcher_verifies_token_before_showing_workspace
+tests/test_driver_status_retry_contract.py::test_retried_status_does_not_duplicate_history_or_finance[in_progress-completed]
+tests/test_driver_status_retry_contract.py::test_android_driver_invalidates_offer_cache_on_actions_and_account_switch
+tests/test_mobile_integration_contract.py::test_android_uses_authenticated_detail_endpoint_instead_of_first_50
+tests/test_mobile_integration_contract.py::test_all_mobile_http_paths_exist_in_backend
+tests/test_passenger_order_cancel.py::test_owner_can_cancel_pending_order_idempotently[new]
+tests/test_passenger_order_cancel.py::test_owner_can_cancel_pending_order_idempotently[accepted]
+tests/test_passenger_order_cancel.py::test_pending_driver_offer_is_cancelled_together_with_order
+
+FIX95: 16 checks passed
+Re-run: Compass 25/25, route identity & tilt 19/19, Camera 36/36, Panel 13/13.
+DriverApiClient.kt: 0 syntax errors
+DriverLocationService.kt: 0 syntax errors
+DriverOfferAlerts.kt: 0 syntax errors
+DriverOfferSeen95.kt: 0 syntax errors
+DriverMap.kt: 0 syntax errors
+MainActivity.kt: 0 syntax errors
+VexaTripHistoryDialog.kt: 0 syntax errors
+VexaRouting.kt: 0 syntax errors
+OfflineMapsScreen.kt: 0 syntax errors
+Offer95Smoke.kt: 0 syntax errors
+MAP Server: 54 passed + 8 passed; integration preflight 25 passed, release source-only passed.
+Android SDK absent; APK/device tests, Docker and actual PostgreSQL migrations not performed.

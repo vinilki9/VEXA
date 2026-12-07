@@ -1,0 +1,36 @@
+PASS zoom timeout 2 seconds (FIX92)
+PASS pan timeout 15 seconds
+PASS pinch zoom detected
+PASS pan not zoom
+PASS nonfinite zoom rejected
+PASS visible zoom increment
+PASS rapid repeated buttons accumulate
+PASS zoom upper bound
+PASS zoom lower bound
+PASS cursor no route 81%
+PASS cursor route 75%
+PASS route panel clearance
+PASS invalid viewport bounded
+13 checks passed
+25/25 compass rule checks passed
+PASS flat map
+PASS forward tilt
+PASS backward tilt
+PASS max tilt
+PASS invalid tilt
+PASS small noise ignored
+PASS user tilt detected
+PASS nonfinite ignored
+PASS same pickup leg
+PASS trip leg changes key
+PASS different order changes key
+PASS endpoint changes key
+PASS valid point
+PASS invalid point
+PASS invalid longitude
+PASS NaN rejected
+PASS active route retained
+PASS completed route removed
+PASS foreign route removed
+19/19 rule checks passed
+Panel FIX91: 13/13 passed

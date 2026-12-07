@@ -1,0 +1,8 @@
+OK android/client/app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerDraft.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerRouteMemory.kt
+OK android/client/app/src/main/java/ru/vexa/client/MainActivity.kt
+OK android/client/app/src/main/java/ru/vexa/client/ApiClient.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerRouteRules93.kt
+OK android/client/app/src/main/java/ru/vexa/client/PassengerRouteCodec93.kt
+Files=7; syntax errors=0

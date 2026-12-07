@@ -1,0 +1,15 @@
+25/25 compass rule checks passed
+PASS zoom timeout 7 seconds
+PASS pan timeout 15 seconds
+PASS pinch zoom detected
+PASS pan not zoom
+PASS nonfinite zoom rejected
+PASS visible zoom increment
+PASS rapid repeated buttons accumulate
+PASS zoom upper bound
+PASS zoom lower bound
+PASS cursor no route 81%
+PASS cursor route 75%
+PASS route panel clearance
+PASS invalid viewport bounded
+13 checks passed

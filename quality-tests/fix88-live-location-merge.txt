@@ -1,0 +1,28 @@
+FIX88 UX + FIX85 passenger live-location merge audit
+
+Restored source components:
+- Client consent button and active-order state checks
+- Android foreground location service with explicit opt-in/opt-out
+- Client API update/delete methods
+- Driver API read and active-order passenger marker
+- Backend consent/update/delete, driver-read and dispatcher-read endpoints
+- Branch/city/order ownership guards and 90-second location TTL
+- Server cleanup on order state/assignment transitions
+- Alembic migration 0029_passenger_shared_pickup_location for the FIX88 candidate migration chain
+- Dispatcher polling every 5 seconds and distinct online/stale passenger markers
+
+Validation performed:
+- backend/tests/test_passenger_live_location_contract.py
+- backend/tests/test_passenger_location_sql.py
+- backend/tests/test_position_ttl_70.py: 12 passed, 8 subtests passed
+- quality-tests/fix88-web-gesture.cjs: 18/18 passed
+- TypeScript transpile syntax: dispatcher/src/main.tsx and dispatcher/src/components/VexaMap.tsx, 0 syntax diagnostics
+- Kotlin compiler was invoked on the changed Android sources; no parser/syntax diagnostics were found, but compilation did not complete because Android, OkHttp and coroutine dependencies are not installed in this environment
+- No Android SDK or Gradle installation is available; APK build was not performed
+
+Known integration blockers against current GitHub main:
+- Main commit 7f7d5b656eb8773106823a8b76607e8ac76b8bb0 has pilot analytics in dispatcher/src/main.tsx; preserve it when transplanting the FIX88 refresh changes
+- Main already uses migration 0029_driver_shifts; the candidate's migration 0029_passenger_shared_pickup_location must be rebased into the current Alembic graph before a PR
+- The exact FIX88 base archive referenced by the candidate manifest was not available for independent byte-for-byte lineage verification
+
+No GitHub push, PR merge, production deployment or VPS change was performed.

@@ -1,0 +1,1 @@
+Gradle Wrapper: не удалось скачать gradle-9.6.0-bin.zip (UnknownHostException: services.gradle.org). Android SDK отсутствует. APK не компилировались.
