@@ -12,12 +12,13 @@ from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
 from app.dispatch_order_api import router as dispatch_order_router
 from app.dynamic_pricing_api import router as dynamic_pricing_router
+from app.passenger_location_api import router as passenger_location_router
 from app.dynamic_pricing_service import calculate_order_dynamic_pricing
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from jose import JWTError, jwt
 from types import SimpleNamespace
-from sqlalchemy import func, select, text
+from sqlalchemy import Uuid, bindparam, func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
@@ -78,6 +79,7 @@ app.include_router(trip_feedback_router)
 app.include_router(driver_profile_photo_router)
 app.include_router(driver_transfer_router)
 app.include_router(dispatch_order_router)
+app.include_router(passenger_location_router)
 app.include_router(dynamic_pricing_router)
 app.include_router(platform_admin_router)
 ORDER_STATUSES = {
@@ -2018,6 +2020,8 @@ def cancel_passenger_order(
     previous_status = order.status
     order.status = "cancelled"
     order.updated_at = now
+    db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
+        bindparam("order_id", type_=Uuid())), {"order_id": order.id})
 
     offers = db.scalars(
         select(DriverOrderOffer)
@@ -2167,6 +2171,9 @@ def update_order_status(
 
     order.status = new_status
     order.updated_at = datetime.now(timezone.utc)
+    if new_status in {"completed", "cancelled", "no_driver_found"}:
+        db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
+            bindparam("order_id", type_=Uuid())), {"order_id": order.id})
 
     db.add(
         OrderStatusHistory(

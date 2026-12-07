@@ -6,7 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import Uuid, bindparam, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -582,6 +582,10 @@ def update_driver_order_status(
             changed_by_user_id=driver.id,
         )
     )
+
+    if payload.status in {"completed", "cancelled"}:
+        db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
+            bindparam("order_id", type_=Uuid())), {"order_id": order.id})
 
     if payload.status == "completed":
         create_completed_trip_finance(

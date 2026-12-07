@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select, func
+from sqlalchemy import Uuid, bindparam, or_, select, func, text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -937,6 +937,9 @@ def save_driver_assignment(
         offer.status = "cancelled"
         offer.responded_at = now
 
+    # A previous passenger share must never follow an order to a different driver.
+    db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
+        bindparam("order_id", type_=Uuid())), {"order_id": order.id})
     order.driver_user_id = driver_profile.user_id
     order.vehicle_id = vehicle.id
     order.status = "assigned"
