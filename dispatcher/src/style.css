@@ -65,3 +65,9 @@ nav a:hover { color: var(--vexa-text); }
 :where(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--vexa-route); outline-offset: 2px; }
 ::selection { color: var(--vexa-on-primary); background: var(--vexa-route); }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+
+/* FIX88: compact, accessible controls; prevent native page reload from list swipe. */
+@media (pointer: coarse) {
+  html { overscroll-behavior-y: contain; }
+}
+main .cardhead button, main .headright button { font-size: 13px; min-height: 36px; }

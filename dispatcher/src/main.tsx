@@ -11,6 +11,7 @@ import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDia
 import DriverFinancePanel from './components/DriverFinancePanel';
 import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import './style.css';
+import { useListRefresh } from './useListRefresh';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
@@ -66,6 +67,19 @@ type OnlineDriver = {
     recorded_at?: string | null;
     updated_at?: string | null;
   } | null;
+};
+
+type PassengerLiveLocation = {
+  order_id: string;
+  order_number: string;
+  location: {
+    latitude: number;
+    longitude: number;
+    accuracy_meters?: number | null;
+    updated_at: string;
+    age_seconds: number;
+    stale: boolean;
+  };
 };
 
 type InboxRow = {id: string; number: string; message: string; message_at?: string | null};
@@ -402,15 +416,17 @@ function App() {
   const [drivers, setDrivers] = useState<OnlineDriver[]>([]);
   const [driversLoading, setDriversLoading] = useState(false);
   const [driversError, setDriversError] = useState('');
+  const [passengerLocations, setPassengerLocations] = useState<PassengerLiveLocation[]>([]);
 
   const [selectedOrder, setSelectedOrder] = useState<VexaOrder | null>(null);
   const liveToken = useRef<string | null>(null);
   liveToken.current = token;
   const authEpoch = useRef(0);
-  const requestEpoch = useRef({orders: 0, drivers: 0});
+  const requestEpoch = useRef({orders: 0, drivers: 0, passengers: 0});
   const [sessionChecking, setSessionChecking] = useState(false);
   const [sessionError, setSessionError] = useState('');
   const [sessionRetry, setSessionRetry] = useState(0);
+  const [refreshRevision, setRefreshRevision] = useState(0);
   const loadOrders = useCallback(async (accessToken: string) => {
     if (liveToken.current !== accessToken) return;
     const generation = ++requestEpoch.current.orders;
@@ -471,6 +487,34 @@ function App() {
     }
   }, []);
 
+  const loadPassengerLocations = useCallback(async (accessToken: string) => {
+    if (liveToken.current !== accessToken) return;
+    const generation = ++requestEpoch.current.passengers;
+    const current = () => liveToken.current === accessToken && requestEpoch.current.passengers === generation;
+    try {
+      const data = await apiRequest(
+        `/api/v1/dispatch/passenger-locations?city_code=${CITY_CODE}`,
+        accessToken,
+      );
+      if (current()) setPassengerLocations(Array.isArray(data?.locations) ? data.locations : []);
+    } catch (err) {
+      if (!current()) return;
+      if (err instanceof ApiError && [401, 403].includes(err.status)) {
+        logout();
+        setSessionError('Сессия завершилась. Войдите в поддержку заново.');
+        return;
+      }
+      // Keep the last known point visible, but visibly mark it stale.
+      setPassengerLocations(items => items.map(item => ({
+        ...item,
+        location: {
+          ...item.location,
+          stale: Date.now() - new Date(item.location.updated_at).getTime() > 20000,
+        },
+      })));
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     const checkHealth = async () => {
@@ -519,6 +563,7 @@ function App() {
     let closed = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout>;
+    let passengerTimer: ReturnType<typeof setInterval>;
     async function refresh() {
       if (running || closed) return;
       running = true;
@@ -527,12 +572,25 @@ function App() {
       if (!closed) timer = setTimeout(refresh, 15000);
     }
     function visible() {
-      if (!document.hidden) {clearTimeout(timer); void refresh();}
+      if (!document.hidden) {
+        clearTimeout(timer);
+        void refresh();
+        void loadPassengerLocations(token!);
+      }
     }
     void refresh();
+    void loadPassengerLocations(token);
+    passengerTimer = window.setInterval(() => {
+      if (!document.hidden) void loadPassengerLocations(token);
+    }, 5000);
     document.addEventListener('visibilitychange', visible);
-    return () => {closed = true; clearTimeout(timer); document.removeEventListener('visibilitychange', visible);};
-  }, [token, dispatcher, loadOrders, loadDriverLocations]);
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      clearInterval(passengerTimer);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [token, dispatcher, loadOrders, loadDriverLocations, loadPassengerLocations]);
 
   async function login(username: string, password: string) {
     const generation = ++authEpoch.current;
@@ -546,7 +604,7 @@ function App() {
       if (generation !== authEpoch.current) return;
       localStorage.setItem(TOKEN_KEY, accessToken);
       liveToken.current = accessToken;
-      setOrders([]); setDrivers([]); setDispatcher(profile); setToken(accessToken);
+      setOrders([]); setDrivers([]); setPassengerLocations([]); setDispatcher(profile); setToken(accessToken);
     } finally {if (generation === authEpoch.current) setSessionChecking(false);}
   }
 
@@ -603,6 +661,7 @@ function App() {
     liveToken.current = null;
     requestEpoch.current.orders++;
     requestEpoch.current.drivers++;
+    requestEpoch.current.passengers++;
     setLoading(false); setDriversLoading(false); setSessionChecking(false);
     setActiveSection('overview');
     localStorage.removeItem(TOKEN_KEY);
@@ -610,9 +669,16 @@ function App() {
     setDispatcher(null);
     setOrders([]);
     setDrivers([]);
+    setPassengerLocations([]);
     setError('');
     closeDetails();
   }
+
+  const listRefresh = useListRefresh(() => {
+    if (!token || loading || driversLoading) return;
+    void Promise.all([loadOrders(token), loadDriverLocations(token)]);
+    setRefreshRevision(v => v + 1);
+  }, !token || !dispatcher || loading || driversLoading || Boolean(detailId) || activeSection === "support");
 
   if (!token || !dispatcher) {
     return <>
@@ -706,7 +772,7 @@ function App() {
         </div>
       </aside>
 
-      <main>
+      <main {...listRefresh}>
         <header id="overview">
           <div>
             <p className="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</p>
@@ -729,8 +795,9 @@ function App() {
               onClick={() => {
                 loadOrders(token);
                 loadDriverLocations(token);
+                setRefreshRevision(v => v + 1);
               }}
-              title="Обновить данные"
+              title="Обновить данные" aria-label="Обновить данные"
               style={iconButtonStyle}
             >
               <RefreshCw size={17} />
@@ -755,15 +822,17 @@ function App() {
           </div>
         )}
 
-        <OperationsCard token={token} onOpenOrder={openOrderDetails}
+        <OperationsCard token={token} revision={refreshRevision} onOpenOrder={openOrderDetails}
           endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
         {activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
+              refreshRevision={refreshRevision}
               token={token}
               cityCode={CITY_CODE}
             />
             <DriverFinancePanel
+              refreshRevision={refreshRevision}
               token={token}
               cityCode={CITY_CODE}
               onOpenOrder={openOrderDetails}
@@ -1041,6 +1110,7 @@ function App() {
                 }}>
                   <VexaMap
                     drivers={drivers}
+                    passengerLocations={passengerLocations}
                     height={430}
                   />
                 </div>
