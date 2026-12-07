@@ -1,3 +1,4 @@
+import { useListRefresh } from "./useListRefresh";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
@@ -288,8 +289,9 @@ export default function Cities({ token, onBack }: Props) {
     }
   }
 
+  const listRefresh = useListRefresh(() => { void loadCities(); }, loading);
   return (
-    <section className="org-page">
+    <section className="org-page" {...listRefresh}>
       <div className="org-header">
         <div>
           <h1>Города и населённые пункты</h1>

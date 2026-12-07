@@ -1257,3 +1257,9 @@ button:not(:disabled):active { transform: translateY(1px); }
 }
 :where(a, button, input, select):focus-visible { outline: 3px solid var(--vexa-route); outline-offset: 3px; }
 ::selection { background: var(--vexa-route); color: var(--vexa-on-primary); }
+
+/* FIX88: compact, accessible controls; prevent native page reload from list swipe. */
+@media (pointer: coarse) {
+  html { overscroll-behavior-y: contain; }
+}
+.org-page .org-button, .vexa-orders button { font-size: 13px; min-height: 36px; }

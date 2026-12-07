@@ -1,3 +1,4 @@
+import { useListRefresh } from "./useListRefresh";
 import {useEffect, useState, type FormEvent} from "react";
 import "./orders.css";
 import OperationsCard from "./OperationsCard";
@@ -127,7 +128,8 @@ export default function Orders({token, onBack}: {token: string; onBack: () => vo
     event.preventDefault();
     setOffset(0); setFilter({city_code: city.trim().toLowerCase(), number: number.trim(), status, support_only: String(withSupport), branch_id: branch});
   }
-  return <main className="admin-screen vexa-orders" style={{padding: 20, color: "#EDF5F4", background: "#151D21", minHeight: "100vh"}}>
+  const listRefresh = useListRefresh(() => setRevision(v => v + 1), loading || Boolean(selected));
+  return <main {...listRefresh} className="admin-screen vexa-orders" style={{padding: 20, color: "#EDF5F4", background: "#151D21", minHeight: "100vh"}}>
     <header className="admin-header"><h1>Заказы платформы</h1><button onClick={onBack}>Назад</button></header>
     <p className="orders-caption">Автоматическое распределение · обзор поездок и обращений</p>
     <OperationsCard token={token} onOpenOrder={setSelected} revision={revision}
