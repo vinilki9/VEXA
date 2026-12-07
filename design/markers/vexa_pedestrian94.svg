@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="198" viewBox="0 0 72 99">
+ <defs>
+  <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52DFD1"/><stop offset=".48" stop-color="#0AA99E"/><stop offset="1" stop-color="#056E6C"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FCE1B9"/><stop offset="1" stop-color="#BC805C"/></linearGradient>
+  <linearGradient id="pants" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52636C"/><stop offset="1" stop-color="#172A35"/></linearGradient>
+  <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFDA78"/><stop offset="1" stop-color="#C47A27"/></linearGradient>
+ </defs>
+ <!-- a subtle ground shadow, a white keyline for visibility on both map themes -->
+ <ellipse cx="36" cy="93" rx="25" ry="4" fill="#13282C" opacity=".24"/>
+ <g stroke="#F7FEFC" stroke-width="4.7" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 28 Q24 27 19 34 L12 50 L16 60 L22 57 L21 51 L27 43 L26 61 L15 78 L12 86 L22 89 L35 69 L38 82 L49 92 L60 91 L60 86 L49 79 L47 61 L49 44 L56 54 L62 50 L54 33 L46 28 L45 23 Q54 19 48 9 Q43 2 34 4 Q23 6 22 17 Q22 25 30 28 Z" fill="#FFFFFF"/>
+ </g>
+ <g stroke="#192D36" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+  <!-- rear leg -->
+  <path d="M28 56 L39 61 L34 72 L24 86 L15 84 L20 72 Z" fill="url(#pants)"/>
+  <path d="M17 81 L24 85 L22 89 Q20 91 12 89 L9 87 L11 84 Z" fill="#263841"/>
+  <path d="M11 88 Q17 91 22 89" stroke="#F5F7F1" fill="none"/>
+  <!-- backpack, partly visible behind shoulder -->
+  <path d="M29 27 Q20 25 17 34 L17 47 Q18 53 24 53 L31 49 L33 33 Z" fill="url(#bag)"/>
+  <path d="M20 33 Q24 29 28 30 M19 43 L24 44" stroke="#905B2B" fill="none"/>
+  <!-- rear arm -->
+  <path d="M28 31 Q21 31 18 39 L12 51 L15 56 L21 53 L28 43 Z" fill="#09867F"/>
+  <path d="M13 51 L20 53 L19 58 Q17 61 14 58 L12 55 Z" fill="url(#skin)"/>
+  <!-- forward leg -->
+  <path d="M30 56 L46 57 L47 69 L46 77 L55 84 L49 90 L37 81 L35 73 Z" fill="url(#pants)"/>
+  <path d="M49 85 L55 84 L62 87 Q64 90 60 92 L50 92 L47 89 Z" fill="#283C48"/>
+  <path d="M50 92 L61 92" stroke="#EAF2ED" stroke-width="1.9"/>
+  <path d="M38 61 L42 72 L40 79" stroke="#697C82" stroke-width=".9" fill="none"/>
+  <!-- neck and face in three-quarter view -->
+  <path d="M31 22 L31 30 L43 33 L45 23 Z" fill="url(#skin)"/>
+  <path d="M27 12 Q31 4 41 6 Q50 8 49 17 L51 20 L47 22 Q45 28 39 28 Q32 27 29 22 L26 20 Z" fill="url(#skin)"/>
+  <path d="M26 20 Q21 13 27 7 Q35 1 43 5 Q50 8 49 13 L45 11 L43 14 Q35 15 31 12 L30 21 Z" fill="#263C44"/>
+  <path d="M29 18 Q25 16 26 20 Q27 23 30 22" fill="url(#skin)" stroke="#B27D61" stroke-width=".8"/>
+  <path d="M43 17 L46 17 M44 23 L47 23" stroke="#654938" stroke-width="1"/>
+  <!-- jacket -->
+  <path d="M30 28 L36 32 L44 28 Q49 30 51 35 L48 47 L48 60 Q38 65 26 60 L27 46 L25 35 Z" fill="url(#coat)"/>
+  <path d="M30 28 L36 32 L32 38 L27 32 Z M44 28 L36 32 L41 37 L47 31 Z" fill="#126D70"/>
+  <path d="M36 34 L37 60" stroke="#E0F5F0" stroke-width="1.1"/>
+  <path d="M28 50 L33 47 M42 47 L47 51" stroke="#117975" fill="none"/>
+  <!-- front arm swings naturally -->
+  <path d="M46 31 Q52 30 55 38 L60 46 L56 52 L49 44 L45 38 Z" fill="url(#coat)"/>
+  <path d="M57 47 L61 45 L64 49 Q65 53 60 55 L56 52 Z" fill="url(#skin)"/>
+  <path d="M28 32 L30 45" stroke="#E7A93B" stroke-width="2.3"/>
+  <path d="M48 33 L52 40" stroke="#7DE4D9" stroke-width="1"/>
+ </g>
+ <!-- GPS ground anchor at feet -->
+ <circle cx="36" cy="95" r="3.2" fill="#0AA99E" stroke="white" stroke-width="1.2"/>
+</svg>
