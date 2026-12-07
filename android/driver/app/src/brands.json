@@ -1,0 +1,253 @@
+{
+  "wildberries": {
+    "aliases": [
+      "wildberries",
+      "вайлдберриз",
+      "вайлдберрис",
+      "wb",
+      "wildberries пункт выдачи",
+      "пвз wildberries"
+    ],
+    "asset": "brand_wildberries.png",
+    "status": "temporary_text_badge"
+  },
+  "ozon": {
+    "aliases": [
+      "ozon",
+      "озон",
+      "пвз ozon",
+      "ozon пункт выдачи"
+    ],
+    "asset": "brand_ozon.png",
+    "status": "temporary_text_badge"
+  },
+  "yandex_market": {
+    "aliases": [
+      "яндекс маркет",
+      "яндекс.маркет",
+      "yandex market",
+      "пвз яндекс маркет",
+      "яндекс маркет пункт выдачи"
+    ],
+    "asset": "brand_yandex_market.png",
+    "status": "temporary_text_badge"
+  },
+  "yandex": {
+    "aliases": [
+      "яндекс",
+      "yandex"
+    ],
+    "asset": "brand_yandex.png",
+    "status": "temporary_text_badge"
+  },
+  "pyaterochka": {
+    "aliases": [
+      "пятёрочка",
+      "пятерочка",
+      "pyaterochka",
+      "pyatyorochka"
+    ],
+    "asset": "brand_pyaterochka.png",
+    "status": "temporary_text_badge"
+  },
+  "magnit": {
+    "aliases": [
+      "магнит",
+      "magnit",
+      "магнит у дома",
+      "магнит семейный"
+    ],
+    "asset": "brand_magnit.png",
+    "status": "temporary_text_badge"
+  },
+  "dixy": {
+    "aliases": [
+      "дикси",
+      "dixy"
+    ],
+    "asset": "brand_dixy.png",
+    "status": "temporary_text_badge"
+  },
+  "lenta": {
+    "aliases": [
+      "лента",
+      "lenta",
+      "супер лента",
+      "мини лента"
+    ],
+    "asset": "brand_lenta.png",
+    "status": "temporary_text_badge"
+  },
+  "perekrestok": {
+    "aliases": [
+      "перекрёсток",
+      "перекресток",
+      "perekrestok"
+    ],
+    "asset": "brand_perekrestok.png",
+    "status": "temporary_text_badge"
+  },
+  "vkusvill": {
+    "aliases": [
+      "вкусвилл",
+      "вкус вилл",
+      "vkusvill"
+    ],
+    "asset": "brand_vkusvill.png",
+    "status": "temporary_text_badge"
+  },
+  "fixprice": {
+    "aliases": [
+      "fix price",
+      "fixprice",
+      "фикс прайс"
+    ],
+    "asset": "brand_fixprice.png",
+    "status": "temporary_text_badge"
+  },
+  "kb": {
+    "aliases": [
+      "красное & белое",
+      "красное и белое",
+      "красное белое"
+    ],
+    "asset": "brand_kb.png",
+    "status": "temporary_text_badge"
+  },
+  "bristol": {
+    "aliases": [
+      "бристоль",
+      "bristol"
+    ],
+    "asset": "brand_bristol.png",
+    "status": "temporary_text_badge"
+  },
+  "sber": {
+    "aliases": [
+      "сбер",
+      "сбербанк",
+      "sber",
+      "sberbank"
+    ],
+    "asset": "brand_sber.png",
+    "status": "temporary_text_badge"
+  },
+  "vtb": {
+    "aliases": [
+      "втб",
+      "vtb"
+    ],
+    "asset": "brand_vtb.png",
+    "status": "temporary_text_badge"
+  },
+  "alfa": {
+    "aliases": [
+      "альфа-банк",
+      "альфа банк",
+      "alfa bank"
+    ],
+    "asset": "brand_alfa.png",
+    "status": "temporary_text_badge"
+  },
+  "tbank": {
+    "aliases": [
+      "т-банк",
+      "т банк",
+      "t-bank",
+      "тинькофф"
+    ],
+    "asset": "brand_tbank.png",
+    "status": "temporary_text_badge"
+  },
+  "cdek": {
+    "aliases": [
+      "сдэк",
+      "cdek"
+    ],
+    "asset": "brand_cdek.png",
+    "status": "temporary_text_badge"
+  },
+  "post": {
+    "aliases": [
+      "почта россии",
+      "russian post"
+    ],
+    "asset": "brand_post.png",
+    "status": "temporary_text_badge"
+  },
+  "dns": {
+    "aliases": [
+      "dns",
+      "днс"
+    ],
+    "asset": "brand_dns.png",
+    "status": "temporary_text_badge"
+  },
+  "mvideo": {
+    "aliases": [
+      "м.видео",
+      "мвидео",
+      "mvideo"
+    ],
+    "asset": "brand_mvideo.png",
+    "status": "temporary_text_badge"
+  },
+  "eldorado": {
+    "aliases": [
+      "эльдорадо",
+      "eldorado"
+    ],
+    "asset": "brand_eldorado.png",
+    "status": "temporary_text_badge"
+  },
+  "april": {
+    "aliases": [
+      "апрель",
+      "аптека апрель"
+    ],
+    "asset": "brand_april.png",
+    "status": "temporary_text_badge"
+  },
+  "gorzdrav": {
+    "aliases": [
+      "горздрав",
+      "аптека горздрав"
+    ],
+    "asset": "brand_gorzdrav.png",
+    "status": "temporary_text_badge"
+  },
+  "rigla": {
+    "aliases": [
+      "ригла",
+      "rigla",
+      "аптека ригла"
+    ],
+    "asset": "brand_rigla.png",
+    "status": "temporary_text_badge"
+  },
+  "boxberry": {
+    "aliases": [
+      "boxberry",
+      "боксберри"
+    ],
+    "asset": "brand_boxberry.png",
+    "status": "temporary_text_badge"
+  },
+  "svetofor": {
+    "aliases": [
+      "светофор",
+      "магазин светофор"
+    ],
+    "asset": "brand_svetofor.png",
+    "status": "temporary_text_badge"
+  },
+  "metro": {
+    "aliases": [
+      "metro",
+      "метро cash & carry",
+      "metro cash & carry"
+    ],
+    "asset": "brand_metro.png",
+    "status": "temporary_text_badge"
+  }
+}
