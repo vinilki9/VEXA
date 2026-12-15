@@ -14,3 +14,8 @@ router.include_router(platform_admin_cities_router)
 
 from app.platform_admin_orders import router as platform_admin_orders_router
 router.include_router(platform_admin_orders_router)
+
+from app.finance_admin_api import router as platform_admin_finance_router
+router.include_router(platform_admin_finance_router)
+from app.platform_admin_integrations import router as platform_admin_integrations_router
+router.include_router(platform_admin_integrations_router)

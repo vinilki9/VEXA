@@ -153,6 +153,11 @@ class OrderCreate(APIModel):
 
 
 class OrderResponse(APIModel):
+    waiting_charge_kopecks: int = 0
+    waiting_final_seconds: int | None = None
+    waiting_elapsed_seconds: int | None = None
+    waiting_preview: dict | None = None
+    payment_status: str | None = None
     search_phase: str | None = None
     support_state: str | None = None
     id: UUID
@@ -224,6 +229,8 @@ class OrderResponse(APIModel):
 
 
 class OrderPricePreviewResponse(APIModel):
+    wait_free_minutes_snapshot: Decimal | None = None
+    wait_rate_snapshot: int | None = None
     city_code: str
     tariff_id: UUID
 
@@ -305,6 +312,7 @@ class DispatcherResponse(APIModel):
 # ------------------------------------------------------------
 
 class CityResponse(APIModel):
+    vehicle_catalog_scope: str
     id: UUID
     code: str
     name: str

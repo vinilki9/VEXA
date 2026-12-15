@@ -1,6 +1,6 @@
 """Provider adapter contract for future T-Bank / Tochka integration.
 
-No real provider is configured in the 0.3.43 release. Do not interpret an
+No real provider is configured. FIX105 adds a local-only implementation. Do not interpret an
 HTTP 200 from a payment page as verified settlement: only verified signed
 callbacks or authenticated server-side status polling should produce
 VerifiedPayment events.
@@ -27,7 +27,8 @@ class ProviderPayout:
 
 class PaymentProvider(Protocol):
     async def verify_callback(self, body: bytes, headers: dict[str, str]) -> VerifiedPayment:
-        """Reject invalid signature/replay, verify order/amount with bank server."""
+        """Reject invalid signatures; verify order/amount with bank server.
+        Duplicate valid events must be applied idempotently by the ledger."""
         ...
 
     async def create_payout(self, *, payout_id: UUID, recipient_token: str,

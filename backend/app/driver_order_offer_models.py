@@ -58,6 +58,8 @@ class DriverOrderOffer(Base):
             "distance_meters IS NULL OR distance_meters >= 0",
             name="driver_order_offers_distance_nonnegative",
         ),
+        Index("uq_driver_order_offers_one_pending_per_order", "order_id", unique=True,
+              postgresql_where=text("status = 'pending'"), sqlite_where=text("status = 'pending'")),
         # A driver cannot have two simultaneous pending offers (even across orders).
         Index(
             "uq_driver_order_offers_one_pending_per_driver",

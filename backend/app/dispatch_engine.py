@@ -29,17 +29,21 @@ logger = logging.getLogger(__name__)
 
 def mark_no_driver_found(db: Session, order: Order, now: datetime) -> bool:
     """Terminal, non-billable result; old offers cannot be accepted afterwards."""
+    db.flush()
     old_status = order.status
     if old_status != "accepted" or order.driver_user_id is not None:
         return False
-    # All live offers must finish before a search is declared unsuccessful.
-    live_offer = db.scalar(select(DriverOrderOffer.id).where(
+    # Caller holds the order lock. Lock pending offers in the same order as
+    # acceptance. Release expired reservations in the terminal transaction.
+    pending = db.scalars(select(DriverOrderOffer).where(
         DriverOrderOffer.order_id == order.id,
         DriverOrderOffer.status == "pending",
-        DriverOrderOffer.expires_at > now,
-    ).limit(1))
-    if live_offer is not None:
+    ).with_for_update().execution_options(populate_existing=True)).all()
+    if any(normalize_datetime(offer.expires_at) > now for offer in pending):
         return False
+    for offer in pending:
+        offer.status = "expired"
+        offer.responded_at = now
     order.status = "no_driver_found"
     order.updated_at = now
     db.add(OrderStatusHistory(
@@ -94,7 +98,7 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
         try:
             # Consistent lock order: ORDER first, OFFER second, like Driver accept/cancel.
             order = db.scalar(select(Order).where(Order.id == order_id)
-                              .with_for_update(skip_locked=True))
+                              .with_for_update(skip_locked=True).execution_options(populate_existing=True))
             if order is None or order.status not in ("new", "accepted") or order.driver_user_id is not None:
                 db.rollback()
                 continue
@@ -116,7 +120,9 @@ def process_automatic_dispatch(db: Session, limit: int | None = None, *, now: da
                 continue
             try:
                 result = create_next_driver_offer(db=db, order=order)
-                if result.get("offered"):
+                if result.get("no_driver_found"):
+                    stats["no_driver_found"] += 1
+                elif result.get("offered"):
                     stats["offered"] += 1
                 else:
                     stats["waiting"] += 1

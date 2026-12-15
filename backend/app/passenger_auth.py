@@ -28,9 +28,15 @@ from app.phone_utils import normalize_phone
 from app.security import create_passenger_access_token
 
 
+def require_sms_enabled():
+    if not settings.sms_auth_enabled:
+        raise HTTPException(503, "SMS-авторизация временно отключена")
+
+
 router = APIRouter(
     prefix="/api/v1/auth/passenger",
     tags=["Passenger authentication"],
+    dependencies=[Depends(require_sms_enabled)],
 )
 
 
@@ -222,7 +228,7 @@ def complete_authentication(
 
     return {
         "status": "verified",
-        "access_token": create_passenger_access_token(user.id),
+        "access_token": create_passenger_access_token(user.id, db),
         "token_type": "bearer",
     }
 
@@ -435,7 +441,7 @@ def get_authentication_status(
 
         return {
             "status": "verified",
-            "access_token": create_passenger_access_token(user.id),
+            "access_token": create_passenger_access_token(user.id, db),
             "token_type": "bearer",
         }
 

@@ -81,6 +81,8 @@ def city_response(city: City) -> dict:
         "id": str(city.id),
         "name": city.name,
         "code": city.code,
+        "vehicle_catalog_scope": city.vehicle_catalog_scope,
+        "vehicle_catalog_region": city.vehicle_catalog_region,
         "is_active": city.is_active,
         "created_at": city.created_at,
     }
@@ -130,6 +132,8 @@ def create_city(
 
     try:
         db.flush()
+        from app.tariff_defaults import ensure_templates
+        ensure_templates(db,city.id)
 
         write_city_audit(
             db=db,

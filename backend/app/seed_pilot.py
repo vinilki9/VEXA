@@ -71,6 +71,8 @@ def main() -> None:
             db.add(branch)
             db.flush()
 
+        from app.tariff_defaults import ensure_templates
+        ensure_templates(db,city.id)
         db.commit()
 
         print("Начальные данные VEXA подготовлены.")

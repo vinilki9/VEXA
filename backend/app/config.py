@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     default_city_id: str = "obolensk"
 
     # SMS-авторизация пассажиров
+    sms_auth_enabled: bool = False
     sms_auth_primary_provider: str = "sms_aero"
     sms_auth_session_minutes: int = Field(default=5, gt=0, le=15)
     sms_auth_max_attempts: int = Field(default=5, gt=0, le=10)
@@ -89,8 +90,8 @@ class Settings(BaseSettings):
 
         if self.wallet_provider not in {"disabled", "mock"}:
             raise ValueError("WALLET_PROVIDER must be disabled or mock")
-        if environment in {"production", "prod"} and self.wallet_provider == "mock":
-            raise ValueError("Mock wallet payouts are forbidden in production")
+        if environment != "development" and self.wallet_provider == "mock":
+            raise ValueError("Mock wallet payouts require ENVIRONMENT=development")
         if not self.default_city_id.strip():
             raise ValueError("DEFAULT_CITY_ID cannot be empty.")
 

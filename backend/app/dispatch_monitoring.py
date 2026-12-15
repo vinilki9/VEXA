@@ -48,6 +48,15 @@ def record_heartbeat(db: Session, worker_id: str, healthy: bool, now=None):
 SEARCH_STATUSES = ("new", "accepted")
 LOCATION_STATUSES = ("assigned", "arrived", "in_progress")
 LOCATION_MAX_AGE_SECONDS = 90
+# Signals for support, not automatic cancellation or driver penalties.
+STAGE_ATTENTION_SECONDS = {"assigned": 30 * 60, "arrived": 60 * 60, "in_progress": 6 * 60 * 60}
+
+
+def stage_attention(order, now: datetime) -> dict:
+    threshold = STAGE_ATTENTION_SECONDS.get(order.status)
+    since = utc(order.updated_at)
+    return {"late": bool(threshold and since and since < now - timedelta(seconds=threshold)),
+            "since": since, "threshold_seconds": threshold}
 
 
 def search_delay_threshold() -> timedelta:
@@ -101,6 +110,7 @@ def order_diagnostics(db: Session, order: Order, now=None) -> dict:
         profile = db.get(DriverProfile, order.driver_user_id) if order.driver_user_id else None
         fix = db.get(DriverLocation, order.driver_user_id) if profile else None
         result["location"] = location_state(order, profile, fix, now)
+        result["stage"] = stage_attention(order, now)
     return result
 
 
@@ -122,6 +132,9 @@ def operational_snapshot(db: Session, city_code="", branch_id=None, restrict_bra
     overdue = now - search_delay_threshold()
     late_search = and_(searching, Order.created_at < overdue)
     missing_location = and_(active, ~valid_fix)
+    late_stage = or_(*(and_(Order.status == stage,
+                            Order.updated_at < now - timedelta(seconds=seconds))
+                       for stage, seconds in STAGE_ATTENTION_SECONDS.items()))
 
     # Reuse the same scope and predicates for the totals and the bounded lists.
     scope = City.id == Order.city_id
@@ -136,6 +149,7 @@ def operational_snapshot(db: Session, city_code="", branch_id=None, restrict_bra
         func.count(Order.id).filter(late_search).label("late_searches"),
         func.count(Order.id).filter(active).label("active"),
         func.count(Order.id).filter(missing_location).label("awaiting_location"),
+        func.count(Order.id).filter(late_stage).label("late_active_stages"),
         func.min(Order.created_at).filter(searching).label("oldest_search_at"),
     ).select_from(Order).join(City, scope).where(*filters)
     data = dict(db.execute(query).one()._mapping)
@@ -153,6 +167,7 @@ def operational_snapshot(db: Session, city_code="", branch_id=None, restrict_bra
     data["attention"] = {
         "late_searches": attention_rows(late_search, Order.created_at),
         "awaiting_location": attention_rows(missing_location, Order.updated_at),
+        "late_active_stages": attention_rows(late_stage, Order.updated_at),
     }
     pulses = db.scalars(select(DispatchHeartbeat).order_by(DispatchHeartbeat.seen_at.desc()).limit(100)).all()
     data["automation"] = describe_automation(pulses, now, max(120, settings.dispatch_poll_interval_seconds * 6))

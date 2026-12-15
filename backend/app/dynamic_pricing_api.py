@@ -18,6 +18,7 @@ from app.models import (
     User,
 )
 from app.security import get_current_dispatcher
+from app.tariff_permissions import current_pricing_actor, PricingActor, is_admin, require_price
 
 
 router = APIRouter(
@@ -346,23 +347,15 @@ def update_dynamic_pricing_settings(
     payload: DynamicPricingUpdate,
     city_id: UUID,
     branch_id: UUID | None = None,
-    dispatcher: User = Depends(get_current_dispatcher),
+    dispatcher: PricingActor = Depends(current_pricing_actor),
     db: Session = Depends(get_db),
 ):
-    profile = get_dispatcher_profile(db, dispatcher)
-
-    if profile.role != "chief_dispatcher":
-        raise HTTPException(
-            403,
-            "Изменять настройки динамического коэффициента может только главный диспетчер",
-        )
-
-    _, city, branch = _resolve_dispatcher_scope(
-        db,
-        dispatcher,
-        city_id,
-        branch_id,
-    )
+    city=require_price(db,dispatcher,city_id)
+    if is_admin(dispatcher):
+        branch=db.get(Branch,branch_id) if branch_id else None
+        if branch_id and (not branch or not branch.is_active or branch.city_id!=city_id): raise HTTPException(404,'Филиал не найден')
+    else:
+        _,city,branch=_resolve_dispatcher_scope(db,dispatcher,city_id,branch_id)
 
     changes = payload.model_dump(exclude_unset=True)
 

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.legal_acceptance_models import LegalAcceptance
 from app.legal_acceptance_service import accepted_keys_for, pending_documents, record_acceptances
-from app.security import get_current_passenger, get_current_driver, get_current_dispatcher
+from app.security import get_current_passenger, get_current_driver, get_strict_dispatcher
 from app.platform_admin_auth import get_current_platform_admin
 
 router = APIRouter(prefix="/api/v1/legal/account", tags=["Legal acceptance history"])
@@ -22,7 +22,7 @@ class AcceptRequest(BaseModel):
 ROLES = {
     "client": get_current_passenger,
     "driver": get_current_driver,
-    "dispatcher": get_current_dispatcher,
+    "dispatcher": get_strict_dispatcher,
     "admin": get_current_platform_admin,
 }
 

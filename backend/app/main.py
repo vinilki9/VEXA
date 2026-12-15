@@ -1,3 +1,4 @@
+from app.security import dispatch_scope_profile
 
 from datetime import datetime, timezone, timedelta
 from uuid import UUID
@@ -6,7 +7,8 @@ from app.platform_admin_router import router as platform_admin_router
 from app.passenger_auth import router as passenger_auth_router
 from app.legal_documents import router as legal_documents_router
 from app.legal_account_api import router as legal_account_router
-from app.driver_api import router as driver_router
+from app.driver_api import router as driver_router, get_driver_profile
+from app.wallet_service import create_completed_trip_finance
 from app.driver_profile_photo_api import router as driver_profile_photo_router
 from app.driver_transfer_api import router as driver_transfer_router
 from app.phone_utils import normalize_phone
@@ -39,10 +41,12 @@ from app.models import (
     DispatcherProfile,
     Order,
     OrderStatusHistory,
+    TripPaymentConfirmation,
     Tariff,
     TariffChangeHistory,
     User,
 )
+from app.mobile_payment_status import passenger_payment_state
 from app.schemas import (
     CityResponse,
     DispatcherLogin,
@@ -54,6 +58,10 @@ from app.schemas import (
     TariffCreate,
     TariffUpdate,
 )
+from app.login_guard import check_login_attempt
+from app.tariff_permissions import current_pricing_actor, require_price, is_admin, can_price, PricingActor
+from app.platform_admin_auth import get_current_platform_admin
+from app.tariff_permissions_api import router as tariff_permissions_router
 from app.security import (
     create_access_token,
     get_current_dispatcher,
@@ -82,6 +90,24 @@ app.include_router(dispatch_order_router)
 app.include_router(passenger_location_router)
 app.include_router(dynamic_pricing_router)
 app.include_router(platform_admin_router)
+app.include_router(tariff_permissions_router)
+from app.own_live_api import router as own_live_router
+app.include_router(own_live_router)
+from app.driver_application_api import router as driver_application_router
+app.include_router(driver_application_router)
+from app.vehicle_catalog_api import router as vehicle_catalog_router
+app.include_router(vehicle_catalog_router)
+from app.session_api import router as session_router
+app.include_router(session_router)
+
+@app.middleware("http")
+async def private_api_headers(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
 ORDER_STATUSES = {
     "new": {"cancelled"},
     "accepted": {"cancelled"},
@@ -137,6 +163,8 @@ def order_to_response(order: Order, city: City) -> dict:
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        "waiting_charge_kopecks": order.waiting_charge_kopecks,
+        "waiting_final_seconds": order.waiting_final_seconds,
         # Зафиксированный снимок динамического ценообразования.
         "dynamic_pricing_settings_id": (
             order.dynamic_pricing_settings_id
@@ -280,7 +308,7 @@ def get_dispatcher_profile(
     db: Session,
     dispatcher: User,
 ) -> DispatcherProfile:
-    profile = db.get(DispatcherProfile, dispatcher.id)
+    profile = dispatch_scope_profile(db, dispatcher.id)
 
     if profile is None or not profile.is_active:
         raise HTTPException(
@@ -696,19 +724,34 @@ def list_dispatch_tariffs(
     }
 
 
+def validate_active_tariff(tariff):
+    if tariff.is_active and (tariff.vehicle_approval_required or tariff.code in ('economy','comfort','comfort_plus','child','business','premier','elite','ultima_xl','minivan')) and (max(tariff.base_price_kopecks,tariff.minimum_fare_kopecks or 0)<=0 or tariff.maximum_fare_kopecks==0):
+        raise HTTPException(422,'Для активации укажите положительную стоимость подачи или минимальную стоимость')
+
+@app.get('/api/v1/pricing/tariffs')
+def pricing_tariffs(city_id: UUID, actor: PricingActor=Depends(current_pricing_actor),db: Session=Depends(get_db)):
+    from app.tariff_permissions import eligible
+    if not is_admin(actor) and not eligible(db,actor.id,city_id): raise HTTPException(403,'Нет доступа к городу')
+    city=db.get(City,city_id)
+    if city is None: raise HTTPException(404,'Город не найден')
+    rows=db.scalars(select(Tariff).where(Tariff.city_id==city_id).order_by(Tariff.name)).all()
+    return {'can_edit':city.is_active and can_price(db,actor,city_id),'admin':is_admin(actor),'tariffs':[tariff_snapshot(t) for t in rows]}
+
+@app.get('/api/v1/pricing/cities')
+def pricing_cities(actor: PricingActor=Depends(current_pricing_actor),db: Session=Depends(get_db)):
+    from app.tariff_permissions import eligible
+    rows=db.scalars(select(City).where(City.is_active.is_(True)).order_by(City.name)).all()
+    return {'items':[{'id':str(c.id),'name':c.name} for c in rows if is_admin(actor) or eligible(db,actor.id,c.id)]}
+
 @app.post(
     "/api/v1/dispatch/tariffs",
     status_code=201,
 )
 def create_tariff(
     payload: TariffCreate,
-    dispatcher: User = Depends(get_current_dispatcher),
+    dispatcher: PricingActor = Depends(current_pricing_actor),
     db: Session = Depends(get_db),
 ):
-    require_chief_dispatcher(
-        db,
-        dispatcher,
-    )
 
     city = db.scalar(
         select(City).where(
@@ -722,6 +765,10 @@ def create_tariff(
             404,
             "City not found",
         )
+
+    if not is_admin(dispatcher):
+        raise HTTPException(403,"Создавать тарифы может только администратор")
+    require_price(db,dispatcher,city.id)
 
     if (
         payload.minimum_fare_kopecks is not None
@@ -742,6 +789,7 @@ def create_tariff(
         city_id=city.id,
         **data,
     )
+    validate_active_tariff(tariff)
 
     db.add(tariff)
 
@@ -779,13 +827,9 @@ def create_tariff(
 def update_tariff(
     tariff_id: UUID,
     payload: TariffUpdate,
-    dispatcher: User = Depends(get_current_dispatcher),
+    dispatcher: PricingActor = Depends(current_pricing_actor),
     db: Session = Depends(get_db),
 ):
-    require_chief_dispatcher(
-        db,
-        dispatcher,
-    )
 
     tariff = db.get(
         Tariff,
@@ -798,12 +842,17 @@ def update_tariff(
             "Tariff not found",
         )
 
+    require_price(db,dispatcher,tariff.city_id)
+    tariff=db.scalar(select(Tariff).where(Tariff.id==tariff_id).with_for_update().execution_options(populate_existing=True))
+    if tariff is None: raise HTTPException(404,"Тариф не найден")
     old_values = tariff_snapshot(tariff)
 
     changes = payload.model_dump(
         exclude_unset=True
     )
 
+    if not is_admin(dispatcher) and set(changes) & {"code","name","vehicle_class","is_active"}:
+        raise HTTPException(403,"Изменение названия, класса и активности доступно только администратору")
     if not changes:
         raise HTTPException(
             400,
@@ -822,6 +871,10 @@ def update_tariff(
         "free_wait_minutes",
         "waiting_price_per_minute_kopecks",
         "stop_price_kopecks",
+        "child_seat_surcharge_kopecks",
+        "animal_transport_surcharge_kopecks",
+        "cargo_loader_price_per_person_kopecks",
+        "cargo_vehicle_surcharges",
         "is_active",
     }
 
@@ -852,6 +905,7 @@ def update_tariff(
             "Максимальная стоимость меньше минимальной",
         )
 
+    validate_active_tariff(tariff)
     new_values = tariff_snapshot(tariff)
 
     db.add(
@@ -1246,6 +1300,8 @@ def preview_order_price(
     result = {
         "city_code": city.code,
         "tariff_id": tariff.id,
+        "wait_free_minutes_snapshot": str(tariff.free_wait_minutes),
+        "wait_rate_snapshot": tariff.waiting_price_per_minute_kopecks,
         "route_distance_meters": int(
             route_pricing.route.distance_meters.to_integral_value()
         ),
@@ -1677,6 +1733,8 @@ def create_order(
 
         price_rub=total_rubles,
         price_kopecks=total_kopecks,
+        wait_free_minutes_snapshot=Decimal(quote["wait_free_minutes_snapshot"]) if "wait_free_minutes_snapshot" in quote else None,
+        wait_rate_snapshot=quote.get("wait_rate_snapshot"),
 
         # Снимок динамического ценообразования на момент заказа.
         dynamic_pricing_settings_id=(
@@ -1814,6 +1872,7 @@ def dispatcher_login(
     payload: DispatcherLogin,
     db: Session = Depends(get_db),
 ):
+    check_login_attempt("dispatcher", payload.username)
     user = db.scalar(
         select(User).where(
             User.username == payload.username
@@ -1847,7 +1906,7 @@ def dispatcher_login(
 
     return TokenResponse(
         access_token=create_access_token(
-            user.id
+            user.id, db
         )
     )
 
@@ -1900,9 +1959,10 @@ def list_passenger_orders(
     passenger: User = Depends(get_current_passenger),
     db: Session = Depends(get_db),
 ):
-    query = (select(Order, City, TripFeedback.message, TripFeedback.reply, TripFeedback.reply_seen).select_from(Order)
+    query = (select(Order, City, TripFeedback.message, TripFeedback.reply, TripFeedback.reply_seen, TripPaymentConfirmation).select_from(Order)
              .join(City, City.id == Order.city_id)
              .outerjoin(TripFeedback, TripFeedback.order_id == Order.id)
+             .outerjoin(TripPaymentConfirmation, TripPaymentConfirmation.order_id == Order.id)
              .where(Order.passenger_user_id == passenger.id))
     if active_only:
         query = query.where(Order.status.in_(("new", "accepted", "assigned", "arrived", "in_progress")))
@@ -1911,8 +1971,9 @@ def list_passenger_orders(
     rows = db.execute(query.order_by(Order.created_at.desc(), Order.id.desc())
                       .limit(limit).offset(offset))
     result = []
-    for order, city, message, reply, seen in rows:
+    for order, city, message, reply, seen, receipt in rows:
         item = order_to_response(order, city)
+        item["payment_status"] = passenger_payment_state(order, receipt)
         item["support_state"] = ("answered" if seen else "new_reply") if reply else "waiting" if message else None
         result.append(item)
 
@@ -1931,7 +1992,9 @@ def passenger_order_by_request(request_key: str, city_code: str,
     if row is None:
         raise HTTPException(404, "Заказ не найден")
     order, city = row
-    return order_to_response(order, city)
+    result = order_to_response(order, city)
+    result["payment_status"] = passenger_payment_state(order, db.get(TripPaymentConfirmation, order.id))
+    return result
 
 
 @app.get(
@@ -1971,6 +2034,12 @@ def get_passenger_order(
         raise HTTPException(404, "Заказ не найден")
 
     response = order_to_response(order, city)
+    response["payment_status"] = passenger_payment_state(order, db.get(TripPaymentConfirmation, order.id))
+    if order.status == "arrived":
+        from app.trip_wait53 import waiting_elapsed
+        response["waiting_elapsed_seconds"] = waiting_elapsed(db, order.id)
+        from app.trip_finance54 import waiting_preview
+        response["waiting_preview"] = waiting_preview(db, order)
     if order.status == "accepted":
         live_offer = live_driver_offer(db, order.id, datetime.now(timezone.utc))
         response["search_phase"] = "awaiting_driver" if live_offer is not None else "searching"
@@ -1997,7 +2066,7 @@ def cancel_passenger_order(
             Order.id == order_id,
             Order.passenger_user_id == passenger.id,
         )
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
     if order is None:
         raise HTTPException(404, "Заказ не найден")
@@ -2125,10 +2194,9 @@ def update_order_status(
     dispatcher: User = Depends(get_current_dispatcher),
     db: Session = Depends(get_db),
 ):
-    order = db.get(
-        Order,
-        order_id,
-    )
+    # Same lock order as driver acceptance/completion and payment confirmation.
+    order = db.scalar(select(Order).where(Order.id == order_id)
+                      .with_for_update().execution_options(populate_existing=True))
 
     if order is None:
         raise HTTPException(
@@ -2153,6 +2221,10 @@ def update_order_status(
             "Order not found",
         )
 
+    # Retrying a terminal action must not create another history or ledger row.
+    if new_status == order.status and new_status in {"arrived", "in_progress", "completed", "cancelled"}:
+        return order_to_response(order, city)
+
     allowed = ORDER_STATUSES.get(
         order.status,
         set(),
@@ -2167,24 +2239,49 @@ def update_order_status(
             ),
         )
 
+    # Resolve the assigned driver before changing the status. Completion by
+    # support uses the same accounting path as completion by the driver.
+    driver = None
+    profile = None
+    if new_status == "completed":
+        driver = db.get(User, order.driver_user_id) if order.driver_user_id is not None else None
+        if driver is None:
+            raise HTTPException(409, "Невозможно завершить заказ без водителя")
+        profile = get_driver_profile(db, driver)
+        if profile.city_id != order.city_id:
+            raise HTTPException(409, "Город водителя не совпадает с городом заказа")
+
     old_status = order.status
+    now = datetime.now(timezone.utc)
+    try:
+        if old_status == "arrived" and new_status == "in_progress":
+            from app.trip_finance54 import finalize_waiting
+            finalize_waiting(db, order, now)
+        order.status = new_status
+        order.updated_at = now
+        if new_status in {"completed", "cancelled", "no_driver_found"}:
+            db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
+                bindparam("order_id", type_=Uuid())), {"order_id": order.id})
+            offers = db.scalars(select(DriverOrderOffer).where(
+                DriverOrderOffer.order_id == order.id,
+                DriverOrderOffer.status == "pending",
+            ).with_for_update().execution_options(populate_existing=True)).all()
+            for offer in offers:
+                offer.status = "cancelled"
+                offer.responded_at = now
 
-    order.status = new_status
-    order.updated_at = datetime.now(timezone.utc)
-    if new_status in {"completed", "cancelled", "no_driver_found"}:
-        db.execute(text("DELETE FROM passenger_order_locations WHERE order_id = :order_id").bindparams(
-            bindparam("order_id", type_=Uuid())), {"order_id": order.id})
-
-    db.add(
-        OrderStatusHistory(
+        db.add(OrderStatusHistory(
             order_id=order.id,
             old_status=old_status,
             new_status=new_status,
             changed_by_user_id=dispatcher.id,
-        )
-    )
-
-    db.commit()
+        ))
+        if new_status == "completed":
+            create_completed_trip_finance(db=db, order=order, driver=driver, profile=profile)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(order)
 
     return order_to_response(

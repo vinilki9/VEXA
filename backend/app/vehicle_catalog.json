@@ -1,0 +1,5233 @@
+{
+  "version": "2026-12-08-v5-regional",
+  "reference_city": "Москва",
+  "source": "https://pro.yandex.ru/ru-ru/moskva/knowledge-base/taxi/tariffs/auto-list",
+  "reference_dates": {
+    "main": "2026-11-27",
+    "premium": "2026-11-27",
+    "minivan": "2026-11-27"
+  },
+  "complete": false,
+  "main_table_complete": true,
+  "main_source_rows": 391,
+  "main_unique_models": 387,
+  "main_duplicate_rows": 4,
+  "main_source": "Предоставленный пользователем MHT классификатора Москвы от 27.11.2026",
+  "source_tables_complete": true,
+  "source_rows": 425,
+  "source_table_rows": {
+    "main": 391,
+    "premium": 29,
+    "minivan": 5
+  },
+  "source_sha256": "c74eec8b36c6dea8fea6e6d671e7ec00fd52e9fad84f4405f3ac5dea71588f2e",
+  "items": [
+    {
+      "make": "Audi",
+      "model": "A3",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Audi",
+      "model": "A4",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Audi",
+      "model": "A6",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Audi",
+      "model": "A8",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2018,
+        "premier": 2019
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Audi",
+      "model": "Q5",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Audi",
+      "model": "S6",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Audi",
+      "model": "S8",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Avatr",
+      "model": "12",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "BAIC",
+      "model": "EU5",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BAIC",
+      "model": "U5",
+      "reference_min_year": {
+        "economy": 2018,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BAIC",
+      "model": "U5 Plus",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BAIC",
+      "model": "X35",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BAIC",
+      "model": "X55",
+      "reference_min_year": {
+        "economy": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BAIC",
+      "model": "X7",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "BAIC",
+      "model": "X75",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Belgee",
+      "model": "S50",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Belgee",
+      "model": "X50",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Belgee",
+      "model": "X70",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Bentley",
+      "model": "Flying Spur",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Bentley",
+      "model": "Mulsanne",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "BMW",
+      "model": "3er",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BMW",
+      "model": "5er",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "BMW",
+      "model": "7er",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2018,
+        "premier": 2019
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "BMW",
+      "model": "X1",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Chazor",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "D1",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Han",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2020,
+        "child": 2020,
+        "business": 2022
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Qin",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Sea Lion 07",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Seagull",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Seal",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Song L",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Yuan Plus",
+      "reference_min_year": {
+        "economy": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "BYD",
+      "model": "Yuan Up",
+      "reference_min_year": {
+        "economy": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "Alsvin",
+      "reference_min_year": {
+        "economy": 2018,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "Alsvin V7",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS35",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS35 Plus",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ],
+      "aliases": [
+        "Changan CS35 PLUS"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS55",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2021,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS55PLUS",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS75",
+      "reference_min_year": {
+        "economy": 2014,
+        "comfort": 2019,
+        "child": 2014
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS75PLUS",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS85",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "CS95",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2017,
+        "comfort_plus": 2018,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Changan",
+      "model": "Eado",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "Eado Plus",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "Lamore",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Changan",
+      "model": "UNI-K",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Changan",
+      "model": "UNI-S",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "UNI-T",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Changan",
+      "model": "UNI-V",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Arrizo 8",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "eQ7",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 2 Pro",
+      "reference_min_year": {
+        "economy": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 3",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 4",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2022,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 4 Pro",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 5",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 7",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 7 Plus",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 7 Pro",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 7 Pro Max",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 8",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 8 Pro",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 8 Pro Max",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chery",
+      "model": "Tiggo 9",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Captiva",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Cobalt",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Cruze",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Equinox",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Lanos",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Malibu",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Monza",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Nexia",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Orlando",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Tracker",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chevrolet",
+      "model": "TrailBlazer",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Chrysler",
+      "model": "300C",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Citroen",
+      "model": "Berlingo",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Citroen",
+      "model": "C4",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Citroen",
+      "model": "C4 Grand Picasso",
+      "reference_min_year": {
+        "minivan": 2015
+      },
+      "reference_section": "minivan",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Citroen",
+      "model": "C4 Picasso",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016,
+        "minivan": 2015
+      },
+      "reference_section": "main+minivan",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Citroen",
+      "model": "C4 SpaceTourer",
+      "reference_min_year": {
+        "economy": 2018,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Citroen",
+      "model": "SpaceTourer",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Datsun",
+      "model": "on-DO",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "500",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "580",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "Aeolus Haoji",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "Aeolus L7",
+      "reference_min_year": {
+        "economy": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "Aeolus Mage",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "DongFeng",
+      "model": "AX7",
+      "reference_min_year": {
+        "economy": 2015,
+        "comfort": 2019,
+        "child": 2015
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "DongFeng",
+      "model": "iX5",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "DongFeng",
+      "model": "iX7",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "DongFeng",
+      "model": "Shine Max",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [],
+      "aliases": [
+        "Dongfeng Shine Max"
+      ]
+    },
+    {
+      "make": "Evolute",
+      "model": "I-joy",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ],
+      "aliases": [
+        "Evolute i-JOY"
+      ]
+    },
+    {
+      "make": "Evolute",
+      "model": "I-pro",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Evolute",
+      "model": "i-SKY",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Evolute",
+      "model": "i-SPACE",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [],
+      "aliases": [
+        "Evolute i-Space"
+      ]
+    },
+    {
+      "make": "EXEED",
+      "model": "LX",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "EXEED",
+      "model": "RX",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "EXEED",
+      "model": "TXL",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "EXEED",
+      "model": "VX",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune B70",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune NAT",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune T55",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune T77",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune T90",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Bestune T99",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Besturn B70",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Besturn X40",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "Besturn X80",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "FAW",
+      "model": "X80",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Fiesta",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Focus",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Fusion",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Fusion (North America)",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Galaxy",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016,
+        "minivan": 2014
+      },
+      "reference_section": "main+minivan",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Kuga",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Mondeo",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Ford",
+      "model": "S-MAX",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Tourneo Connect",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Forthing",
+      "model": "T5 EVO",
+      "reference_min_year": {
+        "economy": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Forthing",
+      "model": "Yacht",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "GAC",
+      "model": "Aion Y Plus",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2023,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "GAC",
+      "model": "GS3",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "GAC",
+      "model": "GS5",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "GAC",
+      "model": "GS8",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2016,
+        "comfort_plus": 2018,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "GAC",
+      "model": "M8",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023,
+        "business": 2023,
+        "ultima_xl": 2023
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite"
+      ]
+    },
+    {
+      "make": "GAC",
+      "model": "Trumpchi Empow",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "GAC",
+      "model": "Trumpchi GS4",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "GAC",
+      "model": "Trumpchi M8",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Atlas",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Atlas Pro",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Azkarra",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Boyue",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Boyue Cool",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Cityray",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Coolray",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Emgrand",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Emgrand 7",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Emgrand EC7",
+      "reference_min_year": {
+        "economy": 2014,
+        "child": 2014
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Emgrand X7",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Galaxy L6",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Galaxy Starship 7",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Geometry C",
+      "reference_min_year": {
+        "economy": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Geometry E",
+      "reference_min_year": {
+        "economy": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "GX3",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Monjaro",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Okavango",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Preface",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Geely",
+      "model": "Tugella",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Geely",
+      "model": "Xingyue L",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Genesis",
+      "model": "G70",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Genesis",
+      "model": "G80",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2016,
+        "comfort_plus": 2018,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Genesis",
+      "model": "G90",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2016,
+        "comfort_plus": 2018,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Haval",
+      "model": "F7",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Haval",
+      "model": "F7x",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Haval",
+      "model": "H3",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Haval",
+      "model": "H6",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Haval",
+      "model": "Jolion",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Haval",
+      "model": "M6",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2021,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Honda",
+      "model": "Accord",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Honda",
+      "model": "Civic",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Honda",
+      "model": "Crider",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hongqi",
+      "model": "E-QM5",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hongqi",
+      "model": "H5",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2017,
+        "business": 2022
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Hongqi",
+      "model": "H7",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hongqi",
+      "model": "H9",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2020,
+        "child": 2020,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Hongqi",
+      "model": "HS3",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hongqi",
+      "model": "HS5",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hyundai",
+      "model": "Accent",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Avante",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Celesta",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Creta",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2024,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Custo",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Elantra",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Genesis",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Grand Starex",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Grandeur",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hyundai",
+      "model": "i30",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "i40",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Kona",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Mufasa",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Palisade",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2018,
+        "comfort_plus": 2019,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hyundai",
+      "model": "Solaris",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Sonata",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hyundai",
+      "model": "Staria",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Hyundai",
+      "model": "Tucson",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Venue",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "model": "Verna",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "iCar",
+      "model": "03",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Infiniti",
+      "model": "Q70",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Infiniti",
+      "model": "QX60",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Iran Khodro",
+      "model": "Tara",
+      "reference_min_year": {
+        "economy": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "e-J7",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "J7",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ],
+      "reference_notes": {
+        "comfort_plus": "не допускается (кроме машин 2023 года, которые были зарегистрированы в сервисе не позднее 2 октября 2023); исключение исходного сервиса не переносится автоматически в VEXA."
+      }
+    },
+    {
+      "make": "JAC",
+      "model": "JS3",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "JS4",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "JS6",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "JAC",
+      "model": "S3",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "S5 (Eagle)",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "JAC",
+      "model": "Sunray",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Jaecoo",
+      "model": "J7",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jaecoo",
+      "model": "J8",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jaguar",
+      "model": "XF",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jeep",
+      "model": "Compass",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetour",
+      "model": "Dashing",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jetour",
+      "model": "X50",
+      "reference_min_year": {
+        "economy": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetour",
+      "model": "X70",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetour",
+      "model": "X70 PLUS",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jetour",
+      "model": "X90",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jetour",
+      "model": "X90 PLUS",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Jetour",
+      "model": "X95",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetta",
+      "model": "VA3",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetta",
+      "model": "VS5",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Jetta",
+      "model": "VS7",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kaiyi",
+      "model": "E5",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kaiyi",
+      "model": "X3",
+      "reference_min_year": {
+        "economy": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kaiyi",
+      "model": "X3 Pro",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kaiyi",
+      "model": "X7 Kunlun",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Cadenza",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "Carnival",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016,
+        "minivan": 2016
+      },
+      "reference_section": "main+minivan",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Cee'd",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Cee'd GT",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Cee'd SW",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Cerato",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "EV5",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Forte",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "K3",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "K5",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "K7",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "K8",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "K9",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "K900",
+      "reference_min_year": {
+        "economy": 2014,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2014
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "Optima",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Pegas",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "ProCeed",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Quoris",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Kia",
+      "model": "Rio",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Seltos",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2022,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Sorento",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Soul",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Sportage",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Stinger",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "Stonic",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Kia",
+      "model": "XCeed",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Knewstar",
+      "model": "001",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Aura",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Aura"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Granta",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Granta"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Iskra",
+      "reference_min_year": {
+        "economy": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Iskra"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Kalina",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Kalina"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Largus",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Largus"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Niva Travel",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Niva Travel"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Priora",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Priora"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "Vesta",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) Vesta"
+      ]
+    },
+    {
+      "make": "LADA",
+      "model": "XRAY",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ],
+      "aliases": [
+        "LADA (ВАЗ) XRAY"
+      ]
+    },
+    {
+      "make": "Lexus",
+      "model": "ES",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Lexus",
+      "model": "GS",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Lexus",
+      "model": "RX",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Lifan",
+      "model": "Murman",
+      "reference_min_year": {
+        "economy": 2015,
+        "child": 2015
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Lifan",
+      "model": "Solano",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Lifan",
+      "model": "X60",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Livan",
+      "model": "S6 Pro",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Livan",
+      "model": "X3 Pro",
+      "reference_min_year": {
+        "economy": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Livan",
+      "model": "X6 Pro",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "LiXiang",
+      "model": "L7",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023,
+        "business": 2023,
+        "premier": 2023
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "LiXiang",
+      "model": "L9",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022,
+        "business": 2022,
+        "premier": 2022
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Maple",
+      "model": "X3 Pro",
+      "reference_min_year": {
+        "economy": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mazda",
+      "model": "3",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mazda",
+      "model": "6",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Mazda",
+      "model": "Atenza",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Mazda",
+      "model": "CX-5",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "C-klasse",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "E-klasse",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "E-klasse AMG",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2020
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "EQS",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021,
+        "business": 2021,
+        "premier": 2021
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "EQS SUV",
+      "reference_min_year": {
+        "business": 2022,
+        "premier": 2022
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "EQV",
+      "reference_min_year": {},
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "business",
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "GLC",
+      "reference_min_year": {
+        "economy": 2015,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2015
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "Maybach S-klasse",
+      "reference_min_year": {
+        "economy": 2014,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2014,
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "S-klasse",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2018,
+        "premier": 2019
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ],
+      "reference_conditional": {
+        "elite": {
+          "min_year": 2021,
+          "condition": "только в кузове W223"
+        }
+      },
+      "reference_notes": {
+        "elite": "От 2021: только в кузове W223; требуется отдельная проверка."
+      }
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "S-klasse AMG",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013,
+        "business": 2018,
+        "premier": 2019
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ],
+      "reference_conditional": {
+        "elite": {
+          "min_year": 2021,
+          "condition": "только в кузове W223"
+        }
+      },
+      "reference_notes": {
+        "elite": "От 2021: только в кузове W223; требуется отдельная проверка."
+      }
+    },
+    {
+      "make": "Mercedes-Benz",
+      "model": "V-klasse",
+      "reference_min_year": {
+        "ultima_xl": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "business",
+        "premier",
+        "elite"
+      ]
+    },
+    {
+      "make": "MG",
+      "model": "5",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "MG",
+      "model": "6",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mitsubishi",
+      "model": "ASX",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mitsubishi",
+      "model": "Attrage",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mitsubishi",
+      "model": "Outlander",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mitsubishi",
+      "model": "Xpander",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2021,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Mobilize",
+      "model": "Limo",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Nissan",
+      "model": "Almera",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Altima",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Nissan",
+      "model": "Micra",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Note",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Qashqai",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Rogue",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Sentra",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Teana",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "Terrano",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Nissan",
+      "model": "X-Trail",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Omoda",
+      "model": "C5",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Omoda",
+      "model": "C7",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Omoda",
+      "model": "S5",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Omoda",
+      "model": "S5 GT",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Opel",
+      "model": "Astra",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Opel",
+      "model": "Crossland X",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Opel",
+      "model": "Insignia",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Opel",
+      "model": "Zafira",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "model": "301",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "model": "308",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "model": "408",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "model": "Partner",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "model": "Traveller",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ravon",
+      "model": "Gentra",
+      "reference_min_year": {
+        "economy": 2017,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Ravon",
+      "model": "Nexia R3",
+      "reference_min_year": {},
+      "reference_section": "main",
+      "reference_not_listed": [
+        "economy",
+        "comfort",
+        "comfort_plus",
+        "child"
+      ]
+    },
+    {
+      "make": "Ravon",
+      "model": "R4",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Arkana",
+      "reference_min_year": {
+        "economy": 2019,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Dokker",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Duster",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Kadjar",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Kaptur",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Logan",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Logan Stepway",
+      "reference_min_year": {
+        "economy": 2018,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Megane",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Samsung QM6",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Renault",
+      "model": "Samsung SM6",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Renault",
+      "model": "Samsung XM3",
+      "reference_min_year": {
+        "economy": 2020,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Sandero",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Scenic",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Renault",
+      "model": "Talisman",
+      "reference_min_year": {
+        "economy": 2015,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2015
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Rolls-Royce",
+      "model": "Cullinan",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Rolls-Royce",
+      "model": "Ghost",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Rolls-Royce",
+      "model": "Phantom",
+      "reference_min_year": {
+        "business": 2018,
+        "premier": 2019,
+        "elite": 2019
+      },
+      "reference_section": "premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Kamiq",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Karoq",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2021,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Kodiaq",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2019,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Octavia",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Octavia RS",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Rapid",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skoda",
+      "model": "Superb",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Skoda",
+      "model": "Yeti",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Skywell",
+      "model": "ET5",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Skywell",
+      "model": "HT-i",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Soueast",
+      "model": "DX8S",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Soueast",
+      "model": "S07",
+      "reference_min_year": {
+        "economy": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Soueast",
+      "model": "S09",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Subaru",
+      "model": "Legacy",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Subaru",
+      "model": "Outback",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Suzuki",
+      "model": "Baleno",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Suzuki",
+      "model": "Vitara",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "SWM",
+      "model": "G01",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "SWM",
+      "model": "G01F",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "SWM",
+      "model": "G05",
+      "reference_min_year": {
+        "economy": 2019,
+        "comfort": 2021,
+        "child": 2019
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "SWM",
+      "model": "G05 Pro",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Tenet",
+      "model": "T4",
+      "reference_min_year": {
+        "economy": 2025,
+        "comfort": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Tenet",
+      "model": "T7",
+      "reference_min_year": {
+        "economy": 2025,
+        "comfort": 2025,
+        "comfort_plus": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Tenet",
+      "model": "T8",
+      "reference_min_year": {
+        "economy": 2025,
+        "comfort": 2025,
+        "comfort_plus": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Tesla",
+      "model": "Model 3",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Tesla",
+      "model": "Model Y",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2020,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Toyota",
+      "model": "Avalon",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2015,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Toyota",
+      "model": "Avensis",
+      "reference_min_year": {
+        "economy": 2013,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "bZ3",
+      "reference_min_year": {
+        "economy": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "Camry",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla Axio",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "Levin",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "Prius",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Toyota",
+      "model": "RAV 4",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "UMO",
+      "model": "5",
+      "reference_min_year": {
+        "economy": 2025,
+        "comfort": 2025,
+        "comfort_plus": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "VGV",
+      "model": "U75PLUS",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Arteon",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2019,
+        "child": 2017
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Bora",
+      "reference_min_year": {
+        "economy": 2018,
+        "comfort": 2021,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Caddy",
+      "reference_min_year": {
+        "economy": 2017,
+        "comfort": 2021,
+        "child": 2017,
+        "minivan": 2015
+      },
+      "reference_section": "main+minivan",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Caravelle",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Golf",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "ID.6",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Jetta",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Lavida",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Passat",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2019,
+        "comfort_plus": 2022,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Polo",
+      "reference_min_year": {
+        "economy": 2016,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Taos",
+      "reference_min_year": {
+        "economy": 2020,
+        "comfort": 2021,
+        "comfort_plus": 2022,
+        "child": 2020
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Tayron",
+      "reference_min_year": {
+        "economy": 2018,
+        "child": 2018
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "model": "Tiguan",
+      "reference_min_year": {
+        "economy": 2016,
+        "comfort": 2021,
+        "child": 2016
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Volvo",
+      "model": "S90",
+      "reference_min_year": {
+        "economy": 2013,
+        "comfort": 2016,
+        "comfort_plus": 2018,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Voyah",
+      "model": "Dream",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021,
+        "business": 2021,
+        "premier": 2021,
+        "ultima_xl": 2021
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "elite"
+      ]
+    },
+    {
+      "make": "Voyah",
+      "model": "Free",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Voyah",
+      "model": "Passion",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022,
+        "business": 2022
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "premier",
+        "elite",
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Xcite",
+      "model": "X-Cross 7",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Xcite",
+      "model": "X-Cross 8",
+      "reference_min_year": {
+        "economy": 2024,
+        "comfort": 2024,
+        "comfort_plus": 2024,
+        "child": 2024
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Zeekr",
+      "model": "001",
+      "reference_min_year": {
+        "economy": 2021,
+        "comfort": 2021,
+        "comfort_plus": 2021,
+        "child": 2021
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Zeekr",
+      "model": "009",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "comfort_plus": 2022,
+        "child": 2022,
+        "business": 2022,
+        "premier": 2022,
+        "elite": 2022
+      },
+      "reference_section": "main+premium",
+      "reference_not_listed": [
+        "ultima_xl"
+      ]
+    },
+    {
+      "make": "Zeekr",
+      "model": "X",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "comfort_plus": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    },
+    {
+      "make": "Zotye",
+      "model": "T600",
+      "reference_min_year": {
+        "economy": 2013,
+        "child": 2013
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort",
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "АмберАвто",
+      "model": "А5",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Москвич",
+      "model": "3",
+      "reference_min_year": {
+        "economy": 2022,
+        "comfort": 2022,
+        "child": 2022
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Москвич",
+      "model": "6",
+      "reference_min_year": {
+        "economy": 2023,
+        "comfort": 2023,
+        "child": 2023
+      },
+      "reference_section": "main",
+      "reference_not_listed": [
+        "comfort_plus"
+      ]
+    },
+    {
+      "make": "Москвич",
+      "model": "M70",
+      "reference_min_year": {
+        "economy": 2025,
+        "comfort": 2025,
+        "comfort_plus": 2025,
+        "child": 2025
+      },
+      "reference_section": "main",
+      "reference_not_listed": []
+    }
+  ],
+  "policy_country": "RU",
+  "policy_scope": "moscow_spb_and_oblasts",
+  "policy_basis": "moscow_mht_2026-11-27",
+  "reference_only": true,
+  "tariff_keys": [
+    "economy",
+    "comfort",
+    "comfort_plus",
+    "child",
+    "business",
+    "premier",
+    "elite",
+    "ultima_xl",
+    "minivan"
+  ],
+  "available_tariffs": [
+    "economy",
+    "comfort",
+    "comfort_plus",
+    "child",
+    "business",
+    "premier",
+    "elite",
+    "ultima_xl",
+    "minivan"
+  ],
+  "policy_regions": [
+    "Москва",
+    "Московская область",
+    "Санкт-Петербург",
+    "Ленинградская область"
+  ]
+}

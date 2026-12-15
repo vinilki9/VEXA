@@ -1,3 +1,4 @@
+from app.security import dispatch_scope_profile
 
 from datetime import date, datetime, time, timedelta, timezone
 from io import BytesIO
@@ -35,10 +36,7 @@ def get_dispatcher_profile(
     db: Session,
     dispatcher: User,
 ) -> DispatcherProfile:
-    profile = db.get(
-        DispatcherProfile,
-        dispatcher.id,
-    )
+    profile = dispatch_scope_profile(db, dispatcher.id)
 
     if profile is None or not profile.is_active:
         raise HTTPException(

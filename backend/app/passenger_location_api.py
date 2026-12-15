@@ -1,3 +1,4 @@
+from app.security import dispatch_scope_profile
 """Consent-based, order-scoped passenger live location sharing."""
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -131,7 +132,7 @@ def stop_passenger_location_sharing(
     order = db.scalar(select(Order).where(
         Order.id == order_id,
         Order.passenger_user_id == passenger.id,
-    ))
+    ).with_for_update().execution_options(populate_existing=True))
     if order is None:
         raise HTTPException(404, "Заказ не найден")
     delete_query = text(PASSENGER_LOCATION_DELETE_OWNER_SQL).bindparams(
@@ -173,7 +174,7 @@ def dispatch_passenger_locations(
     db: Session = Depends(get_db),
 ):
     _private(response)
-    profile = db.get(DispatcherProfile, dispatcher.id)
+    profile = dispatch_scope_profile(db, dispatcher.id)
     if profile is None or not profile.is_active:
         raise HTTPException(403, "Доступ диспетчера запрещён")
 

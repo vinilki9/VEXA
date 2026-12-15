@@ -59,6 +59,13 @@ class City(Base):
         nullable=False,
     )
 
+    vehicle_catalog_region: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
+    @property
+    def vehicle_catalog_scope(self) -> str:
+        from app.vehicle_reference import city_scope
+        return city_scope(self.code, self.name, self.vehicle_catalog_region)
+
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
@@ -249,6 +256,9 @@ class Tariff(Base):
         String(80),
         nullable=False,
     )
+
+    # Enable explicitly after reviewing the city fleet. Legacy tariffs remain unchanged.
+    vehicle_approval_required: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"), nullable=False)
 
     base_price_kopecks: Mapped[int] = mapped_column(
         Integer,
@@ -541,6 +551,15 @@ class DispatcherProfile(Base):
 # VEHICLES
 # ============================================================
 
+class TariffPricePermission(Base):
+    __tablename__ = "tariff_price_permissions"
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    city_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("cities.id", ondelete="CASCADE"), primary_key=True)
+    granted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    updated_by: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id"), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, nullable=False)
+
+
 class Vehicle(Base):
     __tablename__ = "vehicles"
 
@@ -585,6 +604,8 @@ class Vehicle(Base):
         unique=True,
     )
 
+    manufacture_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
@@ -596,6 +617,19 @@ class Vehicle(Base):
         default=now_utc,
         nullable=False,
     )
+
+
+class VehicleTariffApproval(Base):
+    __tablename__ = "vehicle_tariff_approvals"
+    vehicle_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("vehicles.id", ondelete="CASCADE"), primary_key=True)
+    tariff_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("tariffs.id", ondelete="CASCADE"), primary_key=True)
+    approved: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    make: Mapped[str] = mapped_column(String(80), nullable=False)
+    model: Mapped[str] = mapped_column(String(80), nullable=False)
+    manufacture_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    vehicle_class: Mapped[str] = mapped_column(String(80), nullable=False)
+    updated_by: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id"), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, nullable=False)
 
 
 # ============================================================
@@ -632,6 +666,12 @@ class CityOrderCounter(Base):
 class Order(Base):
     __tablename__ = "orders"
     __table_args__ = (
+        Index("uq_orders_active_driver", "driver_user_id", unique=True,
+              postgresql_where=text("driver_user_id IS NOT NULL AND status IN ('assigned','arrived','in_progress')"),
+              sqlite_where=text("driver_user_id IS NOT NULL AND status IN ('assigned','arrived','in_progress')")),
+        Index("uq_orders_active_vehicle", "vehicle_id", unique=True,
+              postgresql_where=text("vehicle_id IS NOT NULL AND status IN ('assigned','arrived','in_progress')"),
+              sqlite_where=text("vehicle_id IS NOT NULL AND status IN ('assigned','arrived','in_progress')")),
         UniqueConstraint(
             "city_id",
             "idempotency_key",
@@ -696,10 +736,12 @@ class Order(Base):
                     + animal_transport_surcharge_kopecks
                     + cargo_vehicle_surcharge_kopecks
                     + cargo_loaders_surcharge_kopecks
+                    + waiting_charge_kopecks
             )
             """,
             name="orders_fare_breakdown_consistent",
         ),
+        CheckConstraint("waiting_charge_kopecks >= 0 AND (waiting_final_seconds IS NULL OR waiting_final_seconds >= 0) AND (wait_free_minutes_snapshot IS NULL OR wait_free_minutes_snapshot >= 0) AND (wait_rate_snapshot IS NULL OR wait_rate_snapshot >= 0)", name="orders_wait_nonnegative"),
         Index("ix_orders_passenger_created_id", "passenger_user_id", "created_at", "id"),
         Index("ix_orders_passenger_active_created", "passenger_user_id", "created_at", "id",
               postgresql_where=text("status IN ('new','accepted','assigned','arrived','in_progress')"),
@@ -841,6 +883,11 @@ class Order(Base):
         Numeric(8, 2),
         nullable=True,
     )
+
+    wait_free_minutes_snapshot: Mapped[Decimal | None] = mapped_column(Numeric(9, 2), nullable=True)
+    wait_rate_snapshot: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    waiting_charge_kopecks: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    waiting_final_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     fare_dynamic_adjustment_kopecks: Mapped[int | None] = mapped_column(
         Integer,
@@ -1469,10 +1516,9 @@ class DriverWallet(Base):
             "reserved_kopecks >= 0",
             name="driver_wallet_reserved_nonnegative",
         ),
-        CheckConstraint(
-            "reserved_kopecks = 0 OR reserved_kopecks <= balance_kopecks",
-            name="driver_wallet_reserved_lte_balance",
-        ),
+        # The signed net balance can fall below an earlier payout reservation
+        # when a subsequent cash trip incurs commission. The reservation is
+        # immutable until the payout settles; no new payout can use that gap.
         Index(
             "ix_driver_wallets_city_branch",
             "city_id",
@@ -1870,3 +1916,14 @@ def create_wallet_for_new_driver(mapper, connection, target):
             reserved_kopecks=0, created_at=now_utc(), updated_at=now_utc(),
         )
     )
+
+
+class OrderLiveRoute(Base):
+    __tablename__ = "order_live_routes"
+    order_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("orders.id", ondelete="CASCADE"), primary_key=True)
+    driver_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    points: Mapped[list] = mapped_column(JSON, nullable=False)
+    remaining_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
+    eta_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

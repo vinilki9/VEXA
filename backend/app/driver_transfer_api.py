@@ -1,3 +1,4 @@
+from app.security import dispatch_scope_profile
 
 from uuid import UUID
 
@@ -35,10 +36,7 @@ def require_chief_dispatcher(
     db: Session,
     dispatcher: User,
 ) -> DispatcherProfile:
-    profile = db.get(
-        DispatcherProfile,
-        dispatcher.id,
-    )
+    profile = dispatch_scope_profile(db, dispatcher.id)
 
     if (
         profile is None

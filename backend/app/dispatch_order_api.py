@@ -1,6 +1,10 @@
+from app.security import dispatch_scope_profile
 
 from datetime import datetime, timedelta, timezone
-from math import asin, cos, radians, sin, sqrt
+from math import asin, cos, radians, sin, sqrt, isfinite
+
+from sqlalchemy.exc import IntegrityError
+from app.config import settings
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -11,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dispatch_monitoring import operational_snapshot, order_diagnostics
 from app.legal_dispatch_gate import legal_eligibility
+from app.vehicle_catalog import vehicle_matches_order
 from app.driver_order_offer_models import DriverOrderOffer
 from app.models import (
     Branch,
@@ -57,10 +62,7 @@ def get_dispatcher_profile(
     db: Session,
     dispatcher: User,
 ) -> DispatcherProfile:
-    profile = db.get(
-        DispatcherProfile,
-        dispatcher.id,
-    )
+    profile = dispatch_scope_profile(db, dispatcher.id)
 
     if profile is None or not profile.is_active:
         raise HTTPException(
@@ -473,6 +475,16 @@ def calculate_distance_meters(
     )
 
 
+def dispatch_scope_open(db: Session, order: Order) -> bool:
+    city = db.get(City, order.city_id, populate_existing=True)
+    if city is None or not city.is_active:
+        return False
+    if order.branch_id is None:
+        return True
+    branch = db.get(Branch, order.branch_id, populate_existing=True)
+    return bool(branch is not None and branch.is_active and branch.city_id == order.city_id)
+
+
 def validate_order_for_assignment(
     db: Session,
     order: Order,
@@ -482,11 +494,8 @@ def validate_order_for_assignment(
         order.city_id,
     )
 
-    if city is None or not city.is_active:
-        raise HTTPException(
-            409,
-            "Город заказа недоступен",
-        )
+    if not dispatch_scope_open(db, order):
+        raise HTTPException(409, "Город или филиал заказа недоступен")
 
     if order.status != "accepted":
         raise HTTPException(
@@ -531,24 +540,31 @@ def get_eligible_branch_condition(
     )
 
 
+def valid_dispatch_coordinates(lat, lon) -> bool:
+    return (lat is not None and lon is not None and isfinite(lat) and isfinite(lon)
+            and -90 <= lat <= 90 and -180 <= lon <= 180)
+
+
+def dispatch_location_fresh(location, now: datetime) -> bool:
+    return bool(location is not None and location.recorded_at is not None
+                and valid_dispatch_coordinates(location.latitude, location.longitude)
+                and now - GPS_MAX_AGE <= normalize_datetime(location.recorded_at) <= now + GPS_FUTURE_TOLERANCE)
+
+
 def get_available_driver_candidates(
     db: Session,
     order: Order,
     excluded_driver_ids: set[UUID] | None = None,
 ) -> list[tuple]:
-    if (
-        order.pickup_latitude is None
-        or order.pickup_longitude is None
-    ):
+    if not dispatch_scope_open(db, order):
+        return []
+    if not valid_dispatch_coordinates(order.pickup_latitude, order.pickup_longitude):
         raise HTTPException(
             409,
             "У заказа отсутствуют GPS-координаты подачи",
         )
 
     now = datetime.now(timezone.utc)
-    oldest_allowed = now - GPS_MAX_AGE
-    newest_allowed = now + GPS_FUTURE_TOLERANCE
-
     busy_driver_ids = get_busy_driver_ids(db)
 
     excluded_driver_ids = excluded_driver_ids or set()
@@ -556,7 +572,6 @@ def get_available_driver_candidates(
     pending_rows = db.scalars(
         select(DriverOrderOffer.driver_user_id).where(
             DriverOrderOffer.status == "pending",
-            DriverOrderOffer.expires_at > now,
         )
     ).all()
 
@@ -598,17 +613,7 @@ def get_available_driver_candidates(
             driver_id,
         )
 
-        if location is None:
-            continue
-
-        recorded_at = normalize_datetime(
-            location.recorded_at
-        )
-
-        if recorded_at < oldest_allowed:
-            continue
-
-        if recorded_at > newest_allowed:
+        if not dispatch_location_fresh(location, now):
             continue
 
         vehicles = db.scalars(
@@ -625,7 +630,7 @@ def get_available_driver_candidates(
             continue
 
         # Prevent unverified drivers from receiving even an offer.
-        vehicle = next((v for v in vehicles if legal_eligibility(
+        vehicle = next((v for v in vehicles if vehicle_matches_order(db, order, v) and legal_eligibility(
             db, driver_id, v.id, child_seats_required=bool(order.child_seat)
         )[0]), None)
         if vehicle is None:
@@ -683,7 +688,7 @@ def create_next_driver_offer(
             DriverOrderOffer.order_id == order.id,
             DriverOrderOffer.status == "pending",
         )
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if pending_offer is not None:
@@ -718,6 +723,7 @@ def create_next_driver_offer(
 
         pending_offer.status = "expired"
         pending_offer.responded_at = now
+        db.flush()  # SessionLocal disables autoflush; release the pending unique slot.
 
     if order.status != "accepted":
         raise HTTPException(
@@ -730,6 +736,13 @@ def create_next_driver_offer(
             409,
             "К заказу уже назначен водитель",
         )
+
+    if (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds:
+        from app.dispatch_engine import mark_no_driver_found
+        if mark_no_driver_found(db, order, now):
+            return {"success": True, "offered": False, "no_driver_found": True,
+                    "message": "Поиск завершён: свободных машин не найдено"}
+        return {"success": True, "offered": False, "search_in_progress": True}
 
     previous_offers = db.scalars(
         select(DriverOrderOffer.driver_user_id).where(
@@ -745,21 +758,43 @@ def create_next_driver_offer(
         excluded_driver_ids=excluded_driver_ids,
     )
 
-    if not candidates:
-        try:
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
-
-        raise HTTPException(
-            409,
-            NO_AVAILABLE_DRIVERS_MESSAGE,
-        )
-
-    distance, _, _, selected_driver, selected_vehicle = (
-        candidates[0]
-    )
+    # All assignment paths lock ORDER -> OFFER (if present) -> DRIVER.
+    # SKIP LOCKED avoids blocking unrelated orders on a contested driver.
+    selected = None
+    for _, _, _, candidate, candidate_vehicle in candidates:
+        locked = db.scalar(select(DriverProfile).where(DriverProfile.user_id == candidate.user_id)
+                           .with_for_update(skip_locked=True).execution_options(populate_existing=True))
+        if locked is None or not locked.is_active or not locked.is_online or locked.city_id != order.city_id or locked.branch_id not in (None, order.branch_id):
+            # Keep lock order deterministic: never acquire a second driver lock in this transaction.
+            if locked is not None:
+                break
+            continue
+        fresh_user = db.get(User, locked.user_id, populate_existing=True)
+        fresh_vehicle = db.get(Vehicle, candidate_vehicle.id, populate_existing=True)
+        fix = db.get(DriverLocation, locked.user_id, populate_existing=True)
+        now = datetime.now(timezone.utc)
+        busy = db.scalar(select(Order.id).where(Order.status.in_(ACTIVE_ORDER_STATUSES),
+                         or_(Order.driver_user_id == locked.user_id, Order.vehicle_id == candidate_vehicle.id)).limit(1))
+        pending = db.scalar(select(DriverOrderOffer.id).where(DriverOrderOffer.driver_user_id == locked.user_id,
+                            DriverOrderOffer.status == "pending").limit(1))
+        if (busy is None and pending is None and fresh_user is not None and fresh_user.is_active
+                and fresh_vehicle is not None and fresh_vehicle.is_active and fresh_vehicle.driver_user_id == locked.user_id
+                and fresh_vehicle.city_id == order.city_id and dispatch_location_fresh(fix, now)
+                and vehicle_matches_order(db, order, fresh_vehicle, lock=True)
+                and legal_eligibility(db, locked.user_id, fresh_vehicle.id, child_seats_required=bool(order.child_seat))[0]):
+            distance = calculate_distance_meters(order.pickup_latitude, order.pickup_longitude, fix.latitude, fix.longitude)
+            selected = (distance, locked, fresh_vehicle)
+        break
+    now = datetime.now(timezone.utc)
+    if (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds:
+        from app.dispatch_engine import mark_no_driver_found
+        if mark_no_driver_found(db, order, now):
+            return {"success": True, "offered": False, "no_driver_found": True,
+                    "message": "Поиск завершён: свободных машин не найдено"}
+    if selected is None:
+        db.commit()
+        raise HTTPException(409, NO_AVAILABLE_DRIVERS_MESSAGE)
+    distance, selected_driver, selected_vehicle = selected
 
     attempt_number = len(previous_offers) + 1
 
@@ -787,6 +822,9 @@ def create_next_driver_offer(
     try:
         db.commit()
         db.refresh(offer)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, NO_AVAILABLE_DRIVERS_MESSAGE)
     except Exception:
         db.rollback()
         raise
@@ -846,10 +884,11 @@ def process_expired_driver_offers(
         order = db.scalar(
             select(Order)
             .where(Order.id == order_id)
-            .with_for_update()
+            .with_for_update(skip_locked=True).execution_options(populate_existing=True)
         )
 
         if order is None:
+            db.rollback()
             continue
 
         if order.status != "accepted" or order.driver_user_id is not None:
@@ -882,7 +921,7 @@ def process_expired_driver_offers(
                 offer.status = "expired"
                 offer.responded_at = now
             db.commit()
-            processed_orders += 1
+            processed_orders += int(bool(stale_offers))
             continue
 
         try:
@@ -917,6 +956,8 @@ def save_driver_assignment(
     city: City,
     distance_meters: float | None = None,
 ) -> dict:
+    if not vehicle_matches_order(db, order, vehicle, lock=True):
+        raise HTTPException(409, "Автомобиль не допущен к тарифу")
     permitted, blockers = legal_eligibility(db, driver_profile.user_id, vehicle.id,
         child_seats_required=bool(order.child_seat))
     if not permitted:
@@ -930,7 +971,7 @@ def save_driver_assignment(
             DriverOrderOffer.order_id == order.id,
             DriverOrderOffer.status == "pending",
         )
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     ).all()
 
     for offer in pending_offers:
@@ -958,6 +999,9 @@ def save_driver_assignment(
         db.commit()
         db.refresh(order)
 
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Назначение конфликтует с другим активным заказом")
     except Exception:
         db.rollback()
         raise
@@ -1022,87 +1066,22 @@ def list_available_drivers_for_order(
         order.city_id,
     )
 
-    if city is None or not city.is_active:
-        raise HTTPException(
-            409,
-            "Город заказа недоступен",
-        )
-
-    busy_driver_ids = get_busy_driver_ids(db)
-
-    driver_profiles = db.scalars(
-        select(DriverProfile).where(
-            DriverProfile.is_active.is_(True),
-            DriverProfile.is_online.is_(True),
-            DriverProfile.city_id == order.city_id,
-            get_eligible_branch_condition(order),
-        )
-    ).all()
+    if not dispatch_scope_open(db, order):
+        raise HTTPException(409, "Город или филиал заказа недоступен")
 
     drivers = []
-
-    for driver_profile in driver_profiles:
-        driver_id = driver_profile.user_id
-
-        if driver_id in busy_driver_ids:
-            continue
-
-        driver_user = db.get(
-            User,
-            driver_id,
-        )
-
-        if driver_user is None or not driver_user.is_active:
-            continue
-
-        vehicles = db.scalars(
-            select(Vehicle)
-            .where(
-                Vehicle.driver_user_id == driver_id,
-                Vehicle.city_id == order.city_id,
-                Vehicle.is_active.is_(True),
-            )
-            .order_by(Vehicle.id)
-        ).all()
-
-        for vehicle in vehicles:
-            location = db.get(
-                DriverLocation,
-                driver_id,
-            )
-
-            drivers.append(
-                {
-                    "driver_user_id": str(driver_id),
-                    "username": driver_user.username,
-                    "phone": driver_user.phone,
-                    "rating": str(driver_profile.rating),
-                    "is_online": driver_profile.is_online,
-                    "location": (
-                        {
-                            "latitude": location.latitude,
-                            "longitude": location.longitude,
-                            "recorded_at": location.recorded_at,
-                        }
-                        if location is not None
-                        else None
-                    ),
-                    "vehicle": {
-                        "id": str(vehicle.id),
-                        "make": vehicle.make,
-                        "model": vehicle.model,
-                        "color": vehicle.color,
-                        "license_plate": vehicle.license_plate,
-                    },
-                }
-            )
-
-    drivers.sort(
-        key=lambda item: (
-            -float(item["rating"]),
-            item["username"] or "",
-        )
-    )
+    for distance, _, _, driver_profile, vehicle in get_available_driver_candidates(db, order):
+        driver_user = db.get(User, driver_profile.user_id)
+        location = db.get(DriverLocation, driver_profile.user_id)
+        drivers.append({
+            "driver_user_id": str(driver_profile.user_id), "username": driver_user.username,
+            "phone": driver_user.phone, "rating": str(driver_profile.rating),
+            "is_online": driver_profile.is_online, "distance_to_pickup_meters": round(distance),
+            "location": {"latitude": location.latitude, "longitude": location.longitude,
+                         "recorded_at": location.recorded_at},
+            "vehicle": {"id": str(vehicle.id), "make": vehicle.make, "model": vehicle.model,
+                        "color": vehicle.color, "license_plate": vehicle.license_plate},
+        })
 
     return {
         "order_id": str(order.id),
@@ -1128,7 +1107,7 @@ def assign_order_to_driver(
     order = db.scalar(
         select(Order)
         .where(Order.id == order_id)
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if order is None:
@@ -1144,10 +1123,8 @@ def assign_order_to_driver(
         order,
     )
 
-    driver_profile = db.get(
-        DriverProfile,
-        payload.driver_user_id,
-    )
+    driver_profile = db.scalar(select(DriverProfile).where(DriverProfile.user_id == payload.driver_user_id)
+                              .with_for_update().execution_options(populate_existing=True))
 
     if (
         driver_profile is None
@@ -1203,9 +1180,15 @@ def assign_order_to_driver(
             "Автомобиль недоступен или не принадлежит водителю",
         )
 
-    busy_driver_ids = get_busy_driver_ids(db)
-
-    if payload.driver_user_id in busy_driver_ids:
+    busy = db.scalar(select(Order.id).where(Order.status.in_(ACTIVE_ORDER_STATUSES),
+                     or_(Order.driver_user_id == payload.driver_user_id, Order.vehicle_id == payload.vehicle_id)).limit(1))
+    pending = db.scalar(select(DriverOrderOffer.id).where(DriverOrderOffer.driver_user_id == payload.driver_user_id,
+                        DriverOrderOffer.status == "pending", DriverOrderOffer.order_id != order.id).limit(1))
+    if pending is not None:
+        raise HTTPException(409, "Водитель ожидает ответа по другому заказу")
+    if not dispatch_location_fresh(db.get(DriverLocation, payload.driver_user_id, populate_existing=True), datetime.now(timezone.utc)):
+        raise HTTPException(409, "У водителя нет актуального GPS")
+    if busy is not None:
         raise HTTPException(
             409,
             "У водителя уже есть активный заказ",
@@ -1235,7 +1218,7 @@ def auto_assign_order(
     order = db.scalar(
         select(Order)
         .where(Order.id == order_id)
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if order is None:
@@ -1271,7 +1254,7 @@ def accept_order_and_assign_driver(
     order = db.scalar(
         select(Order)
         .where(Order.id == order_id)
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if order is None:
@@ -1316,9 +1299,8 @@ def accept_order_and_assign_driver(
         )
 
         assignment_result["accepted"] = True
-        assignment_result["message"] = (
-            "Заказ принят. Предложение отправлено водителю."
-        )
+        if assignment_result.get("offered"):
+            assignment_result["message"] = "Заказ принят. Предложение отправлено водителю."
 
         return assignment_result
 

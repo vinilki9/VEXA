@@ -1,11 +1,9 @@
 
-from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,7 +11,8 @@ from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.organization_access_models import PlatformAdmin
-from app.security import verify_password
+from app.security import verify_password, _create_token, _decode_token
+from app.login_guard import check_login_attempt
 
 
 router = APIRouter(
@@ -23,12 +22,10 @@ router = APIRouter(
 
 bearer = HTTPBearer(auto_error=False)
 
-ALGORITHM = "HS256"
-
 
 class PlatformAdminLogin(BaseModel):
-    username: str
-    password: str
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=128)
 
 
 class PlatformAdminTokenResponse(BaseModel):
@@ -42,22 +39,8 @@ class PlatformAdminMeResponse(BaseModel):
     username: str
 
 
-def create_platform_admin_access_token(user_id: UUID) -> str:
-    expires = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.access_token_minutes
-    )
-
-    payload = {
-        "sub": str(user_id),
-        "exp": expires,
-        "token_type": "platform_admin",
-    }
-
-    return jwt.encode(
-        payload,
-        settings.secret_key,
-        algorithm=ALGORITHM,
-    )
+def create_platform_admin_access_token(user_id: UUID, db: Session) -> str:
+    return _create_token(user_id, "platform_admin", db)
 
 
 def get_current_platform_admin(
@@ -70,22 +53,8 @@ def get_current_platform_admin(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if credentials is None:
-        raise unauthorized
-
-    try:
-        payload = jwt.decode(
-            credentials.credentials,
-            settings.secret_key,
-            algorithms=[ALGORITHM],
-        )
-
-        if payload.get("token_type") != "platform_admin":
-            raise unauthorized
-
-        user_id = UUID(payload.get("sub", ""))
-
-    except (JWTError, ValueError, TypeError):
+    user_id, token_type = _decode_token(credentials, db)
+    if token_type != "platform_admin":
         raise unauthorized
 
     user = db.get(User, user_id)
@@ -115,6 +84,7 @@ def platform_admin_login(
     )
 
     username = payload.username.strip()
+    check_login_attempt("platform_admin", username)
 
     user = db.scalar(
         select(User).where(User.username == username)
@@ -137,7 +107,7 @@ def platform_admin_login(
     if admin is None:
         raise unauthorized
 
-    access_token = create_platform_admin_access_token(user.id)
+    access_token = create_platform_admin_access_token(user.id, db)
 
     return PlatformAdminTokenResponse(
         access_token=access_token,

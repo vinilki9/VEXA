@@ -1,18 +1,21 @@
 
-from datetime import datetime, time, timedelta, timezone
-from zoneinfo import ZoneInfo
+from datetime import datetime, timezone
 from uuid import UUID
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import Uuid, bindparam, func, or_, select, text
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.config import settings
-from app.wallet_service import credit_confirmed_trip, get_locked_wallet
+from app.wallet_service import (create_completed_trip_finance, get_driver_commission_rate, get_locked_wallet,
+    create_mock_payout_request, get_moscow_payout_day, DAILY_PAYOUT_LIMIT_KOPECKS, MINIMUM_PAYOUT_KOPECKS)
 from app.legal_dispatch_gate import legal_eligibility
+from app.vehicle_catalog import vehicle_matches_order, vehicle_tariffs
 from app.models import (
     Branch,
     City,
@@ -42,10 +45,13 @@ from app.dispatch_order_api import (
     NO_AVAILABLE_DRIVERS_MESSAGE,
     create_next_driver_offer,
     normalize_datetime,
+    dispatch_location_fresh,
+    dispatch_scope_open,
 )
 
 
 router = APIRouter(tags=["Driver"])
+logger = logging.getLogger(__name__)
 
 
 DRIVER_ORDER_STATUS_TRANSITIONS = {
@@ -55,29 +61,8 @@ DRIVER_ORDER_STATUS_TRANSITIONS = {
 }
 
 
-# Commission is a contracted platform rate, not affected by driver rating.
-def get_driver_commission_rate(rating: Decimal) -> Decimal:
-    return Decimal(settings.wallet_commission_percent)
-
-
-def calculate_commission(fare_kopecks: int, rate: Decimal) -> int:
-    amount = (
-        Decimal(fare_kopecks)
-        * rate
-        / Decimal("100")
-    )
-    return int(
-        amount.quantize(
-            Decimal("1"),
-            rounding=ROUND_HALF_UP,
-        )
-    )
-
-
-MOSCOW_TZ = ZoneInfo("Europe/Moscow")
-DAILY_PAYOUT_LIMIT_KOPECKS = 2_000_000
-MINIMUM_PAYOUT_KOPECKS = 1_000
-PAYOUT_PROVIDER_ENABLED = settings.wallet_provider == "mock"
+def payout_provider_enabled() -> bool:
+    return settings.environment.strip().lower() == "development" and settings.wallet_provider == "mock"
 
 
 def get_or_create_driver_wallet(
@@ -87,21 +72,14 @@ def get_or_create_driver_wallet(
 ) -> DriverWallet:
     statement = select(DriverWallet).where(DriverWallet.driver_user_id == profile.user_id)
     if lock:
-        statement = statement.with_for_update()
+        db.flush()
+        statement = statement.with_for_update().execution_options(populate_existing=True)
     wallet = db.scalar(statement)
     if wallet is None:
         wallet = DriverWallet(driver_user_id=profile.user_id, city_id=profile.city_id, branch_id=profile.branch_id, balance_kopecks=0, reserved_kopecks=0)
         db.add(wallet)
         db.flush()
     return wallet
-
-
-def get_moscow_payout_day(now: datetime | None = None):
-    current = now or datetime.now(timezone.utc)
-    local_now = current.astimezone(MOSCOW_TZ)
-    local_start = datetime.combine(local_now.date(), time.min, tzinfo=MOSCOW_TZ)
-    local_reset = local_start + timedelta(days=1)
-    return local_start.astimezone(timezone.utc), local_reset.astimezone(timezone.utc)
 
 
 def driver_wallet_response(db: Session, driver: User, wallet: DriverWallet) -> dict:
@@ -119,9 +97,10 @@ def driver_wallet_response(db: Session, driver: User, wallet: DriverWallet) -> d
         "balance_kopecks": wallet.balance_kopecks,
         "reserved_kopecks": wallet.reserved_kopecks,
         "available_kopecks": available_kopecks,
+        "reservation_shortfall_kopecks": max(wallet.reserved_kopecks - max(wallet.balance_kopecks, 0), 0),
         "updated_at": wallet.updated_at,
         "payouts": {
-            "enabled": PAYOUT_PROVIDER_ENABLED,
+            "enabled": payout_provider_enabled(),
             "provider_mode": settings.wallet_provider,
             "minimum_kopecks": MINIMUM_PAYOUT_KOPECKS,
             "daily_limit_kopecks": DAILY_PAYOUT_LIMIT_KOPECKS,
@@ -160,9 +139,10 @@ class DriverOnlineRequest(BaseModel):
 
 
 class DriverLocationRequest(BaseModel):
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
-    accuracy_meters: float | None = Field(default=None, ge=0)
+    latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    accuracy_meters: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    is_mock: bool = False
 
 
 class DriverOrderStatusRequest(BaseModel):
@@ -230,6 +210,7 @@ def driver_profile_response(
             "id": str(city.id),
             "code": city.code,
             "name": city.name,
+            "vehicle_catalog_scope": city.vehicle_catalog_scope,
         },
         "branch": (
             {
@@ -246,6 +227,8 @@ def driver_profile_response(
                 "model": vehicle.model,
                 "color": vehicle.color,
                 "license_plate": vehicle.license_plate,
+                "manufacture_year": vehicle.manufacture_year,
+                "tariffs": vehicle_tariffs(db, vehicle),
             }
             for vehicle in vehicles
         ],
@@ -255,8 +238,13 @@ def driver_profile_response(
 def driver_order_response(
     order: Order,
     vehicle: Vehicle | None,
+    db: Session | None = None,
 ) -> dict:
+    from app.trip_finance54 import waiting_preview
+    finance = db.scalar(select(DriverFinanceTransaction).where(DriverFinanceTransaction.order_id == order.id, DriverFinanceTransaction.driver_user_id == order.driver_user_id, DriverFinanceTransaction.transaction_type == "completed_trip")) if db is not None and order.status == "completed" else None
     return {
+        "waiting_preview": waiting_preview(db, order) if db is not None else None,
+        "trip_finance": finance_transaction_response(finance) if finance is not None else None,
         "id": str(order.id),
         "public_number": order.public_number,
         "city_id": str(order.city_id),
@@ -290,6 +278,8 @@ def driver_order_response(
         "payment_method": order.payment_method,
         "price_rub": order.price_rub,
         "price_kopecks": order.price_kopecks,
+        "waiting_charge_kopecks": order.waiting_charge_kopecks,
+        "waiting_final_seconds": order.waiting_final_seconds,
         "cargo": (
             {
                 "vehicle": order.cargo_vehicle,
@@ -319,78 +309,6 @@ def driver_order_response(
         "created_at": order.created_at,
         "updated_at": order.updated_at,
     }
-
-
-def create_completed_trip_finance(db: Session, order: Order, driver: User, profile: DriverProfile) -> None:
-    locked_profile = db.scalar(select(DriverProfile).where(DriverProfile.user_id == driver.id).with_for_update())
-    if locked_profile is None or not locked_profile.is_active:
-        raise HTTPException(409, "Профиль водителя недоступен")
-    profile = locked_profile
-    existing = db.scalar(select(DriverFinanceTransaction.id).where(
-        DriverFinanceTransaction.order_id == order.id,
-        DriverFinanceTransaction.transaction_type == "completed_trip",
-    ))
-    if existing is not None:
-        return
-    fare_kopecks = order.price_kopecks
-    if fare_kopecks is None and order.price_rub is not None:
-        fare_kopecks = order.price_rub * 100
-    if fare_kopecks is None or fare_kopecks < 0:
-
-        raise HTTPException(409, "Невозможно завершить поездку: стоимость заказа не указана")
-    rating = Decimal(str(profile.rating))
-    commission_rate = get_driver_commission_rate(rating)
-    commission_kopecks = calculate_commission(fare_kopecks, commission_rate)
-    driver_earning_kopecks = fare_kopecks - commission_kopecks
-    if order.payment_method in ("cash", "driver_transfer"):
-        balance_change_kopecks = -commission_kopecks
-        wallet_transaction_type = "commission_debit"
-        description = f"Комиссия VEXA за заказ №{order.public_number}"
-    elif order.payment_method in ("card", "sbp"):
-        # Electronic money is NOT credited just because the trip ended.
-        # A trusted bank confirmation is required, regardless of event order.
-        balance_change_kopecks = 0
-        wallet_transaction_type = None
-        description = "Ожидание подтверждения банковского платежа"
-    else:
-        raise HTTPException(409, "Неизвестный способ оплаты заказа")
-    wallet = get_or_create_driver_wallet(db, profile, lock=True)
-    if wallet_transaction_type is not None:
-        idempotency_key = f"trip:{order.id}:completed"
-        if db.scalar(select(DriverWalletTransaction.id).where(
-            DriverWalletTransaction.driver_user_id == driver.id,
-            DriverWalletTransaction.idempotency_key == idempotency_key,
-        )) is None:
-            wallet.balance_kopecks += balance_change_kopecks
-            wallet.updated_at = datetime.now(timezone.utc)
-            db.add(DriverWalletTransaction(
-                driver_user_id=driver.id, order_id=order.id,
-                transaction_type=wallet_transaction_type,
-                payment_method=order.payment_method,
-                balance_change_kopecks=balance_change_kopecks,
-                reserved_change_kopecks=0,
-                balance_after_kopecks=wallet.balance_kopecks,
-                reserved_after_kopecks=wallet.reserved_kopecks,
-                idempotency_key=idempotency_key, description=description,
-            ))
-    db.add(DriverFinanceTransaction(
-        driver_user_id=driver.id,
-        order_id=order.id,
-        city_id=order.city_id,
-        branch_id=order.branch_id,
-        transaction_type="completed_trip",
-        payment_method=order.payment_method,
-        driver_rating=rating,
-        fare_kopecks=fare_kopecks,
-        commission_rate_percent=commission_rate,
-        commission_kopecks=commission_kopecks,
-        driver_earning_kopecks=driver_earning_kopecks,
-        balance_change_kopecks=balance_change_kopecks,
-        description=f"Завершённая поездка №{order.public_number}",
-    ))
-    db.flush()
-    credit_confirmed_trip(db, order)
-
 
 
 def finance_transaction_response(
@@ -430,6 +348,8 @@ def driver_login(
     db: Session = Depends(get_db),
 ):
     login_value = payload.login.strip()
+    from app.login_guard import check_login_attempt
+    check_login_attempt("driver", login_value)
 
     driver = db.scalar(
         select(User).where(
@@ -462,7 +382,7 @@ def driver_login(
     get_driver_profile(db, driver)
 
     return {
-        "access_token": create_driver_access_token(driver.id),
+        "access_token": create_driver_access_token(driver.id, db),
         "token_type": "bearer",
     }
 
@@ -505,7 +425,7 @@ def driver_active_orders(
             else None
         )
 
-        result.append(driver_order_response(order, vehicle))
+        result.append(driver_order_response(order, vehicle, db))
 
     return {
         "orders_count": len(result),
@@ -529,7 +449,7 @@ def update_driver_order_status(
             Order.driver_user_id == driver.id,
             Order.city_id == profile.city_id,
         )
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if order is None:
@@ -545,7 +465,7 @@ def update_driver_order_status(
         return {
             "success": True,
             "message": "Статус уже установлен",
-            "order": driver_order_response(order, vehicle),
+            "order": driver_order_response(order, vehicle, db),
         }
 
     expected_status = DRIVER_ORDER_STATUS_TRANSITIONS.get(
@@ -571,6 +491,9 @@ def update_driver_order_status(
     old_status = order.status
     now = datetime.now(timezone.utc)
 
+    if old_status == "arrived" and payload.status == "in_progress":
+        from app.trip_finance54 import finalize_waiting
+        finalize_waiting(db, order, now)
     order.status = payload.status
     order.updated_at = now
 
@@ -611,7 +534,7 @@ def update_driver_order_status(
     return {
         "success": True,
         "message": "Статус заказа обновлён",
-        "order": driver_order_response(order, vehicle),
+        "order": driver_order_response(order, vehicle, db),
     }
 
 
@@ -631,16 +554,18 @@ def driver_finance_summary(driver: User = Depends(get_current_driver), db: Sessi
     if locked_profile is None or not locked_profile.is_active:
         raise HTTPException(403, "Профиль водителя недоступен")
     wallet = get_or_create_driver_wallet(db, locked_profile, lock=True)
-    # Completed electronic rides without a verified bank receipt are not withdrawable.
+    # Completed electronic rides not yet credited (including mismatched receipts).
     pending_electronic = db.scalar(select(func.coalesce(func.sum(
         DriverFinanceTransaction.driver_earning_kopecks), 0)).outerjoin(
-        TripPaymentConfirmation,
-        TripPaymentConfirmation.order_id == DriverFinanceTransaction.order_id,
+        DriverWalletTransaction,
+        (DriverWalletTransaction.order_id == DriverFinanceTransaction.order_id)
+        & (DriverWalletTransaction.driver_user_id == DriverFinanceTransaction.driver_user_id)
+        & (DriverWalletTransaction.transaction_type == "electronic_earning_credit"),
     ).where(
         DriverFinanceTransaction.driver_user_id == driver.id,
         DriverFinanceTransaction.transaction_type == "completed_trip",
         DriverFinanceTransaction.payment_method.in_(["card", "sbp"]),
-        TripPaymentConfirmation.order_id.is_(None),
+        DriverWalletTransaction.id.is_(None),
     ))
     db.commit()
     db.refresh(wallet)
@@ -706,7 +631,7 @@ def driver_payout_methods(driver: User = Depends(get_current_driver), db: Sessio
             "is_default": method.is_default,
             "created_at": method.created_at,
         } for method in methods],
-        "management_enabled": settings.wallet_provider == "mock",
+        "management_enabled": payout_provider_enabled(),
         "message": "Только тестовые реквизиты; реальный банк не подключён",
     }
 
@@ -754,6 +679,7 @@ def get_settlement_profile(driver: User = Depends(get_current_driver), db: Sessi
 def update_settlement_profile(payload: SettlementProfileUpdate,
                               driver: User = Depends(get_current_driver), db: Session = Depends(get_db)):
     get_driver_profile(db, driver)
+    get_locked_wallet(db, driver.id)  # Serialize profile changes and payout creation.
     if payload.payment_type == "fleet_driver" and payload.fleet_organization_id is None:
         raise HTTPException(422, "Для водителя парка нужна организация")
     if payload.payment_type != "fleet_driver" and payload.fleet_organization_id is not None:
@@ -788,61 +714,21 @@ class PayoutRequestCreate(BaseModel):
 def create_driver_payout_request(payload: PayoutRequestCreate,
                                  driver: User = Depends(get_current_driver), db: Session = Depends(get_db)):
     get_driver_profile(db, driver)
-    if not PAYOUT_PROVIDER_ENABLED:
+    if not payout_provider_enabled():
         raise HTTPException(503, "Банковские выплаты пока не подключены")
-    wallet = get_locked_wallet(db, driver.id)
-    previous = db.scalar(select(DriverPayoutRequest).where(
-        DriverPayoutRequest.idempotency_key == payload.idempotency_key))
-    if previous is not None:
-        if (previous.driver_user_id != driver.id or previous.amount_kopecks != payload.amount_kopecks
-                or previous.payout_method_id != payload.payout_method_id):
-            raise HTTPException(409, "Ключ запроса уже использован с другими параметрами")
-        return {"id": str(previous.id), "status": previous.status,
-                "amount_kopecks": previous.amount_kopecks}
-    profile = db.get(DriverSettlementProfile, driver.id)
-    if profile is None or profile.verification_status != "verified":
-        raise HTTPException(403, "Для выплат требуется проверенный финансовый профиль")
-    if profile.payment_type == "fleet_driver":
-        raise HTTPException(403, "Выплаты водителям таксопарков требуют согласованной схемы расчётов")
-    method = db.scalar(select(DriverPayoutMethod).where(
-        DriverPayoutMethod.id == payload.payout_method_id,
-        DriverPayoutMethod.driver_user_id == driver.id,
-        DriverPayoutMethod.is_active.is_(True)))
-    if method is None or method.provider != "mock":
-        raise HTTPException(422, "Неподтверждённый способ выплаты")
-    if payload.amount_kopecks > wallet.balance_kopecks - wallet.reserved_kopecks:
-        raise HTTPException(409, "Недостаточно доступных средств")
-    day_start_utc, next_reset_utc = get_moscow_payout_day()
-    used = int(db.scalar(select(func.coalesce(func.sum(DriverPayoutRequest.amount_kopecks), 0)).where(
-        DriverPayoutRequest.driver_user_id == driver.id,
-        DriverPayoutRequest.created_at >= day_start_utc,
-        DriverPayoutRequest.created_at < next_reset_utc,
-        DriverPayoutRequest.status.in_(["pending", "processing", "completed"]))) or 0)
-    if used + payload.amount_kopecks > DAILY_PAYOUT_LIMIT_KOPECKS:
-        raise HTTPException(409, "Превышен дневной лимит выплат")
-    request = DriverPayoutRequest(driver_user_id=driver.id, payout_method_id=method.id,
-                                  amount_kopecks=payload.amount_kopecks, status="pending",
-                                  provider="mock", idempotency_key=payload.idempotency_key)
-    db.add(request)
-    db.flush()
-    wallet.reserved_kopecks += payload.amount_kopecks
-    db.add(DriverWalletTransaction(
-        driver_user_id=driver.id, transaction_type="payout_reserve",
-        balance_change_kopecks=0, reserved_change_kopecks=payload.amount_kopecks,
-        balance_after_kopecks=wallet.balance_kopecks,
-        reserved_after_kopecks=wallet.reserved_kopecks,
-        idempotency_key=f"payout:{request.id}:reserve",
-        description="Тестовая заявка на вывод средств",
-    ))
+    result = create_mock_payout_request(db, driver_id=driver.id,
+        amount_kopecks=payload.amount_kopecks, payout_method_id=payload.payout_method_id,
+        idempotency_key=payload.idempotency_key)
     db.commit()
-    return {"id": str(request.id), "status": "pending", "amount_kopecks": payload.amount_kopecks}
+    return result
 
 
 @router.post("/api/v1/driver/payout-methods/mock", status_code=201)
 def create_mock_payout_method(driver: User = Depends(get_current_driver), db: Session = Depends(get_db)):
     get_driver_profile(db, driver)
-    if settings.wallet_provider != "mock":
+    if not payout_provider_enabled():
         raise HTTPException(404, "Тестовые реквизиты недоступны")
+    get_locked_wallet(db, driver.id)  # Serialize concurrent creation of mock methods.
     method = db.scalar(select(DriverPayoutMethod).where(
         DriverPayoutMethod.driver_user_id == driver.id,
         DriverPayoutMethod.provider == "mock",
@@ -916,6 +802,8 @@ def update_driver_location(
     db: Session = Depends(get_db),
 ):
     get_driver_profile(db, driver)
+    if payload.is_mock:
+        raise HTTPException(422, "Тестовые координаты не принимаются")
 
     now = datetime.now(timezone.utc)
 
@@ -973,56 +861,37 @@ def _advance_after_driver_offer(
     После отказа, истечения срока или отмены предложения
     создаёт предложение следующему подходящему водителю.
     """
-    order = db.scalar(
-        select(Order)
-        .where(Order.id == order_id)
-        .with_for_update()
-    )
-
-    if (
-        order is None
-        or order.status != "accepted"
-        or order.driver_user_id is not None
-    ):
-        return {
-            "success": True,
-            "offered": False,
-            "search_in_progress": False,
-            "message": "Заказ больше не ожидает назначения водителя",
-        }
-
-    # Automatic search is bounded, including the fast rejection path.
-    from app.dispatch_engine import mark_no_driver_found
-    from app.config import settings
-    now = datetime.now(timezone.utc)
-    created_at = normalize_datetime(order.created_at)
-    if (now - created_at).total_seconds() >= settings.dispatch_search_timeout_seconds:
-        if mark_no_driver_found(db, order, now):
-            return {
-                "success": True,
-                "offered": False,
-                "no_driver_found": True,
-                "message": "Поиск завершён: свободных машин не найдено",
-            }
-        return {"success": True, "offered": False, "search_in_progress": True}
-
+    # The driver's decision is already committed. A failed fast retry must
+    # not turn that decision into an HTTP failure; the worker owns the queue.
     try:
-        return create_next_driver_offer(
-            db=db,
-            order=order,
-        )
+        order = db.scalar(select(Order).where(Order.id == order_id)
+                          .with_for_update().execution_options(populate_existing=True))
+        if order is None or order.status != "accepted" or order.driver_user_id is not None:
+            return {"success": True, "offered": False, "search_in_progress": False}
+        from app.dispatch_engine import mark_no_driver_found
+        now = datetime.now(timezone.utc)
+        if (now - normalize_datetime(order.created_at)).total_seconds() >= settings.dispatch_search_timeout_seconds:
+            finished = mark_no_driver_found(db, order, now)
+            return {"success": True, "offered": False, "no_driver_found": finished,
+                    "search_in_progress": not finished}
+        result = create_next_driver_offer(db=db, order=order)
+        # Never disclose the next driver's ID, vehicle, offer ID, location or
+        # response deadline to the driver who just lost/declined this offer.
+        offered = bool(result.get("offered"))
+        finished = bool(result.get("no_driver_found"))
+        return {"success": True, "offered": offered, "no_driver_found": finished,
+                "search_in_progress": not finished}
     except HTTPException as exc:
-        if (
-            exc.status_code == 409
-            and exc.detail == NO_AVAILABLE_DRIVERS_MESSAGE
-        ):
-            return {
-                "success": True,
-                "offered": False,
-                "search_in_progress": True,
-                "message": "Автопоиск продолжается, система проверит новых водителей.",
-            }
-        raise
+        if exc.status_code != 409 or exc.detail != NO_AVAILABLE_DRIVERS_MESSAGE:
+            logger.warning("Immediate redispatch rejected for order %s (HTTP %s)", order_id, exc.status_code)
+    except Exception as exc:
+        # Do not log SQL parameters or customer data from the exception.
+        logger.error("Immediate redispatch failed for order %s (%s); worker will retry", order_id, type(exc).__name__)
+    finally:
+        # Do not keep order/driver locks after a no-op or failed retry.
+        if db.in_transaction():
+            db.rollback()
+    return {"success": True, "offered": False, "search_in_progress": True}
 
 
 @router.get("/api/v1/driver/orders/offers")
@@ -1129,6 +998,7 @@ def driver_order_details(
         "order": driver_order_response(
             order,
             vehicle,
+            db,
         )
     }
 
@@ -1178,7 +1048,7 @@ def accept_driver_order_offer(
     if offer.status == "accepted" and order.driver_user_id == driver.id and order.status in DRIVER_OFFER_ACTIVE_ORDER_STATUSES:
         vehicle = db.get(Vehicle, order.vehicle_id) if order.vehicle_id else None
         return {"success": True, "accepted": True, "message": "Заказ уже принят",
-                "order": driver_order_response(order, vehicle)}
+                "order": driver_order_response(order, vehicle, db)}
 
     if offer.status != "pending":
         raise HTTPException(
@@ -1226,7 +1096,7 @@ def accept_driver_order_offer(
     locked_profile = db.scalar(
         select(DriverProfile)
         .where(DriverProfile.user_id == driver.id)
-        .with_for_update()
+        .with_for_update().execution_options(populate_existing=True)
     )
 
     if (
@@ -1256,10 +1126,14 @@ def accept_driver_order_offer(
         or locked_profile.branch_id is None
     )
 
-    vehicle = db.get(Vehicle, offer.vehicle_id)
+    vehicle = db.get(Vehicle, offer.vehicle_id, populate_existing=True)
+    now = datetime.now(timezone.utc)
 
     if (
         not branch_is_eligible
+        or not dispatch_scope_open(db, order)
+        or not dispatch_location_fresh(db.get(DriverLocation, driver.id, populate_existing=True), now)
+        or normalize_datetime(offer.expires_at) <= now
         or vehicle is None
         or not vehicle.is_active
         or vehicle.driver_user_id != driver.id
@@ -1281,6 +1155,12 @@ def accept_driver_order_offer(
             "next_offer": next_offer,
         }
 
+    if not vehicle_matches_order(db, order, vehicle, lock=True):
+        offer.status = "cancelled"
+        offer.responded_at = now
+        db.commit()
+        return {"success":False,"cancelled":True,"message":"Автомобиль не допущен к тарифу","reason_code":"VEHICLE_TARIFF_BLOCKED",
+                "next_offer": _advance_after_driver_offer(db, order.id)}
     # Re-check at acceptance: eligibility can expire after the offer was created.
     permitted, blockers = legal_eligibility(db, driver.id, vehicle.id,
         child_seats_required=bool(order.child_seat))
@@ -1290,12 +1170,13 @@ def accept_driver_order_offer(
         db.commit()
         return {"success": False, "cancelled": True,
                 "message": "Допуск к заказу не подтверждён",
-                "reason_code": "LEGAL_DISPATCH_BLOCKED", "reasons": list(blockers)}
+                "reason_code": "LEGAL_DISPATCH_BLOCKED", "reasons": list(blockers),
+                "next_offer": _advance_after_driver_offer(db, order.id)}
 
     busy_order_id = db.scalar(
         select(Order.id)
         .where(
-            Order.driver_user_id == driver.id,
+            or_(Order.driver_user_id == driver.id, Order.vehicle_id == vehicle.id),
             Order.status.in_(
                 DRIVER_OFFER_ACTIVE_ORDER_STATUSES
             ),
@@ -1357,6 +1238,9 @@ def accept_driver_order_offer(
     try:
         db.commit()
         db.refresh(order)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Назначение конфликтует с другим активным заказом")
     except Exception:
         db.rollback()
         raise
@@ -1368,6 +1252,7 @@ def accept_driver_order_offer(
         "order": driver_order_response(
             order,
             vehicle,
+            db,
         ),
     }
 
