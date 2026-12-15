@@ -68,7 +68,7 @@ export default function OperationsCard({endpoint, token, revision = 0, onOpenOrd
         <span style={{color,fontSize:13}}>{error ? "Состояние не обновлено" : health ? titles[health] || "Состояние уточняется" : loading ? "Проверяем состояние…" : "Нет данных"}</span></div>
       <button disabled={loading} onClick={() => setAttempt(v => v + 1)}>Обновить состояние</button>
     </header>
-    <p style={{fontSize:12,color:"#aabdbc"}}>Оперативное состояние выбранного города и филиала</p>
+    <p style={{fontSize:12,color:"#aabdbc"}}>Оперативное состояние в пределах выбранных фильтров</p>
     {error && <p role="alert" style={{color:"#ffafb5"}}>{error}</p>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10}}>
       {([["Ищут машину",snapshot?.searching],["Поиск задержался",snapshot?.late_searches],

@@ -43,7 +43,7 @@ async function request<T>(path: string, token: string, signal: AbortSignal): Pro
   return data as T;
 }
 
-export default function Orders({token, onBack}: {token: string; onBack: () => void}) {
+export default function Orders({token, onBack, initialOrder = null}: {token: string; onBack: () => void; initialOrder?: string | null}) {
   const [city, setCity] = useState("");
   const [number, setNumber] = useState("");
   const [status, setStatus] = useState("");
@@ -58,7 +58,7 @@ export default function Orders({token, onBack}: {token: string; onBack: () => vo
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialOrder);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [detailError, setDetailError] = useState("");
 

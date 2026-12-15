@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import Organizations from "./Organizations";
 import Cities from "./Cities";
 import Orders from "./Orders";
+import OperationsCard from "./OperationsCard";
+import Finance from "./Finance";
+import Vehicles from "./Vehicles";
+import Permissions from "./Permissions";
+import Pricing from "./Pricing";
+import Integrations from "./Integrations";
 
 type AdminUser = {
   username: string;
@@ -11,7 +17,7 @@ type AdminUser = {
 
 const API_BASE = "/api/v1/platform-admin";
 
-type Section = "organizations" | "cities" | "orders" | null;
+type Section = "organizations" | "cities" | "orders" | "finance" | "vehicles" | "permissions" | "pricing" | "integrations" | null;
 
 function App() {
   const [username, setUsername] = useState("");
@@ -24,6 +30,7 @@ function App() {
   );
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [activeSection, setActiveSection] = useState<Section>(null);
+  const [initialOrder, setInitialOrder] = useState<string | null>(null);
   const [sessionFailed, setSessionFailed] = useState(false);
   const [sessionRetry, setSessionRetry] = useState(0);
 
@@ -69,6 +76,7 @@ function App() {
           setToken("");
           setAdmin(null);
           setActiveSection(null);
+          setInitialOrder(null);
           setError("Сессия завершена. Войдите снова.");
         } else {
           // Network outage is NOT an authorization failure.
@@ -135,11 +143,15 @@ function App() {
   }
 
   function handleLogout() {
+    if (token) void fetch('/api/v1/auth/sessions/logout', {
+      method: 'POST', headers: {Authorization: `Bearer ${token}`}, keepalive: true
+    }).catch(() => {});
     sessionStorage.removeItem("vexa_platform_admin_token");
     setToken("");
     setAdmin(null);
     setPassword("");
     setError("");
+    setInitialOrder(null);
     setActiveSection(null);
   }
 
@@ -190,14 +202,26 @@ function App() {
     );
   }
 
+  if (admin && activeSection === "integrations") return <Integrations token={token} onBack={()=>setActiveSection(null)}/>;
+
+  if (admin && activeSection === "permissions") return <Permissions token={token} onBack={()=>setActiveSection(null)}/>;
+  if (admin && activeSection === "pricing") return <main className="admin-screen"><header className="admin-header"><button onClick={()=>setActiveSection(null)}>Назад</button><strong>VEXA · Цены</strong></header><section className="admin-content"><Pricing token={token}/></section></main>;
+
+  if (admin && activeSection === "vehicles") {
+    return <Vehicles token={token} onBack={() => setActiveSection(null)} />;
+  }
+
+  if (admin && activeSection === "finance") {
+    return <Finance token={token} onBack={() => setActiveSection(null)} />;
+  }
+
   if (admin && activeSection === "orders") {
-    return <Orders token={token} onBack={() => setActiveSection(null)} />;
+    return <Orders token={token} initialOrder={initialOrder} onBack={() => {setInitialOrder(null); setActiveSection(null);}} />;
   }
 
   if (admin) {
     return (
       <main className="admin-screen">
-        <details style={{margin:12}}><summary>Юридические документы и история подтверждений</summary><LegalDocumentsPanel token={token} role="admin" /></details>
         <header className="admin-header">
           <div className="brand">
             <div className="brand-mark">V</div>
@@ -210,6 +234,20 @@ function App() {
             Выйти
           </button>
         </header>
+
+        <nav className="v2-admin-nav" aria-label="Разделы управления">
+          <button type="button" onClick={() => window.location.assign("/dispatch/?admin=1")}>Оперативное управление</button>
+          {([['map','Карта'],['drivers','Водители'],['passengers','Пассажиры'],['support','Поддержка'],['automation','Автоматизация']] as const).map(([section,label]) => <button type="button" key={section} onClick={() => window.location.assign('/dispatch/?admin=1#' + section)}>{label}</button>)}
+          <button type="button" aria-current="page" disabled>Обзор</button>
+          {([
+            ["orders", "Заказы"], ["vehicles", "Автомобили"],
+            ["finance", "Финансы"], ["pricing", "Тарифы"],
+            ["organizations", "Организации"], ["cities", "Города и филиалы"],
+            ["permissions", "Разрешения"], ["integrations", "Интеграции"],
+          ] as const).map(([section, label]) => (
+            <button type="button" key={section} onClick={() => setActiveSection(section)}>{label}</button>
+          ))}
+        </nav>
 
         <section className="welcome-section">
           <span className="eyebrow">ЦЕНТРАЛЬНОЕ УПРАВЛЕНИЕ</span>
@@ -228,7 +266,17 @@ function App() {
             <span className="status-indicator">Доступ подтверждён</span>
           </div>
 
+          <OperationsCard token={token} endpoint={API_BASE + "/orders/operations"}
+            onOpenOrder={id => {setInitialOrder(id); setActiveSection("orders");}} />
+          <details style={{marginBottom:16}}><summary>Юридические документы и история подтверждений</summary><LegalDocumentsPanel token={token} role="admin" /></details>
           <div className="module-grid">
+            <button type="button" className="module-card module-card-clickable" onClick={()=>setActiveSection("integrations")}><h3>Интеграции</h3><p>Каталог внешних сервисов и этапы подготовки. Только чтение.</p><span className="module-status">Открыть интеграции →</span></button>
+            <button type="button" className="module-card module-card-clickable" onClick={()=>setActiveSection("permissions")}><h3>Управление выданными разрешениями</h3><p>Выдача, отзыв, история прав изменения тарифных цен.</p></button>
+            <button type="button" className="module-card module-card-clickable" onClick={()=>setActiveSection("pricing")}><h3>Настройка тарифов</h3><p>Стоимость и активация тарифов по городам.</p></button>
+            <button type="button" className="module-card module-card-clickable" onClick={() => setActiveSection("vehicles")}><h3>Автомобили и тарифы</h3><p>Справочник, автопарк, подтверждение допуска по городам.</p><span className="module-status">Открыть автомобили →</span></button>
+            <button type="button" className="module-card module-card-clickable" onClick={() => setActiveSection("finance")}>
+              <h3>Финансы и выплаты</h3><p>Профили, кошельки, комиссии, заявки и сверка журнала.</p><span className="module-status">Открыть финансы →</span>
+            </button>
             <button type="button" className="module-card module-card-clickable" onClick={() => setActiveSection("orders")}>
               <h3>Заказы платформы</h3>
               <p>Поиск поездок, автомобили, пожелания, история и поддержка.</p>
@@ -259,33 +307,6 @@ function App() {
               <span className="module-status">Открыть управление городами →</span>
             </button>
 
-            <article className="module-card">
-              <span className="module-icon">▤</span>
-              <h3>Заявки</h3>
-              <p>Рассмотрение заявок партнёров и диспетчеров.</p>
-              <span className="module-status">Раздел готовится</span>
-            </article>
-
-            <article className="module-card">
-              <span className="module-icon">♙</span>
-              <h3>Пользователи</h3>
-              <p>Учётные записи и доступ к платформе.</p>
-              <span className="module-status">Раздел готовится</span>
-            </article>
-
-            <article className="module-card">
-              <span className="module-icon">₽</span>
-              <h3>Финансы</h3>
-              <p>Комиссии, начисления и финансовые операции.</p>
-              <span className="module-status">Раздел готовится</span>
-            </article>
-
-            <article className="module-card">
-              <span className="module-icon">⚙</span>
-              <h3>Настройки платформы</h3>
-              <p>Глобальные параметры и правила работы VEXA.</p>
-              <span className="module-status">Раздел готовится</span>
-            </article>
           </div>
         </section>
 

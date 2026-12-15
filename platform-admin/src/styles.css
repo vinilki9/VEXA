@@ -21,11 +21,11 @@
   --graphite-750: #2d3a41;
   --graphite-700: #35444b;
 
-  --turquoise: #54b6aa;
-  --turquoise-hover: #449c92;
-  --turquoise-soft: rgba(84, 182, 170, 0.12);
-  --turquoise-border: rgba(84, 182, 170, 0.38);
-  --turquoise-glow: rgba(84, 182, 170, 0.17);
+  --turquoise: #FFCC00;
+  --turquoise-hover: #E5B900;
+  --turquoise-soft: rgba(255, 204, 0, 0.12);
+  --turquoise-border: rgba(255, 204, 0, 0.38);
+  --turquoise-glow: rgba(255, 204, 0, 0.17);
 
   --text-primary: #edf5f5;
   --text-secondary: #a1b0b4;
@@ -104,8 +104,8 @@ button:disabled {
   padding: 54px 58px;
   color: #fff;
   background:
-    radial-gradient(circle at 15% 85%, rgba(84, 182, 170, 0.15), transparent 38%),
-    radial-gradient(circle at 90% 10%, rgba(84, 182, 170, 0.1), transparent 32%),
+    radial-gradient(circle at 15% 85%, rgba(255, 204, 0, 0.15), transparent 38%),
+    radial-gradient(circle at 90% 10%, rgba(255, 204, 0, 0.1), transparent 32%),
     linear-gradient(145deg, #26363c, #171f24 75%);
 }
 
@@ -401,7 +401,7 @@ button:disabled {
   padding: 48px 6% 43px;
   color: #fff;
   background:
-    radial-gradient(circle at 90% 20%, rgba(84, 182, 170, 0.12), transparent 32%),
+    radial-gradient(circle at 90% 20%, rgba(255, 204, 0, 0.12), transparent 32%),
     linear-gradient(110deg, #26363c, #1b242a);
 }
 
@@ -616,7 +616,7 @@ button:disabled {
   border-color: var(--turquoise);
   color: var(--graphite-950);
   background: var(--turquoise);
-  box-shadow: 0 0 13px rgba(84, 182, 170, 0.1);
+  box-shadow: 0 0 13px rgba(255, 204, 0, 0.1);
 }
 
 .org-button-primary:hover:not(:disabled) {
@@ -1245,8 +1245,8 @@ button:not(:disabled):active { transform: translateY(1px); }
   --turquoise: var(--vexa-primary);
   --turquoise-hover: var(--vexa-primary-hover);
   --turquoise-soft: var(--vexa-primary-soft);
-  --turquoise-border: rgba(84, 182, 170, 0.36);
-  --turquoise-glow: rgba(84, 182, 170, 0.15);
+  --turquoise-border: rgba(255, 204, 0, 0.36);
+  --turquoise-glow: rgba(255, 204, 0, 0.15);
   --text-primary: var(--vexa-text);
   --text-secondary: var(--vexa-text-secondary);
   --text-muted: #92A8A8;
@@ -1263,3 +1263,10 @@ button:not(:disabled):active { transform: translateY(1px); }
   html { overscroll-behavior-y: contain; }
 }
 .org-page .org-button, .vexa-orders button { font-size: 13px; min-height: 36px; }
+
+/* v2_FIX187: navigation to existing authenticated modules */
+.v2-admin-nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 20px; background:#192330; }
+.v2-admin-nav button { border:1px solid #465260; border-radius:8px; padding:10px 14px; background:transparent; color:#fff; cursor:pointer; font:inherit; }
+.v2-admin-nav button[aria-current="page"] { background:#ffcc00; color:#192330; border-color:#ffcc00; cursor:default; }
+.v2-admin-nav button:not(:disabled):hover { border-color:#ffcc00; }
+.v2-admin-nav button:focus-visible { outline:3px solid #ffcc00; outline-offset:2px; }

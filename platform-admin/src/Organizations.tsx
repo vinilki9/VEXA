@@ -1,6 +1,6 @@
 import { useListRefresh } from "./useListRefresh";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 const API_BASE = "/api/v1/platform-admin";
 
@@ -121,6 +121,12 @@ export default function Organizations({ token, onBack }: Props) {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [filter, setFilter] = useState<"all" | OrganizationStatus>("all");
 
+  const [query, setQuery] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [branchCity, setBranchCity] = useState("");
+  const [branchQuery, setBranchQuery] = useState("");
+  const detailRequest = useRef(0);
+  const visibleOrganizations = organizations.filter(o => `${o.name} ${o.slug}`.toLocaleLowerCase("ru-RU").includes(query.trim().toLocaleLowerCase("ru-RU")));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -133,6 +139,7 @@ export default function Organizations({ token, onBack }: Props) {
   const [detail, setDetail] = useState<OrganizationDetail | null>(null);
   const [cities, setCities] = useState<City[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
+    const visibleBranches = branches.filter(b => (!branchCity || b.city_id === branchCity) && `${b.branch_name} ${b.city_name}`.toLocaleLowerCase("ru-RU").includes(branchQuery.trim().toLocaleLowerCase("ru-RU")));
   const [detailLoading, setDetailLoading] = useState(false);
 
   const [cityAction, setCityAction] = useState("");
@@ -173,7 +180,7 @@ export default function Organizations({ token, onBack }: Props) {
     try {
       const params = new URLSearchParams({
         limit: "100",
-        offset: "0",
+        offset: String(offset),
       });
 
       if (filter !== "all") {
@@ -192,11 +199,17 @@ export default function Organizations({ token, onBack }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [filter, token]);
+  }, [filter, token, offset]);
 
   const loadOrganizationDetail = useCallback(
     async (organizationId: string) => {
+      const requestId = ++detailRequest.current;
       setSelectedOrgId(organizationId);
+      setDetail(null);
+      setBranches([]);
+      setCities([]);
+      setBranchCity("");
+      setBranchQuery("");
       setDetailLoading(true);
       setError("");
       setSuccess("");
@@ -259,10 +272,12 @@ export default function Organizations({ token, onBack }: Props) {
           }
         }
 
+        if (requestId !== detailRequest.current) return;
         setDetail(organization);
         setCities(cityCatalog.items || []);
         setBranches(Array.from(mergedBranches.values()));
       } catch (err) {
+        if (requestId !== detailRequest.current) return;
         setDetail(null);
         setCities([]);
         setBranches([]);
@@ -272,7 +287,7 @@ export default function Organizations({ token, onBack }: Props) {
             : "Не удалось загрузить информацию об организации",
         );
       } finally {
-        setDetailLoading(false);
+        if (requestId === detailRequest.current) setDetailLoading(false);
       }
     },
     [token],
@@ -561,13 +576,13 @@ export default function Organizations({ token, onBack }: Props) {
         <div className="org-section-heading">
           <div>
             <h2>Список организаций</h2>
-            <p>Всего в текущем списке: {organizations.length}</p>
+            <p>На странице: {organizations.length} · найдено: {visibleOrganizations.length}</p>
           </div>
 
           <select
             value={filter}
             onChange={(event) =>
-              setFilter(event.target.value as "all" | OrganizationStatus)
+              { setOffset(0); setFilter(event.target.value as "all" | OrganizationStatus); }
             }
             aria-label="Фильтр организаций по статусу"
           >
@@ -580,13 +595,15 @@ export default function Organizations({ token, onBack }: Props) {
           </select>
         </div>
 
+        <label>Поиск на текущей странице<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Название или идентификатор" /></label>
+        <nav aria-label="Страницы организаций"><button disabled={loading || offset === 0} onClick={() => setOffset(v => Math.max(0, v - 100))}>Назад</button> Страница {offset / 100 + 1} <button disabled={loading || organizations.length < 100} onClick={() => setOffset(v => v + 100)}>Далее</button></nav>
         {loading ? (
           <p className="org-empty">Загрузка организаций...</p>
-        ) : organizations.length === 0 ? (
+        ) : visibleOrganizations.length === 0 ? (
           <p className="org-empty">Организации не найдены.</p>
         ) : (
           <div className="org-list">
-            {organizations.map((organization) => (
+            {visibleOrganizations.map((organization) => (
               <article
                 key={organization.id}
                 className={`org-list-item ${
@@ -608,6 +625,7 @@ export default function Organizations({ token, onBack }: Props) {
                   <button
                     type="button"
                     className="org-button org-button-secondary"
+                    disabled={!!cityAction || !!branchAction}
                     onClick={() =>
                       void loadOrganizationDetail(organization.id)
                     }
@@ -653,7 +671,10 @@ export default function Organizations({ token, onBack }: Props) {
             <button
               type="button"
               className="org-button org-button-secondary"
+              disabled={!!cityAction || !!branchAction}
               onClick={() => {
+                ++detailRequest.current;
+                setDetailLoading(false);
                 setSelectedOrgId("");
                 setDetail(null);
                 setCities([]);
@@ -719,7 +740,7 @@ export default function Organizations({ token, onBack }: Props) {
                                 ? "org-button-danger"
                                 : "org-button-primary"
                             }`}
-                            disabled={cityAction !== ""}
+                            disabled={cityAction !== "" || branchAction !== ""}
                             onClick={() =>
                               void changeCityAssignment(city.id, assigned)
                             }
@@ -750,13 +771,16 @@ export default function Organizations({ token, onBack }: Props) {
                   </div>
                 )}
 
-                {branches.length === 0 ? (
+                <label>Город филиала<select value={branchCity} onChange={e => setBranchCity(e.target.value)}><option value="">Все города</option>{Array.from(new Map(branches.map(b => [b.city_id, b.city_name])).entries()).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+                <label>Поиск филиала<input value={branchQuery} onChange={e => setBranchQuery(e.target.value)} /></label>
+                <p>Показано: {visibleBranches.length} из {branches.length}</p>
+                {visibleBranches.length === 0 ? (
                   <p className="org-empty">
                     В каталоге пока нет доступных филиалов.
                   </p>
                 ) : (
                   <div className="org-branch-list">
-                    {branches.map((branch) => {
+                    {visibleBranches.map((branch) => {
                       const assigned = branch.is_active;
 
                       return (
@@ -787,7 +811,7 @@ export default function Organizations({ token, onBack }: Props) {
                                 : "org-button-primary"
                             }`}
                             disabled={
-                              branchAction !== "" ||
+                              branchAction !== "" || cityAction !== "" ||
                               detail.status !== "active" ||
                               (!assigned && !branch.branch_is_active)
                             }
