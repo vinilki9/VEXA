@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  LayoutDashboard, Map, CarFront, Users, Wallet, Settings, Bell,
+  LayoutDashboard, Map, CarFront, Users, Wallet, Bell,
   RefreshCw, LogOut, Clock, AlertCircle, X,
   MapPin, Radio,
 } from 'lucide-react';
+import Automation from './automation/Automation';
+import { backendAPI } from './automation/contract';
 import VexaMap from './components/VexaMap';
 import OperationsCard from './components/OperationsCard';
 import OrderDiagnostics, {type OrderDiagnosticsData} from './components/OrderDiagnostics';
@@ -13,10 +15,46 @@ import FinanceSummaryPanel from './components/FinanceSummaryPanel';
 import './style.css';
 import { useListRefresh } from './useListRefresh';
 import LegalDocumentsPanel from './components/LegalDocumentsPanel';
+import Pricing from './components/Pricing';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
-const CITY_CODE = import.meta.env.VITE_CITY_CODE?.trim() || 'obolensk';
-const TOKEN_KEY = 'vexa_dispatch_token';
+const ADMIN_MODE = new URLSearchParams(window.location.search).get('admin') === '1';
+const API_BASE = ADMIN_MODE ? '' : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const requestedCity = new URLSearchParams(window.location.search).get('city');
+const CITY_CODE = (ADMIN_MODE && requestedCity && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedCity) && requestedCity.length <= 80 ? requestedCity : null) || import.meta.env.VITE_CITY_CODE?.trim() || 'obolensk';
+
+function AdminCitySelector({token}: {token: string}) {
+  const [cities, setCities] = useState<{code:string;name:string}[]>([]);
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError('');
+    fetch('/api/v1/platform-admin/cities?active_only=true', {
+      headers: {Authorization: `Bearer ${token}`}, signal: controller.signal,
+    }).then(async response => {
+      if (!response.ok) throw new Error('Не удалось загрузить города');
+      const data = await response.json();
+      if (!Array.isArray(data.items)) throw new Error('Некорректный справочник городов');
+      if (!controller.signal.aborted) setCities(data.items.filter((c: any) => typeof c.code === 'string' && typeof c.name === 'string'));
+    }).catch(() => { if (!controller.signal.aborted) setError('Не удалось загрузить города'); });
+    return () => controller.abort();
+  }, [token, retry]);
+  return <div className="admin-city-selector">
+    <label htmlFor="admin-city">Рабочий город</label>
+    <select id="admin-city" value={CITY_CODE} onChange={event => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('city', event.target.value);
+      window.location.assign(url.toString());
+    }}>
+      {!cities.some(c => c.code === CITY_CODE) && <option value={CITY_CODE}>{CITY_CODE}</option>}
+      {cities.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+    </select>
+    {error && <div role="alert">{error} <button onClick={() => setRetry(v => v + 1)}>Повторить</button></div>}
+  </div>;
+}
+
+const TOKEN_KEY = ADMIN_MODE ? 'vexa_platform_admin_token' : 'vexa_dispatch_token';
+const tokenStorage = ADMIN_MODE ? sessionStorage : localStorage;
 
 type OrderTimelineEvent = {
   event_id: string;
@@ -311,103 +349,50 @@ function LoginScreen({
     }
   }
 
-  return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'grid',
-      placeItems: 'center',
-      padding: 20,
-      background: 'var(--vexa-canvas)',
-    }}>
-      <form onSubmit={submit} style={{
-        width: '100%',
-        maxWidth: 390,
-        background: 'var(--vexa-surface)',
-        border: '1px solid #e8edf2',
-        borderRadius: 18,
-        padding: 30,
-        boxShadow: '0 10px 35px #1d293912',
-      }}>
-        <div className="brand" style={{ margin: '0 0 28px' }}>
-          <span className="mark">V</span>
-          <b>VEXA</b>
-          <small>DISPATCH</small>
-        </div>
-
-        <h1 style={{ fontSize: 23, marginBottom: 8 }}>
-          Вход сотрудника поддержки
-        </h1>
-
-        <p style={{ color: 'var(--vexa-text-secondary)', fontSize: 13, marginBottom: 24 }}>
-          Войдите в панель управления VEXA
-        </p>
-
-        <label style={{ display: 'block', fontSize: 12, marginBottom: 7 }}>
-          Логин
-        </label>
-
-        <input
-          value={username}
-          onChange={e => setUsername(e.target.value)}
-          autoComplete="username"
-          required
-          style={inputStyle}
-          placeholder="Введите логин"
-        />
-
-        <label style={{
-          display: 'block',
-          fontSize: 12,
-          margin: '16px 0 7px',
-        }}>
-          Пароль
-        </label>
-
-        <input
-          type="password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-          style={inputStyle}
-          placeholder="Введите пароль"
-        />
-
-        {error && (
-          <div style={errorStyle}>
-            <AlertCircle size={16} />
-            {error}
-          </div>
-        )}
-
-        <button type="submit" disabled={loading} style={{
-          ...primaryButtonStyle,
-          width: '100%',
-          marginTop: 22,
-          opacity: loading ? 0.65 : 1,
-        }}>
-          {loading ? 'Выполняется вход...' : 'Войти'}
-        </button>
-
-        <p style={{
-          color: 'var(--vexa-text-secondary)',
-          fontSize: 10,
-          textAlign: 'center',
-          marginTop: 20,
-        }}>
-          VEXA · Система управления заказами
-        </p>
-      </form>
-    </div>
-  );
+  return <main className="signin"><form onSubmit={submit}>
+    <div className="signin-brand"><span>V</span> VEXA <small>DISPATCHER</small></div>
+    <h1>Вход диспетчера</h1><p>Войдите с учётной записью вашего филиала.</p>
+    <label htmlFor="desk-user">Логин</label>
+    <input id="desk-user" autoComplete="username" required maxLength={100} value={username} onChange={e=>setUsername(e.target.value)}/>
+    <label htmlFor="desk-pass">Пароль</label>
+    <input id="desk-pass" type="password" autoComplete="current-password" required maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/>
+    {error && <p role="alert" className="signin-error">{error}</p>}
+    <button disabled={loading}>{loading?'Проверяем…':'Войти'}</button>
+    <a href="/admin/">Вход администратора</a>
+  </form></main>;
 }
 
 function App() {
   const [token, setToken] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<
-    'overview' | 'map' | 'orders' | 'drivers' | 'finance' | 'support'
-  >('overview');
+    'overview' | 'map' | 'orders' | 'drivers' | 'passengers' | 'finance' | 'support' | 'automation' | 'legal' | 'pricing'
+  >(() => {
+    const section = window.location.hash.slice(1);
+    switch (section) {
+      case 'automation': case 'map': case 'orders': case 'drivers': case 'passengers': case 'finance': case 'support': case 'legal': case 'pricing': return section;
+      default: return 'overview';
+    }
+  });
+  const automationApi = useMemo(() => backendAPI(API_BASE, CITY_CODE, token || ''), [token]);
+  const automationOpen = activeSection === 'automation';
+  useEffect(() => {
+    const sync = () => {
+      const section = window.location.hash.slice(1);
+      if (section === 'automation' || section === 'overview' || section === 'map' ||
+          section === 'orders' || section === 'drivers' || section === 'passengers' || section === 'finance' || section === 'support' || section === 'legal' || section === 'pricing') {
+        setActiveSection(section);
+      }
+    };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const [dispatcher, setDispatcher] = useState<DispatcherProfile | null>(null);
+  const [orderQuery, setOrderQuery] = useState('');
+  const [driverQuery, setDriverQuery] = useState('');
+  const [passengerQuery, setPassengerQuery] = useState('');
+  const [orderFilter, setOrderFilter] = useState('all');
+  const [paymentFilter, setPaymentFilter] = useState('all');
+  const [orderSort, setOrderSort] = useState('newest');
   const [orders, setOrders] = useState<VexaOrder[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -533,7 +518,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem(TOKEN_KEY);
+    const savedToken = tokenStorage.getItem(TOKEN_KEY);
     if (!savedToken) return;
     let cancelled = false;
     const generation = ++authEpoch.current;
@@ -549,7 +534,7 @@ function App() {
       .catch((e: unknown) => {
         if (cancelled || generation !== authEpoch.current) return;
         if (e instanceof ApiError && [401,403].includes(e.status)) {
-          localStorage.removeItem(TOKEN_KEY);
+          tokenStorage.removeItem(TOKEN_KEY);
           setSessionError('Сессия завершилась. Войдите снова.');
         } else setSessionError('Сервер недоступен. Сохранённую сессию можно проверить повторно.');
         setToken(null); setDispatcher(null);
@@ -559,7 +544,7 @@ function App() {
   }, [sessionRetry]);
 
   useEffect(() => {
-    if (!token || !dispatcher) return;
+    if (!token || !dispatcher || automationOpen) return;
     let closed = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -590,7 +575,7 @@ function App() {
       clearInterval(passengerTimer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [token, dispatcher, loadOrders, loadDriverLocations, loadPassengerLocations]);
+  }, [token, dispatcher, automationOpen, loadOrders, loadDriverLocations, loadPassengerLocations]);
 
   async function login(username: string, password: string) {
     const generation = ++authEpoch.current;
@@ -602,7 +587,7 @@ function App() {
       const accessToken = result.access_token;
       const profile = await apiRequest('/api/v1/dispatch/auth/me', accessToken);
       if (generation !== authEpoch.current) return;
-      localStorage.setItem(TOKEN_KEY, accessToken);
+      tokenStorage.setItem(TOKEN_KEY, accessToken);
       liveToken.current = accessToken;
       setOrders([]); setDrivers([]); setPassengerLocations([]); setDispatcher(profile); setToken(accessToken);
     } finally {if (generation === authEpoch.current) setSessionChecking(false);}
@@ -657,6 +642,10 @@ function App() {
   }, [detailId, token]);
 
   function logout() {
+    const oldToken = liveToken.current;
+    if (oldToken) void fetch(`${API_BASE}/api/v1/auth/sessions/logout`, {
+      method: 'POST', headers: {Authorization: `Bearer ${oldToken}`}, keepalive: true
+    }).catch(() => {});
     authEpoch.current++;
     liveToken.current = null;
     requestEpoch.current.orders++;
@@ -664,7 +653,9 @@ function App() {
     requestEpoch.current.passengers++;
     setLoading(false); setDriversLoading(false); setSessionChecking(false);
     setActiveSection('overview');
-    localStorage.removeItem(TOKEN_KEY);
+    window.location.hash = 'overview';
+    setOrderQuery(''); setDriverQuery(''); setPassengerQuery(''); setOrderFilter('all');
+    tokenStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setDispatcher(null);
     setOrders([]);
@@ -678,17 +669,22 @@ function App() {
     if (!token || loading || driversLoading) return;
     void Promise.all([loadOrders(token), loadDriverLocations(token)]);
     setRefreshRevision(v => v + 1);
-  }, !token || !dispatcher || loading || driversLoading || Boolean(detailId) || activeSection === "support");
+  }, !token || !dispatcher || loading || driversLoading || Boolean(detailId) || (activeSection === "support" || automationOpen));
 
   if (!token || !dispatcher) {
     return <>
       {(sessionChecking || sessionError) && <div role="status" style={{padding:16,background:'#202a2f',color:'#edf5f4'}}>
         {sessionChecking ? 'Проверяем доступ поддержки…' : sessionError}
-        {!sessionChecking && localStorage.getItem(TOKEN_KEY) &&
+        {!sessionChecking && tokenStorage.getItem(TOKEN_KEY) &&
           <button onClick={() => setSessionRetry(v => v + 1)}>Повторить подключение</button>}
       </div>}
-      <LoginScreen onLogin={login} />
+      {ADMIN_MODE ? <a href="/platform-admin/">Вернуться в панель администратора</a> : <LoginScreen onLogin={login} />}
     </>;
+  }
+
+  if (automationOpen) {
+    return <Automation api={automationApi} scope={CITY_CODE} canAssign={dispatcher.role === 'chief_dispatcher'}
+      onExit={() => {window.location.hash = 'overview'; setActiveSection('overview');}} onLogout={logout}/>;
   }
 
   const newOrders = orders.filter(o => o.status === 'new');
@@ -699,12 +695,24 @@ function App() {
   );
 
   const completedOrders = orders.filter(o => o.status === 'completed');
+  const matchesDriver = (d: OnlineDriver) => [d.username, d.phone, d.branch?.name, d.user_id].some(v => String(v ?? '').toLocaleLowerCase('ru-RU').includes(driverQuery.trim().toLocaleLowerCase('ru-RU')));
+  const passengerOrders = orders.filter(o => [o.customer_name, o.customer_phone, o.public_number].some(v => String(v ?? '').toLocaleLowerCase('ru-RU').includes(passengerQuery.trim().toLocaleLowerCase('ru-RU'))));
   const onlineDrivers = drivers.filter(d => d.is_online);
   const offlineDrivers = drivers.filter(d => !d.is_online);
+  const query = orderQuery.trim().toLocaleLowerCase('ru-RU');
+  const operationalStatuses = ['new', 'accepted', 'assigned', 'arrived', 'in_progress'];
+  const paymentMethods = Array.from(new Set(orders.map(o => o.payment_method).filter(Boolean)));
+  const visibleOrders = orders.filter(o => (orderFilter === 'all' ||
+    (orderFilter === 'operational' ? operationalStatuses.includes(o.status) : o.status === orderFilter)) &&
+    (paymentFilter === 'all' || o.payment_method === paymentFilter) &&
+    (!query || [o.id, o.public_number, o.pickup_address, o.destination_address, o.customer_name, o.customer_phone, o.driver_user_id].some(v => String(v ?? '').toLocaleLowerCase('ru-RU').includes(query))))
+    .sort((a,b) => (orderSort === 'oldest' ? 1 : -1) * ((Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0)));
+  const overview = activeSection === 'overview';
+  const showMap = overview || activeSection === 'map';
+  const showOrders = overview || activeSection === 'orders';
 
   return (
     <div className="shell">
-      <div style={{position:"fixed",bottom:8,right:8,zIndex:1000,maxHeight:"65vh",overflow:"auto",maxWidth:500,background:"#17282b",color:"#fff",padding:6}}><details><summary>Юридические документы</summary><LegalDocumentsPanel token={token} role="dispatcher" apiBase={API_BASE} /></details></div>
       <aside>
         <div className="brand">
           <span className="mark">V</span>
@@ -713,6 +721,8 @@ function App() {
         </div>
 
         <nav>
+          {ADMIN_MODE && <a href="/platform-admin/">← Администрирование</a>}
+          <a href="#automation" className={activeSection === 'automation' ? 'active' : ''} onClick={() => setActiveSection('automation')}><Radio />Автоматизация</a>
           <a
             href="#overview"
             className={activeSection === 'overview' ? 'active' : ''}
@@ -745,30 +755,25 @@ function App() {
             <Users />Водители
           </a>
 
+          <a href="#passengers" className={activeSection === 'passengers' ? 'active' : ''} onClick={() => setActiveSection('passengers')}><Users />Пассажиры</a>
           <a href="#support" className={activeSection === 'support' ? 'active' : ''}
             onClick={() => setActiveSection('support')}><Bell />Поддержка</a>
           <a
             href="#finance"
             className={activeSection === 'finance' ? 'active' : ''}
-            onClick={event => {
-              event.preventDefault();
-              setActiveSection('finance');
-            }}
+            onClick={() => setActiveSection('finance')}
           >
             <Wallet />Финансы
           </a>
 
-          <a
-            href="#settings"
-            onClick={event => event.preventDefault()}
-          >
-            <Settings />Настройки
-          </a>
+          <a href="#pricing" className={activeSection === 'pricing' ? 'active' : ''} onClick={()=>setActiveSection('pricing')}><Wallet />Тарифы</a>
+          <a href="#legal" className={activeSection === 'legal' ? 'active' : ''}
+            onClick={() => setActiveSection('legal')}><Radio />Документы</a>
         </nav>
 
         <div className="branch">
           <span className="dot" />
-          {CITY_CODE} · Рабочий город
+          {ADMIN_MODE ? <AdminCitySelector token={token} /> : <>{CITY_CODE} · Рабочий город</>}
         </div>
       </aside>
 
@@ -803,7 +808,7 @@ function App() {
               <RefreshCw size={17} />
             </button>
 
-            <Bell />
+            <button type="button" title="Поддержка" aria-label="Открыть поддержку" style={iconButtonStyle} onClick={() => {window.location.hash = "support"; setActiveSection("support");}}><Bell /></button>
 
             <button
               onClick={logout}
@@ -822,9 +827,9 @@ function App() {
           </div>
         )}
 
-        <OperationsCard token={token} revision={refreshRevision} onOpenOrder={openOrderDetails}
-          endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />
-        {activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
+        {overview && <OperationsCard token={token} revision={refreshRevision} onOpenOrder={openOrderDetails}
+          endpoint={API_BASE + '/api/v1/dispatch/operations?' + new URLSearchParams({city_code: CITY_CODE})} />}
+        {activeSection === 'pricing' ? <section style={panelStyle}><Pricing token={token} apiBase={API_BASE}/></section> : activeSection === 'legal' ? <section style={panelStyle}><LegalDocumentsPanel token={token} role={ADMIN_MODE ? "admin" : "dispatcher"} apiBase={API_BASE} /></section> : activeSection === 'support' ? <SupportInbox token={token} onOpen={openOrderDetails} /> : activeSection === 'finance' ? (
           <>
             <FinanceSummaryPanel
               refreshRevision={refreshRevision}
@@ -840,7 +845,7 @@ function App() {
           </>
         ) : (
           <>
-            <section className="stats">
+            {overview && <section className="stats">
               <article>
                 <label>Новые заказы</label>
                 <strong>{newOrders.length}</strong>
@@ -864,15 +869,29 @@ function App() {
                 <strong>{completedOrders.length}</strong>
                 <small>В загруженном списке</small>
               </article>
-            </section>
+            </section>}
 
-            <section id="drivers" style={panelStyle}>
+            {activeSection === 'passengers' && <section style={panelStyle}>
+              <h2>Пассажиры по доступным заказам</h2>
+              <p>Рабочий город: {CITY_CODE}. Это список поездок, а не полный реестр аккаунтов.</p>
+              <label>Поиск <input value={passengerQuery} onChange={e => setPassengerQuery(e.target.value)} placeholder="Имя, телефон, номер заказа" /></label>
+              <button disabled={loading} onClick={() => loadOrders(token)}>Обновить</button>
+              {error && <p role="alert">{error}</p>}
+              {loading && <p>Загрузка…</p>}
+              {!loading && !error && !passengerOrders.length && <p>Нет доступных поездок по запросу.</p>}
+              <div style={onlineListStyle}>{passengerOrders.map(o => <article key={o.id} style={onlineDriverCardStyle}>
+                <b>{o.customer_name || 'Имя не указано'}</b><p>{o.customer_phone || 'Телефон не указан'}</p>
+                <p>Заказ №{o.public_number} · {formatDate(o.created_at)}</p>
+                <button onClick={() => openOrderDetails(o.id)}>Открыть заказ</button>
+              </article>)}</div>
+            </section>}
+            {(overview || activeSection === "drivers") && <section id="drivers" style={panelStyle}>
               <div style={panelHeaderStyle}>
                 <div>
                   <h2 style={panelTitleStyle}>Водители на линии</h2>
                   <p style={mutedTextStyle}>
 
-                    Последние сохранённые сведения о водителях · Оболенск
+                    Последние сохранённые сведения о водителях · {CITY_CODE}
                   </p>
                 </div>
 
@@ -889,6 +908,8 @@ function App() {
                 </button>
               </div>
 
+              <label>Поиск водителей <input value={driverQuery} onChange={e => setDriverQuery(e.target.value)} placeholder="Имя, телефон, филиал" /></label>
+              {driverQuery.trim() && !drivers.some(matchesDriver) && <p>Совпадений нет.</p>}
               <div style={driverStatsStyle}>
                 <div style={driverStatCardStyle}>
                   <span style={statLabelStyle}>На линии</span>
@@ -942,7 +963,7 @@ function App() {
                   </h3>
 
                   <div style={onlineListStyle}>
-                    {onlineDrivers.map(driver => (
+                    {onlineDrivers.filter(matchesDriver).map(driver => (
                       <div
                         key={driver.user_id}
                         style={onlineDriverCardStyle}
@@ -1017,7 +1038,7 @@ function App() {
                   </summary>
 
                   <div style={onlineListStyle}>
-                    {offlineDrivers.map(driver => (
+                    {offlineDrivers.filter(matchesDriver).map(driver => (
                       <div
                         key={driver.user_id}
                         style={{
@@ -1088,10 +1109,10 @@ function App() {
                 Панель показывает последние сохранённые координаты. Сам факт
                 нахождения водителя на линии не означает непрерывную передачу GPS.
               </p>
-            </section>
+            </section>}
 
-            <section className="content">
-              <article id="map" className="mapcard">
+            {(showMap || showOrders) && <section className={overview ? "content" : "content vx-single-section"}>
+              {showMap && <article id="map" className="mapcard">
                 <div className="cardhead">
                   <div>
                     <h2>Карта города</h2>
@@ -1100,7 +1121,7 @@ function App() {
 
                   <span className="live">
                     <i />
-                    ОБОЛЕНСК
+                    {CITY_CODE}
                   </span>
                 </div>
 
@@ -1109,18 +1130,19 @@ function App() {
                   minHeight: 300,
                 }}>
                   <VexaMap
+                    cityCode={CITY_CODE}
                     drivers={drivers}
                     passengerLocations={passengerLocations}
                     height={430}
                   />
                 </div>
-              </article>
+              </article>}
 
-              <article id="orders" className="orders">
+              {showOrders && <article id="orders" className="orders">
                 <div className="cardhead">
                   <div>
                     <h2>Заказы</h2>
-                    <p>{orders.length} заказов в текущем списке</p>
+                    <p>{visibleOrders.length} из {orders.length} загруженных заказов</p>
                   </div>
 
                   <button onClick={() => loadOrders(token)}>
@@ -1128,15 +1150,34 @@ function App() {
                   </button>
                 </div>
 
+                <div className="vx-order-filters">
+                  <input aria-label="Поиск заказов" placeholder="Номер, адрес, клиент, водитель" value={orderQuery} onChange={e => setOrderQuery(e.target.value)} />
+                  <select aria-label="Статус заказа" value={orderFilter} onChange={e => setOrderFilter(e.target.value)}>
+                    <option value="all">Все статусы</option>
+                    <option value="operational">В работе</option>
+                    {['new','accepted','assigned','arrived','in_progress','completed','cancelled','no_driver_found'].map(status => <option key={status} value={status}>{getStatusLabel(status)}</option>)}
+                  </select>
+                  <select aria-label="Способ оплаты" value={paymentFilter} onChange={e => setPaymentFilter(e.target.value)}>
+                    <option value="all">Все способы оплаты</option>
+                    {paymentMethods.map(method => <option key={method} value={method}>{getPaymentLabel(method)}</option>)}
+                  </select>
+                  <select aria-label="Сортировка заказов" value={orderSort} onChange={e => setOrderSort(e.target.value)}>
+                    <option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option>
+                  </select>
+                  <button onClick={() => {setOrderQuery(''); setOrderFilter('all'); setPaymentFilter('all'); setOrderSort('newest');}}>Сбросить фильтры</button>
+                  <button onClick={() => {window.location.hash = 'automation'; setActiveSection('automation');}}>Автоматизация</button>
+                </div>
+                {error && <p role="alert">{error}</p>}
+                {!loading && !error && orders.length > 0 && !visibleOrders.length && <p>Нет заказов по выбранным условиям.</p>}
                 {loading && orders.length === 0 && (
                   <p style={mutedTextStyle}>Загрузка заказов...</p>
                 )}
 
-                {!loading && orders.length === 0 && (
+                {!loading && !error && orders.length === 0 && (
                   <p style={mutedTextStyle}>Заказов пока нет.</p>
                 )}
 
-                {orders.map(order => (
+                {visibleOrders.map(order => (
                   <div className="order" key={order.id}>
                     <div className="ordericon">
                       <CarFront />
@@ -1176,8 +1217,8 @@ function App() {
                     </div>
                   </div>
                 ))}
-              </article>
-            </section>
+              </article>}
+            </section>}
 
             <section className="bottom">
               <div>
@@ -1248,6 +1289,7 @@ function App() {
                 </span>
               </div>
 
+              <div><span style={orderDetailLabelStyle}>Назначенный водитель</span><b style={orderDetailValueStyle}>{selectedOrder.driver_user_id ? (drivers.find(d => d.user_id === selectedOrder.driver_user_id)?.username || selectedOrder.driver_user_id) : 'Не назначен'}</b></div>
               <OrderDiagnostics data={selectedOrder.diagnostics} />
               {detailError && <p role="alert">{detailError}</p>}
               <div style={modalDividerStyle} />
