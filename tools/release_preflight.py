@@ -16,11 +16,47 @@ ROOT = Path(__file__).resolve().parent.parent
 PRODUCTION_FILES = (
     'infrastructure/compose.production.yml',
     'infrastructure/Caddyfile.production',
-    'android/client/app/build.gradle.kts',
-    'android/driver/app/build.gradle.kts',
     'dispatcher/nginx-dispatcher.conf',
     'platform-admin/nginx-platform-admin.conf',
     'backend/alembic.ini',
+    'backend/app/wallet_service.py',
+    'backend/migrations/versions/0030_wallet_reserve_safety.py',
+    'backend/tests/test_wallet_fix103.py',
+    'backend/tests/test_wallet_migration_fix103.py',
+    'backend/app/wallet_reconcile.py',
+    'backend/tests/test_wallet_postgres_fix104.py',
+    'README_FIX104_WALLET_RU.md',
+    'README_FIX105_PAYMENTS_RU.md',
+    'backend/app/mock_payment_provider.py',
+    'backend/app/mock_payment_workflow.py',
+    'backend/tests/test_mock_payment_fix105.py',
+    'backend/app/own_live_api.py',
+    'backend/app/own_api_service.py',
+    'backend/app/driver_application_api.py',
+    'backend/app/driver_application_service.py',
+    'backend/migrations/versions/0030_wallet_reserve.py',
+    'backend/migrations/versions/0031_driver_join.py',
+    'backend/migrations/versions/0032_merge_wallet_own_api.py',
+    'backend/migrations/versions/0033_access_sessions.py',
+    'backend/migrations/versions/0034_dispatch_invariants.py',
+    'backend/migrations/versions/0035_vehicle_catalog.py',
+    'backend/migrations/versions/0036_vehicle_catalog_region.py',
+    'backend/migrations/versions/0037_tariff_permissions.py',
+    'backend/app/tariff_permissions.py',
+    'platform-admin/src/Permissions.tsx',
+    'backend/app/vehicle_catalog.py',
+    'backend/app/vehicle_catalog_api.py',
+    'backend/app/vehicle_catalog.json',
+    'backend/app/vehicle_catalog_russia.json',
+    'backend/app/vehicle_reference.py',
+    'backend/tests/test_dispatch_fix110.py',
+    'backend/tests/test_dispatch_postgres_fix110.py',
+    'backend/app/access_sessions.py',
+    'backend/app/session_api.py',
+    'backend/app/login_guard.py',
+    'backend/tests/test_security_fix109.py',
+    'backend/tests/test_security_http_fix109.py',
+    'backend/tests/test_own_api_fix104.py',
     'VEXA_MAP/server/vexa_map_server.py',
 )
 
@@ -67,6 +103,12 @@ def inspect_sources(root: Path) -> list[str]:
                 for name, item in services.items():
                     if name != 'gateway' and item.get('ports'):
                         errors.append(f'В production запрещена публикация порта у {name}')
+                for name in ('api', 'migrate', 'dispatch_worker'):
+                    env = services.get(name, {}).get('environment', {})
+                    if not isinstance(env, dict) or env.get('SMS_AUTH_ENABLED') != 'false':
+                        errors.append(f'Production: {name} должен использовать SMS_AUTH_ENABLED=false')
+                    if not isinstance(env, dict) or env.get('WALLET_PROVIDER') != 'disabled':
+                        errors.append(f'Production: {name} должен использовать WALLET_PROVIDER=disabled')
                 if not services.get('migrate'):
                     errors.append('Нет миграций Alembic перед запуском API')
                 if not services.get('gateway', {}).get('ports'):
@@ -76,6 +118,8 @@ def inspect_sources(root: Path) -> list[str]:
 
 def inspect_env(values: dict[str, str]) -> list[str]:
     errors: list[str] = []
+    if values.get('ENVIRONMENT') != 'production':
+        errors.append('ENVIRONMENT must be production')
     domain = values.get('VEXA_DOMAIN', '').strip()
     try:
         parsed_ip = ipaddress.ip_address(domain)
@@ -106,6 +150,16 @@ def inspect_env(values: dict[str, str]) -> list[str]:
             errors.append('DATABASE_URL: настройки должны точно соответствовать DB и паролю')
     except (ValueError, AttributeError):
         errors.append('DATABASE_URL: неверный URL подключения к PostgreSQL')
+
+    if values.get('SMS_AUTH_ENABLED', 'false').lower() not in {'false', '0'}:
+        errors.append('SMS_AUTH_ENABLED must be false until final integration')
+    if values.get('WALLET_PROVIDER', 'disabled') != 'disabled':
+        errors.append('Production requires WALLET_PROVIDER=disabled')
+    try:
+        if not 0 <= int(values.get('WALLET_COMMISSION_PERCENT', '10')) <= 100:
+            raise ValueError
+    except ValueError:
+        errors.append('WALLET_COMMISSION_PERCENT: целое число от 0 до 100')
 
     if values.get('ROUTING_PROVIDER', 'osrm') == 'osrm':
         r = values.get('OSRM_BASE_URL', '')

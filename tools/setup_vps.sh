@@ -38,8 +38,6 @@ sys.path.insert(0, 'tools')
 from release_preflight import parse_env, inspect_env
 values = parse_env(Path('.env').read_text(encoding='utf-8'))
 errors = inspect_env(values)
-if values.get('VEXA_DOMAIN') != '45.143.139.162':
-    errors.append('VEXA_DOMAIN must be 45.143.139.162')
 if values.get('ENVIRONMENT') != 'production':
     errors.append('ENVIRONMENT must be production')
 if errors:
