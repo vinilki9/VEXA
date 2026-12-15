@@ -1,0 +1,321 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "VEXA partner ETA pilot",
+    "version": "1.0.0",
+    "description": "Opt-in local-only pilot; no production/public exposure. No taxi account, location tracking, orders, financial data, traffic or last mile."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8091"
+    }
+  ],
+  "paths": {
+    "/v1/eta": {
+      "post": {
+        "operationId": "roadEta",
+        "security": [
+          {
+            "PartnerBearer": []
+          }
+        ],
+        "description": "Current server UTC time only. JSON body <=2048 bytes. 30 authenticated requests per rolling minute, one active calculation, per process. No caller-supplied departure.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Coordinates"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Road ETA estimate; not a guaranteed arrival time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Eta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 2048 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Process quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Routing unavailable or busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PartnerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Separate randomly generated pilot key, not a VEXA user JWT."
+      }
+    },
+    "schemas": {
+      "Coordinates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_lat",
+          "start_lon",
+          "end_lat",
+          "end_lon"
+        ],
+        "properties": {
+          "start_lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "start_lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "end_lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "end_lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "Eta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "distance_meters",
+          "duration_seconds",
+          "duration_minutes",
+          "departure_utc",
+          "arrival_at_utc",
+          "routing_engine",
+          "traffic_included",
+          "approximate",
+          "scope",
+          "start_snap_meters",
+          "end_snap_meters",
+          "last_mile_included",
+          "missing_graph_regions",
+          "experimental"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "vexa.eta.v1"
+            ]
+          },
+          "distance_meters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 15000000
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1209600
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20160
+          },
+          "departure_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrival_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "routing_engine": {
+            "type": "string"
+          },
+          "traffic_included": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "approximate": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "installed_road_graph",
+              "osrm_road_graph"
+            ]
+          },
+          "start_snap_meters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 350
+          },
+          "end_snap_meters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 350
+          },
+          "last_mile_included": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "missing_graph_regions": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "experimental": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
