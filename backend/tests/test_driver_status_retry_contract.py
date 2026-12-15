@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, func, select, text, bindparam, Uuid
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -28,7 +28,7 @@ def load_status_handler(finance_events, city_id):
         'get_current_driver': lambda: None, 'get_db': lambda: None,
         'get_driver_profile': lambda db, user: SimpleNamespace(city_id=city_id),
         'Order': Order, 'Vehicle': Vehicle, 'OrderStatusHistory': OrderStatusHistory,
-        'DriverOrderStatusRequest': SimpleNamespace, 'select': select,
+        'DriverOrderStatusRequest': SimpleNamespace, 'select': select, 'text': text, 'bindparam': bindparam, 'Uuid': Uuid,
         'HTTPException': HTTPException, 'datetime': datetime, 'timezone': timezone,
         'DRIVER_ORDER_STATUS_TRANSITIONS': {
             'assigned': 'arrived', 'arrived': 'in_progress', 'in_progress': 'completed',
@@ -46,6 +46,12 @@ def test_retried_status_does_not_duplicate_history_or_finance(old, new):
     engine = create_engine('sqlite://', connect_args={'check_same_thread': False},
                            poolclass=StaticPool)
     Base.metadata.create_all(engine)
+    import runpy
+    from alembic.operations import Operations
+    from alembic.migration import MigrationContext
+    with engine.begin() as conn:
+        with Operations.context(MigrationContext.configure(conn)):
+            runpy.run_path(str(Path(__file__).resolve().parents[1] / "migrations/versions/0029_passenger_shared_pickup_location.py"))["upgrade"]()
     try:
         with Session(engine) as db:
             city = City(code='test-city', name='Тестовый город')
@@ -80,5 +86,7 @@ def test_android_driver_invalidates_offer_cache_on_actions_and_account_switch():
     assert 'clearCachedOrderOffers()' in source.split('fun setAccessToken(token: String)')[1].split('fun getAccessToken()')[0]
     for action in ('acceptOrderOffer', 'rejectOrderOffer'):
         body = source.split('fun ' + action + '(')[1].split('fun ', 1)[0]
-        assert 'finally' in body
-        assert 'clearCachedOrderOffers()' in body
+        assert 'respondToOrderOffer(' in body
+    handler = source.split('fun respondToOrderOffer(')[1].split('fun ', 1)[0]
+    assert 'finally' in handler
+    assert 'clearCachedOrderOffers()' in handler

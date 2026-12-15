@@ -52,11 +52,15 @@ def test_dispatcher_verifies_token_before_showing_workspace():
     src = (ROOT / 'dispatcher/src/main.tsx').read_text()
     assert "apiRequest('/api/v1/dispatch/auth/me', savedToken)" in src
     assert 'if (!token || !dispatcher)' in src
-    assert 'void loadOrders(token)' in src
+    assert 'if (!token || !dispatcher || automationOpen) return;' in src
+    assert 'await Promise.all([loadOrders(token!), loadDriverLocations(token!)])' in src
+    assert 'void refresh();' in src
 
 
 def test_token_roles_not_cross_accepted():
     security = (ROOT / 'backend/app/security.py').read_text()
     platform = (ROOT / 'backend/app/platform_admin_auth.py').read_text()
-    assert 'if token_type != "dispatcher":' in security
-    assert 'if payload.get("token_type") != "platform_admin":' in platform
+    assert 'if token_type not in {"dispatcher", "platform_admin"}:' in security
+    assert 'if db.get(PlatformAdmin, user_id) is None:' in security
+    assert 'if profile is None or not profile.is_active:' in security
+    assert 'if token_type != "platform_admin":' in platform

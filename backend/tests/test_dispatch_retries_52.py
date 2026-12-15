@@ -20,7 +20,7 @@ def handler(name):
         arg.annotation = None
     scope = dict(get_driver_profile=MagicMock(), select=MagicMock(), DriverOrderOffer=MagicMock(),
                  Order=MagicMock(), Vehicle=MagicMock(), DRIVER_OFFER_ACTIVE_ORDER_STATUSES=("assigned", "arrived", "in_progress"),
-                 driver_order_response=lambda order, car: {"status": order.status},
+                 driver_order_response=lambda order, car, db=None: {"status": order.status},
                  HTTPException=lambda code, reason: ValueError(code))
     exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), "exec"), scope)
     return scope[name]

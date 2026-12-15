@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, func, select, text, bindparam, Uuid
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -30,7 +30,7 @@ def load_cancel_endpoint():
         'UUID': UUID, 'User': User, 'Session': Session, 'Depends': lambda x: None,
         'get_current_passenger': lambda: None, 'get_db': lambda: None,
         'Order': Order, 'City': City, 'DriverOrderOffer': DriverOrderOffer,
-        'OrderStatusHistory': OrderStatusHistory, 'select': select,
+        'OrderStatusHistory': OrderStatusHistory, 'select': select, 'text': text, 'bindparam': bindparam, 'Uuid': Uuid,
         'datetime': datetime, 'timezone': timezone, 'HTTPException': HTTPException,
         'OrderResponse': dict,
         'order_to_response': lambda order, city: {'id': str(order.id), 'status': order.status},
@@ -45,6 +45,12 @@ def order_session():
     engine = create_engine('sqlite://', connect_args={'check_same_thread': False},
                            poolclass=StaticPool)
     Base.metadata.create_all(engine)
+    import runpy
+    from alembic.operations import Operations
+    from alembic.migration import MigrationContext
+    with engine.begin() as conn:
+        with Operations.context(MigrationContext.configure(conn)):
+            runpy.run_path(str(Path(__file__).resolve().parents[1] / "migrations/versions/0029_passenger_shared_pickup_location.py"))["upgrade"]()
     try:
         with Session(engine) as db:
             city = City(code='test-city', name='Тестовый город')

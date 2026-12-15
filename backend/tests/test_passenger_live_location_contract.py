@@ -73,6 +73,15 @@ class PassengerLiveLocationContractTests(unittest.TestCase):
         self.db.execute("UPDATE passenger_order_locations SET latitude=91")
         self.assertIsNone(self.driver_location())
 
+    def test_revoke_serializes_with_share_on_order_lock(self):
+        import ast
+        from pathlib import Path
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "app/passenger_location_api.py").read_text(encoding="utf-8"))
+        for name in ("share_passenger_location", "stop_passenger_location_sharing"):
+            fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+            locks = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "with_for_update"]
+            self.assertTrue(locks, name)
+
     def test_upsert_refreshes_and_passenger_can_revoke(self):
         self.upsert(55.02, 37.12, 160)
         self.assertEqual(self.driver_location()[0:2], (55.02, 37.12))

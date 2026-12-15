@@ -1,9 +1,5 @@
 """Wallet unit/contract tests; do not require bank keys, webhooks or jose."""
-import ast
-from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
-from pathlib import Path
-from types import SimpleNamespace
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 import pytest
@@ -14,27 +10,21 @@ from sqlalchemy.pool import StaticPool
 
 from app import organization_models  # ensures registered FK metadata
 from app.database import Base
+from app.config import settings
 from app.models import (
-    City, User, DriverProfile, DriverFinanceTransaction, DriverWallet,
+    City, User, DriverProfile, DriverWallet,
     DriverWalletTransaction, DriverPayoutMethod, DriverPayoutRequest,
     DriverSettlementProfile, Order, TripPaymentConfirmation,
 )
-from app.wallet_service import record_verified_electronic_payment, settle_demo_payout, get_locked_wallet, credit_confirmed_trip
-
-API_PATH = Path(__file__).resolve().parents[1] / 'app' / 'driver_api.py'
-
-
-def load_function(name, namespace):
-    tree = ast.parse(API_PATH.read_text(encoding='utf-8'))
-    func = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
-    func.decorator_list = []
-    code = compile(ast.fix_missing_locations(ast.Module(body=[func], type_ignores=[])), str(API_PATH), 'exec')
-    exec(code, namespace)
-    return namespace[name]
+from app.wallet_service import (record_verified_electronic_payment, settle_demo_payout,
+    create_completed_trip_finance, create_mock_payout_request, get_driver_commission_rate)
 
 
 @pytest.fixture
-def scene():
+def scene(monkeypatch):
+    monkeypatch.setattr(settings, "environment", "development")
+    monkeypatch.setattr(settings, "wallet_provider", "mock")
+    monkeypatch.setattr(settings, "wallet_commission_percent", 10)
     engine = create_engine('sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     with Session(engine, autoflush=False) as db:
@@ -52,17 +42,8 @@ def scene():
 
 
 def finish_trip(db, user, profile, order):
-    env = dict(User=User, Session=Session, Order=Order, DriverProfile=DriverProfile,
-               DriverFinanceTransaction=DriverFinanceTransaction, DriverWalletTransaction=DriverWalletTransaction,
-               select=select, Decimal=Decimal, ROUND_HALF_UP=ROUND_HALF_UP,
-               datetime=datetime, timezone=timezone, HTTPException=HTTPException,
-               get_or_create_driver_wallet=lambda db, profile, lock=False: get_locked_wallet(db, profile.user_id),
-               get_driver_commission_rate=lambda rating: Decimal('10'),
-               calculate_commission=lambda fare, rate: int((Decimal(fare) * rate / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)),
-               credit_confirmed_trip=credit_confirmed_trip)
-    finance = load_function('create_completed_trip_finance', env)
     order.status = 'completed'
-    finance(db, order, user, profile)
+    create_completed_trip_finance(db, order, user, profile)
     db.commit()
 
 
@@ -114,23 +95,17 @@ def test_mock_payout_reservation_and_failure_release(scene):
     method = DriverPayoutMethod(driver_user_id=user.id, method_type='card', provider='mock',
                                 provider_method_id='mock-123', masked_details='•••• 0000')
     db.add_all([settlement, method]);db.commit()
-    env = dict(DriverPayoutRequest=DriverPayoutRequest, DriverWalletTransaction=DriverWalletTransaction,
-               DriverPayoutMethod=DriverPayoutMethod, DriverSettlementProfile=DriverSettlementProfile,
-               User=User, Session=Session, Depends=lambda x: None, BaseModel=object,
-               PayoutRequestCreate=SimpleNamespace, get_current_driver=None, get_db=None,
-               get_driver_profile=lambda db, driver: profile, PAYOUT_PROVIDER_ENABLED=True,
-               get_locked_wallet=get_locked_wallet, select=select, func=func, HTTPException=HTTPException,
-               get_moscow_payout_day=lambda: (datetime(2000, 1, 1, tzinfo=timezone.utc), datetime(2100, 1, 1, tzinfo=timezone.utc)),
-               DAILY_PAYOUT_LIMIT_KOPECKS=2000000)
-    make_request = load_function('create_driver_payout_request', env)
-    body = SimpleNamespace(amount_kopecks=50000,payout_method_id=method.id,idempotency_key='test-payout-unique')
-    response = make_request(body, driver=user, db=db)
+    def make_request(key):
+        result = create_mock_payout_request(db, driver_id=user.id, amount_kopecks=50000,
+                                            payout_method_id=method.id, idempotency_key=key)
+        db.commit()
+        return result
+    response = make_request('test-payout-unique')
     assert response['status'] == 'pending'
-    assert make_request(body, driver=user, db=db)['id'] == response['id']
+    assert make_request('test-payout-unique')['id'] == response['id']
     assert db.get(DriverWallet, user.id).reserved_kopecks == 50000
     with pytest.raises(HTTPException) as err:
-        make_request(SimpleNamespace(amount_kopecks=50000,payout_method_id=method.id,idempotency_key='different-key-1'), driver=user, db=db)
-        make_request(SimpleNamespace(amount_kopecks=50000,payout_method_id=method.id,idempotency_key='different-key-2'), driver=user, db=db)
+        make_request('different-key-1')
     assert err.value.status_code == 409
     db.rollback()
     settle_demo_payout(db, UUID(response['id']), succeeded=False)
@@ -159,11 +134,10 @@ def test_mock_payout_succeeds_only_once(scene):
     assert db.scalar(select(func.count(DriverWalletTransaction.id))) == 1
 
 
-def test_commission_is_default_ten_percent_even_for_high_rating():
-    env = dict(Decimal=Decimal, settings=SimpleNamespace(wallet_commission_percent=10))
-    commission = load_function('get_driver_commission_rate', env)
-    assert commission(Decimal('5.00')) == Decimal('10')
-    assert commission(Decimal('3.00')) == Decimal('10')
+def test_commission_is_default_ten_percent_even_for_high_rating(monkeypatch):
+    monkeypatch.setattr(settings, "wallet_commission_percent", 10)
+    assert get_driver_commission_rate(Decimal('5.00')) == Decimal('10')
+    assert get_driver_commission_rate(Decimal('3.00')) == Decimal('10')
 
 
 def test_cash_trip_records_commission_debt_but_not_electronic_credit(scene):

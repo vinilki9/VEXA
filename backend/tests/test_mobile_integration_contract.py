@@ -17,7 +17,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.database import Base
-from app.models import City, Order, User
+from app.models import City, Order, User, TripPaymentConfirmation
+from app import organization_models
+from app.mobile_payment_status import passenger_payment_state
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / 'backend' / 'app' / 'main.py'
@@ -46,6 +48,8 @@ def load_passenger_view():
         HTTPException=HTTPException,
         Order=Order,
         City=City,
+        TripPaymentConfirmation=TripPaymentConfirmation,
+        passenger_payment_state=passenger_payment_state,
         select=select,
         order_to_response=lambda order, city: {
             'id': str(order.id),
@@ -112,7 +116,8 @@ def test_android_uses_authenticated_detail_endpoint_instead_of_first_50():
     client_root = ROOT / 'android' / 'client'
     api = (client_root / 'app/src/main/java/ru/vexa/client/ApiClient.kt').read_text()
     panel = (client_root / 'app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt').read_text()
-    assert 'fun getPassengerOrder(orderIdentifier: String)' in api
+    import re
+    assert re.search(r'fun getPassengerOrder\(\s*orderIdentifier: String\s*\)', api)
     assert '.header("Authorization", "Bearer $token")' in api
     assert '.addPathSegments("api/v1/passenger/orders")' in api
     assert 'ApiClient.getPassengerOrder(orderIdentifier)' in panel
@@ -152,7 +157,12 @@ def test_all_mobile_http_paths_exist_in_backend():
     backend_paths = []
     for backend_source in (ROOT / 'backend/app').glob('*.py'):
         tree = ast.parse(backend_source.read_text(encoding='utf-8'))
-        prefix = '/api/v1/auth/passenger' if backend_source.name == 'passenger_auth.py' else ''
+        prefix = ''
+        for call in ast.walk(tree):
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == 'APIRouter':
+                for kw in call.keywords:
+                    if kw.arg == 'prefix' and isinstance(kw.value, ast.Constant):
+                        prefix = kw.value.value
         for fn in tree.body:
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue

@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 class OrderDiagnosticsTests(unittest.TestCase):
     def setUp(self):
         path = Path(__file__).resolve().parents[1] / "app" / "dispatch_monitoring.py"
-        names = {"utc", "location_state", "order_diagnostics", "search_delay_threshold"}
-        constants = {"SEARCH_STATUSES", "LOCATION_STATUSES", "LOCATION_MAX_AGE_SECONDS"}
+        names = {"utc", "location_state", "order_diagnostics", "search_delay_threshold", "stage_attention"}
+        constants = {"SEARCH_STATUSES", "LOCATION_STATUSES", "LOCATION_MAX_AGE_SECONDS", "STAGE_ATTENTION_SECONDS"}
         body = []
         for node in ast.parse(path.read_text(encoding="utf-8")).body:
             if isinstance(node, ast.FunctionDef) and node.name in names:

@@ -3,6 +3,9 @@
 SQLite does not exercise PostgreSQL SKIP LOCKED, so concurrent-worker behavior
 must also be checked in PostgreSQL before a production rollout.
 """
+from importlib import import_module
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -11,6 +14,8 @@ from sqlalchemy import create_engine, select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app import organization_models  # Register the fleet foreign-key target for create_all.
+from app.legal_dispatch_models import LegalDispatchVerification
 from app.database import Base
 from app.dispatch_engine import dispatch_tick, process_automatic_dispatch
 from app.driver_api import (accept_driver_order_offer, reject_driver_order_offer,
@@ -24,6 +29,9 @@ from app.models import (City, Branch, DriverProfile, DriverLocation, Order,
 def state():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
+    # Live passenger locations are defined by migration 0029 rather than an ORM model.
+    with engine.begin() as conn, Operations.context(MigrationContext.configure(conn)):
+        import_module("migrations.versions.0029_passenger_shared_pickup_location").upgrade()
     with Session(engine) as db:
         city = City(code="vexa-autodisp", name="Тест")
         db.add(city)
@@ -66,6 +74,16 @@ def make_driver(db, city, branch, *, lat=55.75, lon=37.61, online=True):
                               recorded_at=datetime.now(timezone.utc),
                               updated_at=datetime.now(timezone.utc))
     db.add_all([car, position])
+    db.flush()
+    now = datetime.now(timezone.utc)
+    db.add(LegalDispatchVerification(
+        driver_user_id=driver.id, vehicle_id=car.id, checked_at=now-timedelta(hours=1),
+        valid_until=now+timedelta(days=1), source_reference="test:driver-vehicle", verified_by="fixture",
+        carrier_registry_confirmed=True, carrier_permission_active=True, vehicle_registry_confirmed=True,
+        vehicle_registered_to_carrier=True, driver_qualified=True, driver_shift_compliant=True,
+        waybill_compliant=True, insurance_verified=True, carrier_identity_ready_for_passenger=True,
+        child_seats_compliant=True,
+    ))
     db.commit()
     return driver, profile, car
 
