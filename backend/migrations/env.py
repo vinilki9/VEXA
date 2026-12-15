@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, pool, text
 from app.config import settings
 from app.database import Base
 from app import dispatch_monitoring, trip_feedback  # register monitoring and support models
+from app import access_sessions  # register revocable sessions
 from app import models  # noqa: F401 — register models in Base.metadata
 from app import driver_transfer_models  # noqa: F401 — register transfer models in Base.metadata
 from app import auth_models  # noqa: F401 — register authentication models in Base.metadata
@@ -20,6 +21,8 @@ config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+from app import driver_application_service  # register new onboarding table
 
 target_metadata = Base.metadata
 
