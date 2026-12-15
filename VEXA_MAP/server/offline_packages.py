@@ -11,6 +11,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sqlite3
@@ -40,12 +41,32 @@ def hash_file(path: Path) -> str:
     return sha.hexdigest()
 
 
+def valid_bounds(value):
+    """Optional MBTiles west,south,east,north; crossing +/-180 is allowed."""
+    if not isinstance(value, str) or len(value) > 160:
+        return None
+    try:
+        w, s, e, n = map(float, value.split(','))
+        if all(map(math.isfinite, (w,s,e,n))) and -180 <= w <= 180 and -180 <= e <= 180 and -90 <= s < n <= 90 and w != e:
+            return ','.join(map(str, (w,s,e,n)))
+    except (ValueError, TypeError):
+        pass
+    return None
+
+
+def experimental_graph(meta):
+    return (meta.get("vexa_navigation_schema") not in (None, "v1", "v2")
+            or any(k.startswith(("vexa_sequence_", "vexa_timed_", "vexa_selective_")) for k in meta))
+
+
 def mbtiles_info(path: Path) -> dict:
     if not path.is_file() or path.suffix != ".mbtiles":
         raise ValueError("Нужен существующий MBTiles файл")
     # mode=ro prevents accidental mutation of the source.
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         meta = dict(db.execute("SELECT name, value FROM metadata"))
+        if experimental_graph(meta):
+            raise ValueError("Экспериментальный граф не предназначен для публикации")
         if db.execute("SELECT 1 FROM tiles LIMIT 1").fetchone() is None:
             raise ValueError("Нельзя публиковать пустой MBTiles")
     fmt = str(meta.get("format", "")).lower()
@@ -58,7 +79,8 @@ def mbtiles_info(path: Path) -> dict:
     if not (0 <= minzoom <= maxzoom <= MAX_ZOOM):
         raise ValueError("Недопустимый диапазон масштабов")
     return {"format": fmt, "minzoom": minzoom, "maxzoom": maxzoom,
-            "attribution": str(meta.get("attribution", ""))}
+            "attribution": str(meta.get("attribution", "")),
+            "bounds": valid_bounds(meta.get("bounds"))}
 
 
 def publish_region(directory: Path, region_id: str, version: str) -> dict:
@@ -82,6 +104,7 @@ def publish_region(directory: Path, region_id: str, version: str) -> dict:
         "minzoom": info["minzoom"],
         "maxzoom": info["maxzoom"],
         "attribution": info["attribution"],
+        "bounds": info["bounds"],
         "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     final = directory / f"{region_id}.manifest.json"
@@ -119,8 +142,12 @@ def read_manifest(directory: Path, region_id: str) -> dict | None:
                 and type(data.get("minzoom")) is int and type(data.get("maxzoom")) is int
                 and 0 <= data["minzoom"] <= data["maxzoom"] <= MAX_ZOOM):
             return None
+        with closing(sqlite3.connect(file.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+            if experimental_graph(dict(db.execute("SELECT name,value FROM metadata"))):
+                return None
+        data["bounds"] = valid_bounds(data.get("bounds"))
         return data
-    except (ValueError, OSError, TypeError, json.JSONDecodeError):
+    except (ValueError, OSError, TypeError, sqlite3.Error, json.JSONDecodeError):
         return None
 
 
@@ -141,7 +168,7 @@ def catalog(directory: Path | None, origin: str = "", downloadable: bool = False
                "available": manifest is not None}
         if manifest:
             row.update({key: manifest[key] for key in
-                        ("data_version", "size_bytes", "sha256", "format", "minzoom", "maxzoom")})
+                        ("data_version", "size_bytes", "sha256", "format", "minzoom", "maxzoom", "bounds")})
             if downloadable:
                 row["manifest_url"] = f"{origin}/v1/offline/regions/{region_id}/manifest"
                 row["download_url"] = f"{origin}/v1/offline/regions/{region_id}/download"

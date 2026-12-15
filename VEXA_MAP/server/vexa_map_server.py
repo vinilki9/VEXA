@@ -6,11 +6,12 @@ It contains no map tiles, places or route graph: import data before production u
 from __future__ import annotations
 
 import argparse
+from road_hd import nearby as nearby_hd
 from offline_packages import REGIONS, catalog, publish_region, read_manifest, verify_region
 import csv
 from contextlib import closing
 import json
-from math import isfinite
+from math import isfinite, radians, sin, cos, sqrt, asin
 import os
 import re
 import sqlite3
@@ -133,11 +134,11 @@ class MapStore:
                 continue
         return None
 
-    def vector_style(self, origin: str, buildings3d: bool = False) -> dict:
+    def vector_style(self, origin: str, buildings3d: bool = False, night: bool = True) -> dict:
         if not (self.vector_only and self.map_ready):
             raise ValueError('No renderable vector packs')
         ls = [{'id': 'background', 'type': 'background', 'paint': {'background-color': '#151D21'}}]
-        def add(layer_id: str, layer_type: str, source_layer: str, paint: dict, zoom: int = 0, layout: dict | None = None):
+        def add(layer_id: str, layer_type: str, source_layer: str, paint: dict, zoom: float = 0, layout: dict | None = None):
             layer = {'id': layer_id, 'type': layer_type, 'source': 'vexa',
                      'source-layer': source_layer, 'paint': paint, 'minzoom': zoom}
             if layout:
@@ -149,34 +150,88 @@ class MapStore:
             add('landuse', 'fill', 'landuse', {'fill-color': '#23332E', 'fill-opacity': 0.55})
         if 'water' in self.vector_layers:
             add('water', 'fill', 'water', {'fill-color': '#183E48'})
+        if 'park' in self.vector_layers:
+            add('park-fill', 'fill', 'park', {'fill-color':'#30473A','fill-opacity':0.9})
+        if 'waterway' in self.vector_layers:
+            add('waterways','line','waterway',{'line-color':'#183E48','line-width':['interpolate',['linear'],['zoom'],9,0.6,16,3]},9)
         road = next((layer for layer in ('transportation', 'road') if layer in self.vector_layers), None)
         if road:
-            add('road-casing', 'line', road, {'line-color': '#0D171A', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.4, 15, 6.0]}, 5)
-            add('roads', 'line', road, {'line-color': '#5D797B', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 15, 4.0]}, 5)
+            layout = {'line-cap': 'round', 'line-join': 'round'}
+            add('road-casing', 'line', road, {'line-color': '#0D171A', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 0.5727, ['primary', 'secondary', 'primary_link', 'secondary_link'], 0.5727, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.3977, ['residential', 'living_street'], 0.1705, 0.0568], 9, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 1.4773, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1.1364, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.7386, ['residential', 'living_street'], 0.3409, 0.0568], 10, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 1.9091, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1.5909, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 1.1364, ['residential', 'living_street'], 0.4545, 0.0568], 12, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 4.5455, ['primary', 'secondary', 'primary_link', 'secondary_link'], 3.4091, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 2.2727, ['residential', 'living_street'], 1.1364, 0.1705], 13, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 7.9545, ['primary', 'secondary', 'primary_link', 'secondary_link'], 6.25, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 4.5455, ['residential', 'living_street'], 2.6136, 0.4545], 14, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 11.3636, ['primary', 'secondary', 'primary_link', 'secondary_link'], 9.0909, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 6.25, ['residential', 'living_street'], 3.9773, 1.1364], 15, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 18.1818, ['primary', 'secondary', 'primary_link', 'secondary_link'], 14.7727, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 10.2273, ['residential', 'living_street'], 6.8182, 2.2727], 16, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 25.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 20.4545, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 14.7727, ['residential', 'living_street'], 10.2273, 3.9773], 17, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 34.0909, ['primary', 'secondary', 'primary_link', 'secondary_link'], 28.4091, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.4545, ['residential', 'living_street'], 14.7727, 5.6818], 18, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 45.4545, ['primary', 'secondary', 'primary_link', 'secondary_link'], 37.5, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 28.4091, ['residential', 'living_street'], 20.4545, 7.9545], 19, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 59.0909, ['primary', 'secondary', 'primary_link', 'secondary_link'], 48.8636, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 37.5, ['residential', 'living_street'], 27.2727, 11.3636], 20, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 73.8636, ['primary', 'secondary', 'primary_link', 'secondary_link'], 61.3636, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 47.7273, ['residential', 'living_street'], 36.3636, 15.9091], 22, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 73.8636, ['primary', 'secondary', 'primary_link', 'secondary_link'], 61.3636, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 47.7273, ['residential', 'living_street'], 36.3636, 15.9091]]}, 5, layout)
+            add('roads', 'line', road, {'line-color': ['match', ['coalesce',['get','class'],['get','highway'],''], ['motorway','trunk'], '#C59A58', ['primary','secondary'], '#A08B65', '#5D797B'], 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 0.504, ['primary', 'secondary', 'primary_link', 'secondary_link'], 0.504, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.35, ['residential', 'living_street'], 0.15, 0.05], 9, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 1.3, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.65, ['residential', 'living_street'], 0.3, 0.05], 10, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 1.68, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1.4, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 1, ['residential', 'living_street'], 0.4, 0.05], 12, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 4, ['primary', 'secondary', 'primary_link', 'secondary_link'], 3, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 2, ['residential', 'living_street'], 1, 0.15], 13, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 7, ['primary', 'secondary', 'primary_link', 'secondary_link'], 5.5, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 4, ['residential', 'living_street'], 2.3, 0.4], 14, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 10, ['primary', 'secondary', 'primary_link', 'secondary_link'], 8, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 5.5, ['residential', 'living_street'], 3.5, 1], 15, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 16, ['primary', 'secondary', 'primary_link', 'secondary_link'], 13, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 9, ['residential', 'living_street'], 6, 2], 16, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 22, ['primary', 'secondary', 'primary_link', 'secondary_link'], 18, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 13, ['residential', 'living_street'], 9, 3.5], 17, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 30, ['primary', 'secondary', 'primary_link', 'secondary_link'], 25, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 18, ['residential', 'living_street'], 13, 5], 18, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 40, ['primary', 'secondary', 'primary_link', 'secondary_link'], 33, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 25, ['residential', 'living_street'], 18, 7], 19, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 52, ['primary', 'secondary', 'primary_link', 'secondary_link'], 43, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 33, ['residential', 'living_street'], 24, 10], 20, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 65, ['primary', 'secondary', 'primary_link', 'secondary_link'], 54, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 42, ['residential', 'living_street'], 32, 14], 22, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 65, ['primary', 'secondary', 'primary_link', 'secondary_link'], 54, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 42, ['residential', 'living_street'], 32, 14]]}, 5, layout)
+            # Render tagged tunnels underneath surface roads and tagged bridges above them.
+            # This is schematic grade separation, not a reconstruction of unknown levels.
+            casing, fill = ls[-2:]
+            del ls[-2:]
+            tunnel = ['any',['==',['get','brunnel'],'tunnel'],['in',['to-string',['get','tunnel']],['literal',['yes','true','1','culvert','building_passage']]]]
+            bridge = ['all',['!',tunnel],['any',['==',['get','brunnel'],'bridge'],['in',['to-string',['get','bridge']],['literal',['yes','true','1','viaduct','movable']]]]]
+            surface = ['all',['!',tunnel],['!',bridge]]
+            for suffix, condition in [('-tunnel',tunnel),('',surface),('-bridge',bridge)]:
+                for base in (casing,fill):
+                    layer = dict(base, id=base['id']+suffix, filter=condition, paint=dict(base['paint']))
+                    if suffix == '-tunnel':
+                        layer['paint']['line-opacity'] = 0.62
+                        if base['id']=='roads': layer['paint']['line-dasharray'] = [3,2]
+                    ls.append(layer)
         if 'building' in self.vector_layers:
             if not buildings3d:
-                add('buildings-flat', 'fill', 'building', {'fill-color': '#35494B', 'fill-opacity': 0.75}, 13)
+                add('buildings-flat', 'fill', 'building', {'fill-color': '#35494B', 'fill-opacity': 0.925, 'fill-outline-color': '#526366'}, 13)
             else:
                 add('buildings-3d', 'fill-extrusion', 'building', {
-                    'fill-extrusion-color': '#476467', 'fill-extrusion-opacity': 0.85,
-                    'fill-extrusion-height': ['max', 3, ['coalesce', ['to-number', ['get', 'render_height']],
-                                                     ['to-number', ['get', 'height']], 9]]}, 14)
+                    'fill-extrusion-color': '#476467', 'fill-extrusion-opacity': 0.90,
+                    'fill-extrusion-height': ['max', 0, ['to-number', ['coalesce', ['get','render_height'], ['get','height'], 9], 9]]}, 14)
         if self.vector_labels:
             text_layout = {'text-field': ['coalesce', ['get', 'name:ru'], ['get', 'name'], ''],
                            'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-max-width': 8}
-            text_paint = {'text-color': '#D7E7E6', 'text-halo-color': '#151D21', 'text-halo-width': 1.5}
-            if 'transportation_name' in self.vector_layers:
-                add('street-labels', 'symbol', 'transportation_name', text_paint, 12, text_layout)
-            elif road:
-                add('street-labels', 'symbol', road, text_paint, 14, text_layout)
+            text_paint = {'text-color': '#D7E7E6', 'text-halo-color': '#151D21', 'text-halo-width': 0.7}
+            street = 'transportation_name' if 'transportation_name' in self.vector_layers else road
+            if street:
+                cls = ['coalesce',['get','class'],['get','highway'],'']
+                name = ['to-string', ['coalesce', ['get', 'name:ru'], ['get', 'name'], ['get', 'name:latin'], '']]
+                street_layout = dict(text_layout, **{'symbol-placement':'line','symbol-spacing':340,'text-anchor':'center','text-offset':[0,0],
+                    'text-rotation-alignment':'map','text-pitch-alignment':'viewport','text-keep-upright':True,'text-max-angle':12,
+                    'text-field':name,
+                    'text-size':['interpolate', ['linear'], ['zoom'], 5, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 0.6086, ['primary', 'secondary', 'primary_link', 'secondary_link'], 0.6086, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.4226, ['residential', 'living_street'], 0.1811, 0.0604], 9, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 1.5697, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1.2075, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 0.7849, ['residential', 'living_street'], 0.3623, 0.0604], 10, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 2.0286, ['primary', 'secondary', 'primary_link', 'secondary_link'], 1.6905, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 1.2075, ['residential', 'living_street'], 0.483, 0.0604], 12, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 4.83, ['primary', 'secondary', 'primary_link', 'secondary_link'], 3.6225, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 2.415, ['residential', 'living_street'], 1.2075, 0.1811], 13, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 8.4525, ['primary', 'secondary', 'primary_link', 'secondary_link'], 6.6413, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 4.83, ['residential', 'living_street'], 2.7772, 0.483], 14, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 12.075, ['primary', 'secondary', 'primary_link', 'secondary_link'], 9.66, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 6.6413, ['residential', 'living_street'], 4.2263, 1.2075], 15, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 19.32, ['primary', 'secondary', 'primary_link', 'secondary_link'], 15.6975, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 10.8675, ['residential', 'living_street'], 7.245, 2.415], 16, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.735, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 15.6975, ['residential', 'living_street'], 10.8675, 4.2263], 17, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.85, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.7, ['residential', 'living_street'], 15.6975, 6.0375], 18, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.85, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.7, ['residential', 'living_street'], 18.4, 8.4525], 19, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.85, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.7, ['residential', 'living_street'], 18.4, 12.075], 20, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.85, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.7, ['residential', 'living_street'], 18.4, 16.905], 22, ['match', ['coalesce', ['get', 'class'], ['get', 'highway'], ''], ['motorway', 'trunk', 'motorway_link', 'trunk_link'], 23.0, ['primary', 'secondary', 'primary_link', 'secondary_link'], 21.85, ['tertiary', 'tertiary_link', 'minor', 'unclassified'], 20.7, ['residential', 'living_street'], 18.4, 16.905]],
+                    'symbol-sort-key':['match',cls,['motorway','trunk'],0,'primary',1,['secondary','tertiary'],2,['minor','residential','unclassified'],3,4],
+                    'text-padding':4,'text-allow-overlap':False,'text-ignore-placement':False})
+                # FIX71: two disjoint classes with fractional layer minzoom, not layout zoom steps.
+                major_filter = ['match', cls, ['motorway','trunk','primary','secondary','motorway_link','trunk_link','primary_link','secondary_link'], True, False]
+                street_paint = dict(text_paint, **{'text-halo-width':0,'text-halo-blur':0})
+                add('street-labels','symbol',street,street_paint,11.5,street_layout)
+                ls[-1]['filter'] = major_filter
+                add('street-labels-local','symbol',street,street_paint,14.5,dict(street_layout))
+                ls[-1]['filter'] = ['!', major_filter]
             if 'place' in self.vector_layers:
-                add('place-labels', 'symbol', 'place', text_paint, 5, text_layout)
-        style = {'version': 8, 'name': 'VEXA MAP vector', 'sources': {
+                add('place-labels', 'symbol', 'place', dict(text_paint, **{'text-halo-width':1.2}), 5, dict(text_layout, **{'text-size':['match', ['coalesce', ['get', 'class'], ['get', 'place'], ''], 'city', 19, 'town', 17, ['village', 'hamlet'], 15, 13],'symbol-sort-key':['match', ['coalesce', ['get', 'class'], ['get', 'place'], ''], 'city', 0, 'town', 1, ['village', 'hamlet'], 2, ['suburb', 'quarter', 'neighbourhood'], 3, 4],'text-allow-overlap':False,'text-ignore-placement':False}))
+            if 'poi' in self.vector_layers:
+                add('poi-points','circle','poi',{'circle-radius':3.5,'circle-color':'#648DC7','circle-stroke-color':'#FFFFFF','circle-stroke-width':1},15)
+            for entrance in ('entrance','entrances'):
+                if entrance in self.vector_layers:
+                    add(entrance+'-points','circle',entrance,{'circle-radius':3.5,'circle-color':'#00B8AA','circle-stroke-color':'#FFFFFF','circle-stroke-width':1},18)
+                    add(entrance+'-labels','symbol',entrance,text_paint,18,dict(text_layout,**{'text-size':12,'text-field':['concat','Вход ',['to-string',['coalesce',['get','ref'],['get','entrance_number'],'']]]}))
+            for layer_id, source_layer, zoom in [('park-labels','park',14.5),('water-labels','water_name',10),('poi-labels','poi',14.5)]:
+                if source_layer in self.vector_layers:
+                    add(layer_id,'symbol',source_layer,text_paint,zoom,dict(text_layout, **{'text-size':11}))
+            house = next((x for x in ('housenumber','address','building') if x in self.vector_layers), None)
+            if house:
+                add('house-numbers','symbol',house,text_paint,15.5,dict(text_layout, **{'text-size':11,'text-field':['to-string',['coalesce',['get','housenumber'],['get','addr:housenumber'],'']]}))
+        style = {'version': 8, 'name': 'VEXA MAP vector FIX73', 'sources': {
             'vexa': {'type': 'vector', 'tiles': [f'{origin}/tiles/{{z}}/{{x}}/{{y}}.pbf'],
                      'minzoom': self.minzoom, 'maxzoom': self.maxzoom, 'attribution': self.attribution}},
                  'layers': ls}
         if self.vector_labels:
             style['glyphs'] = f'{origin}/glyphs/{{fontstack}}/{{range}}.pbf'
+        if not night:
+            palette = {'#151D21':'#F5F0D9','#26372F':'#BBD9AC','#23332E':'#F5F0D9','#183E48':'#A9D4DF','#0D171A':'#A4B19D','#5D797B':'#FFFDF8','#C59A58':'#EBC78D','#A08B65':'#F5E2B7','#35494B':'#D5CFC0','#526366':'#B6B4A4','#476467':'#C9C4B5','#D7E7E6':'#435249','#30473A':'#A9CD98'}
+            def recolor(value):
+                if isinstance(value, dict): return {k: recolor(v) for k,v in value.items()}
+                if isinstance(value, list): return [recolor(v) for v in value]
+                return palette.get(value,value) if isinstance(value,str) else value
+            style = recolor(style)
+            for layer in style['layers']:
+                if layer['id'] == 'landuse':
+                    layer['paint']['fill-color'] = ['match', ['coalesce', ['get','class'], ['get','landuse'], ''],
+                        ['forest','grass','meadow','park','recreation_ground','village_green','orchard','allotments','greenfield'], '#BBD9AC', '#F5F0D9']
         return style
 
     def tile(self, z: int, x: int, y: int) -> bytes | None:
@@ -217,12 +272,18 @@ class MapStore:
                 not (-90 <= start_lat <= 90 and -90 <= end_lat <= 90 and
                      -180 <= start_lon <= 180 and -180 <= end_lon <= 180)):
             raise ValueError("Некорректные координаты")
+        p1,p2=radians(start_lat),radians(end_lat)
+        direct=12742000*asin(min(1,sqrt(sin((p2-p1)/2)**2+cos(p1)*cos(p2)*sin(radians(end_lon-start_lon)/2)**2)))
+        if direct>10_000_000: raise RuntimeError("Расстояние превышает 10 000 км")
         if not self.osrm_url:
             raise RuntimeError("Маршрутизация не настроена: нужен локальный OSRM с дорожным графом")
         coords = f"{start_lon},{start_lat};{end_lon},{end_lat}"
         url = f"{self.osrm_url}/route/v1/driving/{coords}?overview=full&geometries=geojson&steps=true"
         with urlopen(url, timeout=12) as response:
-            data = json.load(response)
+            payload = response.read(32 * 1024 * 1024 + 1)
+            if len(payload) > 32 * 1024 * 1024:
+                raise RuntimeError("Ответ маршрутизатора превышает лимит 32 МБ")
+            data = json.loads(payload)
         if not isinstance(data, dict) or data.get("code") != "Ok" or not isinstance(data.get("routes"), list) or not data["routes"]:
             raise RuntimeError("Маршрут не найден в локальном дорожном графе")
         route = data["routes"][0]
@@ -231,12 +292,12 @@ class MapStore:
         distance, duration = route.get("distance"), route.get("duration")
         if (type(distance) not in (int, float) or type(duration) not in (int, float) or
                 not isfinite(distance) or not isfinite(duration) or
-                distance < 0 or duration < 0):
+                distance < 0 or distance > 15_000_000 or duration < 0):
             raise RuntimeError("OSRM вернул некорректные расстояние или время")
         geometry = route.get("geometry", {})
         points = geometry.get("coordinates") if isinstance(geometry, dict) else None
         if (not isinstance(geometry, dict) or geometry.get("type") != "LineString" or
-                not isinstance(points, list) or len(points) < 2 or
+                not isinstance(points, list) or not 2 <= len(points) <= 60_000 or
                 any(not isinstance(point, list) or len(point) < 2 or
                     any(type(c) not in (int, float) or not isfinite(c) for c in point[:2]) or
                     not (-180 <= point[0] <= 180 and -90 <= point[1] <= 90)
@@ -282,9 +343,10 @@ class MapStore:
 
 
 def make_handler(store: MapStore, public_base: str = "", trust_proxy: bool = False):
+    download_slots = threading.BoundedSemaphore(2)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
-            print(f"[VEXA MAP] {self.address_string()} " + fmt % args)
+            pass  # No coordinate or address queries in access logs.
 
         def send_bytes(self, content: bytes, mime: str, status: int = 200, cache_seconds: int = 0):
             self.send_response(status)
@@ -386,6 +448,11 @@ def make_handler(store: MapStore, public_base: str = "", trust_proxy: bool = Fal
                 self.send_response(405)
                 self.end_headers()
                 return
+            if path == "/v1/road-hd":
+                try:
+                    return self.send_json(nearby_hd(store.packages,float(params['lat'][0]),float(params['lon'][0])))
+                except (ValueError,KeyError,IndexError):
+                    return self.send_json({'error':'Некорректные координаты'},400)
             if path == "/v1/offline/catalog":
                 return self.send_json({"schema": "vexa.offline.catalog.v1", "regions":
                                        catalog(store.offline_directory, origin, store.offline_downloads)})
@@ -402,10 +469,15 @@ def make_handler(store: MapStore, public_base: str = "", trust_proxy: bool = Fal
                     return self.send_json(manifest)
                 if not store.offline_downloads:
                     return self.send_json({"error": "Скачивание пакетов отключено администратором"}, 403)
-                return self.send_offline_file(region_id, manifest, head_only)
+                if not download_slots.acquire(False):
+                    return self.send_json({"error": "Лимит одновременных загрузок"}, 503)
+                try:
+                    return self.send_offline_file(region_id, manifest, head_only)
+                finally:
+                    download_slots.release()
             if path in ("/", "/health"):
                 return self.send_json({"service": "VEXA MAP", "version": "0.3.19", "map_ready": store.map_ready,
-                                       "search_ready": store.search_ready, "routing_configured": bool(store.osrm_url),
+                                       "search_ready": store.search_ready, "routing_configured": getattr(store, "routing_configured", bool(store.osrm_url)),
                                        "tile_format": store.format or None, "package_count": store.package_count,
                                        "vector_style_required": store.vector_only and not store.map_ready,
                                        "vector_labels_available": store.vector_labels,
@@ -414,7 +486,7 @@ def make_handler(store: MapStore, public_base: str = "", trust_proxy: bool = Fal
             if path in ("/style.json", "/styles/vexa/style.json"):
                 # Only Driver's explicit 3D mode requests volume extrusions. Client is always 2D.
                 if store.vector_only and store.map_ready:
-                    return self.send_json(store.vector_style(origin, buildings3d=params.get('view') == ['3d']))
+                    return self.send_json(store.vector_style(origin, buildings3d=params.get('view') == ['3d'], night=params.get('theme') != ['day']))
                 if store.map_ready and store.format != "pbf":
                     sources = {"vexa": {"type": "raster", "tiles": [f"{origin}/tiles/{{z}}/{{x}}/{{y}}.{store.format}"],
                                          "tileSize": 256, "minzoom": store.minzoom, "maxzoom": store.maxzoom,
@@ -481,16 +553,31 @@ def make_handler(store: MapStore, public_base: str = "", trust_proxy: bool = Fal
             if path in ("/v1/search", "/api/v1/search"):
                 try:
                     return self.send_json({"results": store.search(params.get("q", [""])[0])})
-                except RuntimeError as exc:
-                    return self.send_json({"error": str(exc)}, 503)
+                except (RuntimeError, sqlite3.Error, OSError) as exc:
+                    return self.send_json({"error": "Адресный индекс недоступен"}, 503)
+            if path == "/v1/details" and hasattr(store, "details"):
+                try:
+                    return self.send_json(store.details(*[float(params[k][0]) for k in ("south", "west", "north", "east")]))
+                except (ValueError, KeyError, IndexError):
+                    return self.send_json({"error": "Некорректная область"}, 400)
+                except (RuntimeError, sqlite3.Error, OSError):
+                    return self.send_json({"error": "Данные недоступны"}, 503)
+            if path in ("/v1/eta", "/api/v1/eta") and hasattr(store, "eta"):
+                try:
+                    vals = [float(params[x][0]) for x in ("start_lat", "start_lon", "end_lat", "end_lon")]
+                    return self.send_json(store.eta(*vals))
+                except (ValueError, KeyError, IndexError):
+                    return self.send_json({"error": "Некорректные координаты"}, 400)
+                except (HTTPError, URLError, TimeoutError, OSError, RuntimeError, sqlite3.Error):
+                    return self.send_json({"error": "Дорожный ETA недоступен"}, 503)
             if path in ("/v1/route", "/api/v1/route"):
                 try:
                     vals = [float(params[x][0]) for x in ("start_lat", "start_lon", "end_lat", "end_lon")]
                     return self.send_json(store.route(*vals))
                 except (ValueError, KeyError, IndexError):
                     return self.send_json({"error": "Укажите корректные start_lat, start_lon, end_lat, end_lon"}, 400)
-                except (HTTPError, URLError, TimeoutError, OSError, RuntimeError, json.JSONDecodeError) as exc:
-                    return self.send_json({"error": f"Локальный маршрутизатор недоступен: {exc}"}, 503)
+                except (HTTPError, URLError, TimeoutError, OSError, RuntimeError, sqlite3.Error, json.JSONDecodeError) as exc:
+                    return self.send_json({"error": "Локальный маршрутизатор недоступен"}, 503)
             return self.send_json({"error": "Не найдено"}, 404)
     return Handler
 
@@ -516,7 +603,7 @@ def import_places(csv_path: Path, database: Path):
         db.commit()
 
 
-def main():
+def main(store_factory=MapStore, server_factory=ThreadingHTTPServer):
     parser = argparse.ArgumentParser(description="Local VEXA MAP service")
     parser.add_argument("--host", default=os.getenv("VEXA_MAP_HOST", "0.0.0.0"))
     parser.add_argument("--port", type=int, default=int(os.getenv("VEXA_MAP_PORT", "8090")))
@@ -555,11 +642,14 @@ def main():
             parser.exit(1, "Ошибка: контрольная сумма не совпала или пакет отсутствует\n")
         print(f"Контрольная сумма {args.verify_region} верна")
         return
-    store = MapStore(args.mbtiles, args.places, args.osrm, args.serve_offline_packs)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(store, args.public_base, args.trust_proxy))
+    store = store_factory(args.mbtiles, args.places, args.osrm, args.serve_offline_packs)
+    server = server_factory((args.host, args.port), make_handler(store, args.public_base, args.trust_proxy))
     print(f"VEXA MAP listening on http://{args.host}:{args.port}, tiles={store.map_ready}, search={store.search_ready}", flush=True)
     server.serve_forever()
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "VEXA_MAP_Server"))
+    from deployment147 import main as deployment_main
+    deployment_main()
