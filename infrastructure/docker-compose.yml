@@ -1,10 +1,11 @@
-# LEGACY local diagnostics only. For VPS use compose.production.yml.
+# Local diagnostics without demo payments. For deployment use compose.production.yml.
+name: vexa-server-diagnostics-fix107
 
 services:
   vexa_map:
     build:
-      context: ../VEXA_MAP
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: VEXA_MAP/Dockerfile
     environment:
       VEXA_MAP_HOST: 0.0.0.0
       VEXA_MAP_PORT: "8090"
@@ -34,13 +35,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-vexa}
-      POSTGRES_USER: ${POSTGRES_USER:-vexa_app}
+      POSTGRES_DB: vexa_test
+      POSTGRES_USER: vexa_test
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vexa_app} -d ${POSTGRES_DB:-vexa}"]
+      test: ["CMD-SHELL", "pg_isready -U vexa_test -d vexa_test"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -62,11 +63,14 @@ services:
     image: vexa-backend:dev-0.3.5
     command: ["alembic", "upgrade", "head"]
     environment: &backend_env
-      ENVIRONMENT: ${ENVIRONMENT:-development}
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      ENVIRONMENT: development
+      WALLET_PROVIDER: disabled
+      SMS_AUTH_ENABLED: "false"
+      WALLET_COMMISSION_PERCENT: "10"
+      DATABASE_URL: postgresql+psycopg://vexa_test:${POSTGRES_PASSWORD:?Set a test-only password}@db:5432/vexa_test
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       DEFAULT_CITY_ID: ${DEFAULT_CITY_ID:-obolensk}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_URL: redis://redis:6379/0
       ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
       OSRM_BASE_URL: ${OSRM_BASE_URL:-}
       PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}

@@ -47,12 +47,15 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
       DEFAULT_CITY_ID: ${DEFAULT_CITY_ID:-obolensk}
       REDIS_URL: redis://redis:6379/0
+      WALLET_PROVIDER: disabled
+      WALLET_COMMISSION_PERCENT: ${WALLET_COMMISSION_PERCENT:-10}
       ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
       OSRM_BASE_URL: ${OSRM_BASE_URL:-}
       LEGAL_DISPATCH_ENFORCEMENT: "true"
       DISPATCH_SEARCH_TIMEOUT_SECONDS: ${DISPATCH_SEARCH_TIMEOUT_SECONDS:-180}
       DISPATCH_POLL_INTERVAL_SECONDS: ${DISPATCH_POLL_INTERVAL_SECONDS:-2}
       DISPATCH_BATCH_SIZE: ${DISPATCH_BATCH_SIZE:-100}
+      SMS_AUTH_ENABLED: "false"
       SMS_AUTH_PRIMARY_PROVIDER: ${SMS_AUTH_PRIMARY_PROVIDER:-sms_aero}
       SMS_AERO_EMAIL: ${SMS_AERO_EMAIL:-}
       SMS_AERO_API_KEY: ${SMS_AERO_API_KEY:-}
@@ -92,8 +95,8 @@ services:
 
   vexa_map:
     build:
-      context: ../VEXA_MAP
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: VEXA_MAP/Dockerfile
     image: vexa-map:${VEXA_IMAGE_TAG:-0.3.42-vps}
     environment:
       VEXA_MAP_HOST: 0.0.0.0
