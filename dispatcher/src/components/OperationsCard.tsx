@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
 
 type AttentionOrder = {id: string; number: string; city: string; status: string; since: string};
-type Snapshot = {searching: number; late_searches: number; active: number; awaiting_location: number;
-  attention?: {late_searches: AttentionOrder[]; awaiting_location: AttentionOrder[]};
+type Snapshot = {searching: number; late_searches: number; active: number; awaiting_location: number; late_active_stages?: number;
+  attention?: {late_searches: AttentionOrder[]; awaiting_location: AttentionOrder[]; late_active_stages?: AttentionOrder[]};
   oldest_search_at: string | null; checked_at: string; automation: {state: string; last_seen_at: string | null;
   last_success_at: string | null; fresh_workers: number}};
 const titles: Record<string,string> = {ok: "Автопоиск работает", degraded: "Автопоиск с ошибками",
@@ -72,7 +72,8 @@ export default function OperationsCard({endpoint, token, revision = 0, onOpenOrd
     {error && <p role="alert" style={{color:"#ffafb5"}}>{error}</p>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10}}>
       {([["Ищут машину",snapshot?.searching],["Поиск задержался",snapshot?.late_searches],
-        ["Активные поездки",snapshot?.active],["Ждут свежего GPS",snapshot?.awaiting_location]] as [string,number | undefined][]).map(([label,value]) =>
+        ["Активные поездки",snapshot?.active],["Ждут свежего GPS",snapshot?.awaiting_location],
+        ["Долгий этап поездки",snapshot?.late_active_stages]] as [string,number | undefined][]).map(([label,value]) =>
         <div key={label} style={{padding:12,borderRadius:12,background:"#151d21"}}>
           <span style={{display:"block",fontSize:12,color:"#aabdbc"}}>{label}</span>
           <strong style={{display:"block",fontSize:26,marginTop:6}}>{value == null ? "—" : value}</strong>
@@ -85,6 +86,8 @@ export default function OperationsCard({endpoint, token, revision = 0, onOpenOrd
             total:snapshot.late_searches, timeLabel:"Заказ создан"},
           {title:"Поездки без свежего GPS", rows:snapshot.attention.awaiting_location,
             total:snapshot.awaiting_location, timeLabel:"Заказ обновлён"},
+          ...(snapshot.attention.late_active_stages ? [{title:"Долгий этап: проверить, не отменять", rows:snapshot.attention.late_active_stages,
+            total:snapshot.late_active_stages ?? 0, timeLabel:"Заказ обновлён"}] : []),
         ]).map(({title, rows, total, timeLabel}) => (
           <details key={title} style={{padding:12,borderRadius:12,background:"#151d21"}}>
             <summary style={{cursor:"pointer",color:"#91f4e4"}}>{title} · {total}</summary>

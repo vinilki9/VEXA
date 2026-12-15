@@ -16,27 +16,29 @@ export type VexaMapPassengerLocation = {
   location: { latitude: number; longitude: number; updated_at?: string; age_seconds?: number; stale?: boolean };
 };
 
-type VexaMapProps = { drivers?: VexaMapDriver[]; passengerLocations?: VexaMapPassengerLocation[]; height?: number | string };
+type VexaMapProps = { cityCode?: string; drivers?: VexaMapDriver[]; passengerLocations?: VexaMapPassengerLocation[]; height?: number | string };
 const OBOLENSK_CENTER: [number, number] = [37.23, 54.98];
 
-export default function VexaMap({ drivers = [], passengerLocations = [], height = 430 }: VexaMapProps) {
+export default function VexaMap({ drivers = [], passengerLocations = [], height = 430, cityCode = "obolensk" }: VexaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const passengerMarkersRef = useRef<Marker[]>([]);
   const [error, setError] = useState('');
+  const centered = useRef(false);
   const [ready, setReady] = useState(false);
   const styleUrl = import.meta.env.VITE_VEXA_MAP_STYLE_URL?.trim() || '/maps/style.json';
 
   useEffect(() => {
     if (!styleUrl || !containerRef.current) return;
+    centered.current = false;
     let map: MapLibreMap;
     try {
       map = new maplibregl.Map({
         container: containerRef.current,
         style: styleUrl,
-        center: OBOLENSK_CENTER,
-        zoom: 13,
+        center: cityCode === "obolensk" ? OBOLENSK_CENTER : [0, 0],
+        zoom: cityCode === "obolensk" ? 13 : 1,
       });
       mapRef.current = map;
       map.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -55,7 +57,19 @@ export default function VexaMap({ drivers = [], passengerLocations = [], height 
       setReady(false);
       map.remove();
     };
-  }, [styleUrl]);
+  }, [styleUrl, cityCode]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || centered.current) return;
+    const points = drivers.filter(d => d.is_online).map(d => d.location).concat(passengerLocations.map(p => p.location))
+      .filter(loc => loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && Math.abs(loc.latitude) <= 90 && Math.abs(loc.longitude) <= 180);
+    if (!points.length) return;
+    const bounds = new maplibregl.LngLatBounds();
+    for (const loc of points) if (loc) bounds.extend([loc.longitude, loc.latitude]);
+    centered.current = true;
+    map.fitBounds(bounds, {padding: 50, maxZoom: 14, duration: 0});
+  }, [drivers, passengerLocations, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
