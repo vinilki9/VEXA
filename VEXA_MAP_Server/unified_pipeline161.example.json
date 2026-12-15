@@ -1,0 +1,15 @@
+{
+  "schema": "vexa.unified-map-pipeline.v1",
+  "plan_file": "national_plan158.json",
+  "quality_cases": {
+    "central": null,
+    "severozapad": null,
+    "yug": null,
+    "severokavkaz": null,
+    "volga": null,
+    "ural": null,
+    "siberia": null,
+    "dalnevostok": null
+  },
+  "interregional_config": null
+}

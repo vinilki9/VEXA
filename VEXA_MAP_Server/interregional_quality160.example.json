@@ -1,0 +1,11 @@
+{
+  "scope": "regional",
+  "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+  "packages": [
+    {"region":"central","path":"maps/central.mbtiles","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},
+    {"region":"volga","path":"maps/volga.mbtiles","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}
+  ],
+  "cases": [
+    {"start":{"region":"central","node_id":1},"end":{"region":"volga","node_id":3},"departure":"2026-12-07T04:30:00+00:00","min_distance_m":1000,"max_distance_m":15000000,"max_duration_s":1209600,"compare_reference":true}
+  ]
+}
