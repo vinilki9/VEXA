@@ -1,58 +1,22 @@
 {
-  "release": "VEXA 0.3.46 FIX99 — ADDRESS ICONS & SMART SEARCH",
-  "kind": "Full source archive; Android build and device validation pending",
-  "base_archives": [
-    {
-      "name": "VEXA_0.3.46_FIX98_SIMPLE_ADDRESS_SELECTION_FULL.zip",
-      "sha256": "80a01ef58ec267d511183268581486d32ead3f4894378a8196fe02f61c93e329"
-    }
-  ],
-  "file_count": 723,
+  "release": "VEXA_v31_FIX188_0.3.60_SERVER_DEPLOY_CLEAN",
+  "kind": "Deployment subset; not production-approved",
+  "file_count_excluding_manifest": 338,
   "files": [
     {
       "path": ".env.example",
-      "size": 1042,
-      "sha256": "a0006deb768eb429d2472c48ecaaa280d41fc53dd1622207ebece391d51ed179"
-    },
-    {
-      "path": ".github/workflows/deploy.yml",
-      "size": 4620,
-      "sha256": "98bbbb98c77277650b4a0971f1454ccc3818b3870013152e3f516717e3cba614"
-    },
-    {
-      "path": ".github/workflows/validate.yml",
-      "size": 1739,
-      "sha256": "9ec72499b00d34bb19dfe8870027f40db9a3fdf7b4e332912dbdfa50ee3c3a19"
+      "size": 1142,
+      "sha256": "cd4e7b60a2f1d226f765d47e5cb8603ebbabb7845ac5238cc06cb9c2a836deaa"
     },
     {
       "path": ".gitignore",
-      "size": 741,
-      "sha256": "e5b154e576d422dc361f992d90de04aee15e924336dd5a740768e72dcd493046"
+      "size": 1079,
+      "sha256": "63b304c3707b88f05ceb2074f84df154e0297ff71a235d01f8cb32c9960aaa7d"
     },
     {
-      "path": "BUILD_ANDROID.ps1",
-      "size": 704,
-      "sha256": "11c88cc3bdf51a8ddac398ffef1aaa5b2d32a4dc60550a01b1313cf6e5cf7526"
-    },
-    {
-      "path": "CLIENT_AUDIT_RU.md",
-      "size": 4327,
-      "sha256": "d497aebeca8245783a5d7f1c63391df175c7d3e9b83aec35d66bc8ba78df39d0"
-    },
-    {
-      "path": "FIX85_PASSENGER_LIVE_LOCATION_RU.md",
-      "size": 6882,
-      "sha256": "3ea47f90e4241a08e178ab356230f03569acaa7607e98fcfeabe7127ceb4bbcc"
-    },
-    {
-      "path": "FIX87_UX_REFRESH_POLISH_SOURCE_RU.md",
-      "size": 4549,
-      "sha256": "0385069032dbfc815ea181f1a6a3b19956958a879693bf0158385b2be737804f"
-    },
-    {
-      "path": "FIX9_RU.txt",
-      "size": 606,
-      "sha256": "1cb1098df06d7202ca859fcd07267540e47fedc42eb7d49c6844753d2111ea7e"
+      "path": "DEPLOY_CLEAN_RU.txt",
+      "size": 35374,
+      "sha256": "f7a630a85f2d02283c38906edd82380e55e137d7d34cddf1d36e31ab33d2a7cd"
     },
     {
       "path": "README-DEPLOYMENT-FIXES.md",
@@ -65,159 +29,24 @@
       "sha256": "868cb11691bc78130eb7b5f37971f98164cd760b9d11a34fae5750ef2f826336"
     },
     {
-      "path": "README_FIX84_87_RU.md",
-      "size": 6018,
-      "sha256": "9e3cd3786c2b17decc8db3c3c086fbdeda4709218cfae61bd2a2768a4c8211a6"
+      "path": "README_FIX104_WALLET_RU.md",
+      "size": 7096,
+      "sha256": "76663dd6fde5a95d1a6159dc38fe55b39126a6a1f0ed6b5ab42fe5e45db8d73d"
     },
     {
-      "path": "README_FIX88_UX_RU.md",
-      "size": 7750,
-      "sha256": "67ce515b3efe08f394b294f13d10ffd99bf4a6e3a05341f417889be5bf6ab092"
+      "path": "README_FIX105_PAYMENTS_RU.md",
+      "size": 5605,
+      "sha256": "3af8bdc16241d6b4dd3cae91c6c14ea1572ae42eb3737ce60cd806972d20b9f0"
     },
     {
-      "path": "README_FIX88_YELLOW_COMPASS_RU.md",
-      "size": 4923,
-      "sha256": "de216bbe706b70490234337c8ca4fae9a95065342a347e16d8b2337a98dbc49d"
-    },
-    {
-      "path": "README_FIX89_UNIFIED_MOBILE_UI_RU.md",
-      "size": 4430,
-      "sha256": "0e309a0d0dae8855328ede433c22c10c96b5362e3846ec02144d661a48d34bf9"
-    },
-    {
-      "path": "README_FIX90_DRIVER_ROUTE_MEMORY_RU.md",
-      "size": 7434,
-      "sha256": "cbc5cfdb03d9e06430fca06cc51fbb3db1cdfe2b7c3e7aaaaaa11ef7d4995879"
-    },
-    {
-      "path": "README_FIX91_ROAD_LABELS_CLIENT_PANEL_RU.md",
-      "size": 8743,
-      "sha256": "c76ae8d778ca840c1dce89483aa525ca14815099479fed73a9032233b75eea7d"
-    },
-    {
-      "path": "README_FIX92_SMART_SPEED_ZOOM_RU.md",
-      "size": 9254,
-      "sha256": "2e5ebfcede743f3170b90deabc00d56793a95d9064a863640ef7f11333b0a479"
-    },
-    {
-      "path": "README_FIX93_CLIENT_ROUTE_MEMORY_RU.md",
-      "size": 7765,
-      "sha256": "cf220972a2a25ea4d7102a6f2c46b7be6f04fd41f836c79c7054cbdc34dff11c"
-    },
-    {
-      "path": "README_FIX94_CLIENT_MAP_AND_LOCATION_RU.md",
-      "size": 5446,
-      "sha256": "f30bb7d18a80c0ba99f1f9fbb74b2e983d940ee28ca44ce7deb08a6397a010d5"
-    },
-    {
-      "path": "README_FIX95_GLOBAL_STABILITY_RU.md",
-      "size": 9581,
-      "sha256": "866058e0998e75f91e3a2439979ab04b0e5b3fbe819b9c0ba9d06b7afd175cc0"
-    },
-    {
-      "path": "README_FIX96_CLEAN_RU.md",
-      "size": 15681,
-      "sha256": "e5c1b8d0d924a9bf7e1078dc42a7d84bc87ecc2f155541fd37163bffedad95b9"
-    },
-    {
-      "path": "README_FIX96_MAP_VISUALS_RU.md",
-      "size": 5906,
-      "sha256": "7ad2abceb6f6873a0a2e2edd4ae4648a5ef57a535db77bb45e6285eda9aa24e8"
-    },
-    {
-      "path": "README_FIX97_REALISTIC_WORLD_RU.md",
-      "size": 7028,
-      "sha256": "680190bc4d7cd799ccb5a8db0b11d68673db208a99c77dd5b9dca0555e4ab4bf"
-    },
-    {
-      "path": "README_FIX98_SIMPLE_ADDRESS_RU.md",
-      "size": 3744,
-      "sha256": "8d3cf1d27177fd42b2372166600c33ddea967b88360f2c4566d447d8a18f4715"
-    },
-    {
-      "path": "README_FIX99_ADDRESS_ICONS_RU.md",
-      "size": 3556,
-      "sha256": "5e6e7a8053d2e4bc56b27dda4c9e1bbd6f49e1de2ab24c05d52f1ae48b59bc3e"
-    },
-    {
-      "path": "README_LOCAL_SETUP.md",
-      "size": 13203,
-      "sha256": "9cd8cd6ad5ff73f7b6a57a3dc281eb55a7a98f5b58f8655ea1ea28d73051d477"
-    },
-    {
-      "path": "README_REBUILT_RU.md",
-      "size": 8773,
-      "sha256": "ca24a5a95e7218e889a7676e8b9b2f8f2bf57b31562fdc236b59a3399c6560dc"
-    },
-    {
-      "path": "RECONCILIATION_FIX58_83_RU.md",
-      "size": 3347,
-      "sha256": "83f0242f95158097a83f1787632f26a3c07cc996bd03b602d4f2e53caf0a62de"
-    },
-    {
-      "path": "Route_Preview.png",
-      "size": 40208,
-      "sha256": "6f80850d2d3a2a133ff1dcc0e6ea4389e5529b5aa283ebad0efafc452f07effb"
-    },
-    {
-      "path": "START_FIX64_RU.md",
-      "size": 6269,
-      "sha256": "00ef667d604f64afe50a110b8ae7c127220127021500752a81695a4710756528"
-    },
-    {
-      "path": "START_HERE.txt",
-      "size": 1582,
-      "sha256": "62086047fb5ab659d4f38cafe019fdd654783f112ac17b57b6016f3dcfde573d"
-    },
-    {
-      "path": "START_HERE_0.3.44_RU.txt",
-      "size": 7222,
-      "sha256": "7dd96a633451378920e4eba43d4b4d81af47f9fe3943419cca0956a198bd4ef1"
-    },
-    {
-      "path": "START_RU.md",
-      "size": 3987,
-      "sha256": "07527738cddb735fef58c9542c2a1024fd433aae416161781f25ac4908495f78"
-    },
-    {
-      "path": "START_WALLET_0.3.43.txt",
-      "size": 1289,
-      "sha256": "811e0f9737b3a6bc8e99f03c6e35c56b8a0e325ee432fa9dd47b0972512d32dc"
-    },
-    {
-      "path": "SYSTEM_AUDIT_STAGE3.md",
-      "size": 1996,
-      "sha256": "9b13c2066410c2c6b0e0850ca329157706b3c2c3355c5fa0b4eed9693854bc84"
+      "path": "RELEASE_MODE",
+      "size": 7,
+      "sha256": "cc2ba4e05b99dce8c716a28386bef8a465189c862a5e6f0b89a703ad2ae168ba"
     },
     {
       "path": "VERSION",
-      "size": 40,
-      "sha256": "b07b33b95669dd82896a4d6df9947f9b7088af484e9a3da744c63f360170fbf0"
-    },
-    {
-      "path": "VEXA_0.3.13_UX_RELEASE_REPORT.md",
-      "size": 9990,
-      "sha256": "dff0c71cc5ac3fc7c55e885dae8b8b6498f2947eca7773860d6ca452373dbe73"
-    },
-    {
-      "path": "VEXA_0.3.37_RELEASE_NOTES_RU.md",
-      "size": 2611,
-      "sha256": "a23bd34d9fbb060c4bd5cf64b2f56e863d1542e6014dfb22304450f588cb45a4"
-    },
-    {
-      "path": "VEXA_0.3.39_RELEASE_NOTES_RU.md",
-      "size": 1404,
-      "sha256": "7a41ae5a4c7a290fef3df6d6fbee942f9712916ebcd61b75f0a7ecd72657f620"
-    },
-    {
-      "path": "VEXA_0.3.41_INTEGRATION_AUDIT_RU.md",
-      "size": 7006,
-      "sha256": "24c0f3a7d62d30c7cc3cce0e6904d9c7a7819b3b42016cc6c92dfa90d0b45673"
-    },
-    {
-      "path": "VEXA_CLIENT_SYNC_REPORT_SOURCE.md",
-      "size": 5397,
-      "sha256": "0af4d09a8f70e7cfc22da905e570b0798d368bd7dd9b5167347c3b8929d67cba"
+      "size": 30,
+      "sha256": "efcc9c306c63f668dfd6913f3b3e3b141e1eb9ab6a890a92bb535d53c7d5b700"
     },
     {
       "path": "VEXA_MAP/.dockerignore",
@@ -225,144 +54,19 @@
       "sha256": "baa0ce28953804d12a273fe438bdc2eb43cb0c0b33937c71b9c100faa0db27e1"
     },
     {
-      "path": "VEXA_MAP/.gitignore",
-      "size": 150,
-      "sha256": "d1f567d1b834257b53445c4660ea77a9f7eb6813968a59da3c61026734065059"
-    },
-    {
-      "path": "VEXA_MAP/ANDROID_OFFLINE_MANAGER_0.3.16.md",
-      "size": 7139,
-      "sha256": "16f85e918035227eb1912116294d6c40ae7a0be58352976e04fd106acf52101c"
-    },
-    {
-      "path": "VEXA_MAP/ANDROID_OFFLINE_NAVIGATION_0.3.18.md",
-      "size": 9393,
-      "sha256": "c2fc353c81b227dcd3cd08c87a88abc07634d9e53485b038453a47dca0358306"
-    },
-    {
-      "path": "VEXA_MAP/ANDROID_OFFLINE_RENDER_0.3.17.md",
-      "size": 8221,
-      "sha256": "ed35ea1b4d78e16525f8681939c2556b957d70707ff82e1ff75f6ecb3fe3e8f8"
-    },
-    {
       "path": "VEXA_MAP/Dockerfile",
-      "size": 194,
-      "sha256": "e69cc844bf15ab68957787e0dc0ba42e18cefca7bb4e7fd9a73ebf423b3bd043"
+      "size": 575,
+      "sha256": "e881c937f4a4b86172f8b081a653bacfe341268b5f6d79becb205e4e0a9eec47"
     },
     {
-      "path": "VEXA_MAP/FIX3_MAP_LABELS_RU.txt",
-      "size": 3808,
-      "sha256": "9bf88b1de5de580dca6959f07a3d160ba7d8010794b79099a756d75b74a691ef"
+      "path": "VEXA_MAP/Dockerfile.dockerignore",
+      "size": 521,
+      "sha256": "7e998376c358a6c5a49f3384f1b100d41b6b27c704a971448d6f6133c8cf5741"
     },
     {
       "path": "VEXA_MAP/README.md",
-      "size": 8534,
-      "sha256": "929b89a155f87dc66db4cfea95b7e42891ab947815d97cdad462e9fffad1484e"
-    },
-    {
-      "path": "VEXA_MAP/REGIONAL_DATA_PIPELINE_0.3.20.md",
-      "size": 13530,
-      "sha256": "676b577166945761e3897ae6f05df2cfe2557af08e421e5407d8b431185361ea"
-    },
-    {
-      "path": "VEXA_MAP/RELEASE_0.3.15.md",
-      "size": 5279,
-      "sha256": "ef409c761648cd13f65dd29fdd6adcb0abd6c7262edb9b2b52fc83cded5ba691"
-    },
-    {
-      "path": "VEXA_MAP/ROUTE_INTELLIGENCE_0.3.27.md",
-      "size": 2150,
-      "sha256": "388bacbf9fa3ff26c42dcc848ddfdf467c0517e2f9be438f539c376497b8ebd8"
-    },
-    {
-      "path": "VEXA_MAP/ROUTE_INTELLIGENCE_0.3.28.md",
-      "size": 1195,
-      "sha256": "76337c634b389f6128de4004065203b4d3c40a38fad803eab4dc7c255dda81b2"
-    },
-    {
-      "path": "VEXA_MAP/VECTOR_2D_3D_0.3.19.md",
-      "size": 6773,
-      "sha256": "744f9e77a9185f245dbab665a2e45a365a6ab3f58ecb4ace9886479bae9e9d8f"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/CREATE_SOURCES.cmd",
-      "size": 91,
-      "sha256": "98cecd77d0a19b54e0c828de26888fd24a34081d47bd57310b0df01de3d0f0f8"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/FETCH_OVERTURE.cmd",
-      "size": 76,
-      "sha256": "40faecbff8a050a686f0361d0ea41cc4a2e0ffbe07461bd66921f8293cf56293"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/README_AUTO_FUSION_2.1_RU.txt",
-      "size": 2756,
-      "sha256": "e212fd33eece6f5ae784659af0a54ee408d656ee21cede0e88fc82762389cabb"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/README_DATA_FUSION_RU.txt",
-      "size": 13570,
-      "sha256": "b58360c6c790443e0eb260a5bcdaa79e3554ae3e2cd437dfb201a1175895ecad"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/README_RU.txt",
-      "size": 6074,
-      "sha256": "512d4f29f84e232cf767e01ae88896f447e2b3241d964bb59522a681ca4623f6"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/START_BUILDER.cmd",
-      "size": 85,
-      "sha256": "c71d6ace562a4bffe8ed5b8973d31aa7e8f9422adf608b33337563b9e30e4726"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/builder.py",
-      "size": 23692,
-      "sha256": "4bcffd5c8f658d5d4b6de291ca848005a4376c3d4042e28b8f90da5ebf23284d"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/fetch_overture.py",
-      "size": 12450,
-      "sha256": "9f12af584a467f33321a1b0636e5a1a0dad7cef96cee34a8a260ab31acdde6a3"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/source_editor.py",
-      "size": 4767,
-      "sha256": "3e152e52bca9c2f2d4af7e6c5ead17e056025a621f257e57de05f613385f66e7"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/test_auto_fusion.py",
-      "size": 2594,
-      "sha256": "9c200ae9ce025d8d453776edcfb11a9195c3abf02ad9a265ecd63527dc9284f3"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/test_fusion.py",
-      "size": 4542,
-      "sha256": "5119fe80f89dabe324d8134008b79e4eb3af02c6b9a09e57b6da25da54ce24c5"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/tools/add_vexa_details.py",
-      "size": 8896,
-      "sha256": "810a9b6a7e555b314568e9ae6a1e4a88e3907eab9fb5a57e5a30582ba0826a28"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/tools/data_fusion.py",
-      "size": 13647,
-      "sha256": "6a6a67422410a6dfbdff2f25c6d2c8f8c3c2e58393f76f73e2bfa523ea49f069"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/tools/extract_vexa_region.py",
-      "size": 7109,
-      "sha256": "9909cd9a32c4b5d57dc91aef296511ae9309836bd5c4aacca97556c9c74f643c"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/tools/prepare_offline_navigation.py",
-      "size": 8077,
-      "sha256": "1a754b964d8807bc0f568c5d556e691c35c3e32e82c4e741e41111199463cac3"
-    },
-    {
-      "path": "VEXA_MAP/VEXA_MAP_Builder/tools/prepare_road_hd.py",
-      "size": 8169,
-      "sha256": "725ecc9411a9a60d6b466c1fdbada555acb7c60300de31ebecc8b2a937bc2d47"
+      "size": 8774,
+      "sha256": "f0b658349d5af6ebd6712696583a96a9bb992f8f24cee9195019faf78a0e899f"
     },
     {
       "path": "VEXA_MAP/data/.gitkeep",
@@ -385,14 +89,9 @@
       "sha256": "b952d5023c7855784e7080fe55b20296e972b5a1e13dc07c72bea2f8f464f10c"
     },
     {
-      "path": "VEXA_MAP/design-palette.json",
-      "size": 135,
-      "sha256": "8e9101d57ca2ed472889fcefbb01b3bb22c5b61777800582983b6c1434da92ea"
-    },
-    {
       "path": "VEXA_MAP/server/offline_packages.py",
-      "size": 6748,
-      "sha256": "b1f39e4063d4f2581d8c0ad7a07377710a27cda3ec0232a6310510e34715577f"
+      "size": 8007,
+      "sha256": "06c399acfb961404a36aaa174bba2f78ef45031074eb11fe40f09e9635d50849"
     },
     {
       "path": "VEXA_MAP/server/road_hd.py",
@@ -401,138 +100,83 @@
     },
     {
       "path": "VEXA_MAP/server/vexa_map_server.py",
-      "size": 51870,
-      "sha256": "4818fd97133b62619deae612d92901c8fdde2ae6a675de23f59da72a12847414"
-    },
-    {
-      "path": "VEXA_MAP/spisok_regions.example",
-      "size": 3747,
-      "sha256": "3ab6797c22ab3ff2a59a871d53d7f819b0d31bbf5bca55e9e63bdc994320e392"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_graph_audit_0326.py",
-      "size": 3162,
-      "sha256": "4068a85378b0e3aa4f80a45beda44cc426ebf2550081f15b191d5fcf7bbe5344"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_map_server.py",
-      "size": 18366,
-      "sha256": "516587411024a28117b2b0f9ce3ecfd6ae1e9c4279b401a3d36ccbff777ddc24"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_offline_navigation.py",
-      "size": 5273,
-      "sha256": "45b0e069bf2bac70cbf935e7c68aa9aadb0839028e3f66c7e867b9dbee034400"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_offline_packages.py",
-      "size": 7851,
-      "sha256": "c9a5b495ac42774e42594f9d1fd6cf4441bb9be2dfe3dd4c78524736462835cb"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_region_pipeline_0320.py",
-      "size": 6605,
-      "sha256": "a73462ff5df6d2842c91f4c0217aef5bd19daf6b42125b29eaf4a482b5afbc80"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_road_hd.py",
-      "size": 3060,
-      "sha256": "070626d711cfcf28b2024dac26492094038d0580c4c8f9bb1f459bffa5707a84"
-    },
-    {
-      "path": "VEXA_MAP/tests/test_vector_pbf_0319.py",
-      "size": 3612,
-      "sha256": "43dbec9a1b355114d24796d9c56a5a7c1291959f1d0cd6c91bc93b9a82b13116"
-    },
-    {
-      "path": "VEXA_MAP/tools/add_vexa_details.py",
-      "size": 5905,
-      "sha256": "5b8111ca10e5996d28ca78a78b2c505fa38ca4eac6a1c2c3bdd16df15a9ab572"
-    },
-    {
-      "path": "VEXA_MAP/tools/audit_navigation_graph.py",
-      "size": 4643,
-      "sha256": "314790a9f05e6c10a097c2bddcfec3836e7d0db8eac70ec83312b5fabfca18ed"
-    },
-    {
-      "path": "VEXA_MAP/tools/brand_logo_sources.json",
-      "size": 631,
-      "sha256": "f0988514adb775293bd55e41975d761934b7a65b406213cfd89ddb8a702b7c29"
-    },
-    {
-      "path": "VEXA_MAP/tools/build_region_0320.py",
-      "size": 14015,
-      "sha256": "5353b5e1b8d47538be78478de395995a2fe5bc19c2485e5d30eba089d7b25885"
-    },
-    {
-      "path": "VEXA_MAP/tools/check_vexa_details.py",
-      "size": 1625,
-      "sha256": "4485987cb98bbed848af19aa619eaf704ae8924f52f950c970faf8ff41e61e39"
-    },
-    {
-      "path": "VEXA_MAP/tools/enrich_poi.py",
-      "size": 4515,
-      "sha256": "c509929ef40cfc50dbdbb82770ac795bce8e7b0c70e853d19ce03cd5b9b70a4b"
-    },
-    {
-      "path": "VEXA_MAP/tools/import_brand_logos.py",
-      "size": 933,
-      "sha256": "e75ffaea74e862cf4e9a8389a46cd09fde0009cb3d9694f700ba0562d064ce69"
-    },
-    {
-      "path": "VEXA_MAP/tools/inspect_local_mbtiles.py",
-      "size": 1914,
-      "sha256": "5c69bb5965a5087470348a6362f7ec7cc0af52352651049769a7b2186789863b"
-    },
-    {
-      "path": "VEXA_MAP/tools/poi_categories.json",
-      "size": 1324,
-      "sha256": "55f2d49afc07a97d11b25d22c068987414fcef9bdb32878af37fc1cc4d0885fe"
-    },
-    {
-      "path": "VEXA_MAP/tools/prepare_offline_navigation.py",
-      "size": 8054,
-      "sha256": "cb3b8f8eddb5bc8ca9e126099e4d1e9c0b6fdfb329232f2d346ae1330c27e7de"
-    },
-    {
-      "path": "VEXA_MAP/tools/prepare_road_hd.py",
-      "size": 7902,
-      "sha256": "4cc680347f21267e77ed584cfce6866665c6803901fca73de1e2fb54a3cb66bc"
-    },
-    {
-      "path": "VEXA_MAP/tools/prepare_vector_mbtiles.py",
-      "size": 4903,
-      "sha256": "856fa2030bd2d2d0ece9a4d26a9618a163c8efa7a1d1f23d26a4aea99351d93d"
-    },
-    {
-      "path": "VEXA_MAP_MIGRATION_STATUS.md",
-      "size": 1519,
-      "sha256": "d24677f310640f846965d8946784dae0fd39412c88b0b01027ca77c43d84d2e7"
+      "size": 54247,
+      "sha256": "45b7d870c9a49f069a47b7c0d6478227b54bd9ec960d0dad8009670dd21fe33a"
     },
     {
       "path": "VEXA_MAP_Server/README_RU.txt",
-      "size": 8422,
-      "sha256": "4daa029af1ca59ab6dbdd4b213ecf694804a1c3f4fd4a905f44ab653de1bbbcc"
+      "size": 8768,
+      "sha256": "3cab367b89b811ab9208007b52bc7d095c9ac208e17659bf7e19467f83396d3c"
     },
     {
-      "path": "VEXA_MAP_Server/START_SERVER.cmd",
-      "size": 156,
-      "sha256": "19ec7e8c7483c0e5d3a727215fada4efa62d07c3b09820210b4ebd4dd9a1804f"
+      "path": "VEXA_MAP_Server/boundary_paths.py",
+      "size": 2597,
+      "sha256": "b76d96b3f9d71e40f328f4b28df300e947a8aa90b5f48b38e517f300bcd04da2"
     },
     {
-      "path": "VEXA_MAP_Server/START_SERVER_LAN.cmd",
-      "size": 352,
-      "sha256": "618e38807809bbfef6035730569dc7f6dd30d75f706a4c9aba2003ba397572fa"
+      "path": "VEXA_MAP_Server/cell_overlay.py",
+      "size": 2363,
+      "sha256": "f491e1d9a26a8e7e261cc2ad74bd3e9213cabb36d08acdcf296ee6faf2808adc"
     },
     {
-      "path": "VEXA_MAP_Server/TEST_SERVER.cmd",
-      "size": 103,
-      "sha256": "8c7afbdd2d56cc199df24bf177ff5b24c8c5717772b3c8f356773b76a40fda25"
+      "path": "VEXA_MAP_Server/deployment147.py",
+      "size": 3250,
+      "sha256": "1daa5e32a603854a0678f371da2bd34aad1ada2f1b1c5f25808ea5d080ae6b59"
+    },
+    {
+      "path": "VEXA_MAP_Server/interregional.py",
+      "size": 21875,
+      "sha256": "8e9f15720c7a7c61ba384c333d48b5941bb14dc449be2e4e2619fa253efebcce"
+    },
+    {
+      "path": "VEXA_MAP_Server/interregional_quality160.example.json",
+      "size": 628,
+      "sha256": "d7ac24927339976b0d3f592699b5c8977f1858185c20106b0aaec1ae30132e2a"
+    },
+    {
+      "path": "VEXA_MAP_Server/interregional_quality160.py",
+      "size": 17630,
+      "sha256": "1c8a904e38a2d0c0946d44e332d7b550f60d46aa0cbfe0c58bd7473f375d195a"
+    },
+    {
+      "path": "VEXA_MAP_Server/map_publication166.py",
+      "size": 10499,
+      "sha256": "c854ae2f7f7d2889c5e2b8ab5ae899798663bc26898af46f1d95726f5ed50665"
+    },
+    {
+      "path": "VEXA_MAP_Server/map_quality159.example.json",
+      "size": 94,
+      "sha256": "286c8a1ccd50af950fd23bf6a39b338afe5a3046f1d552acaa674c9ed9865bd7"
+    },
+    {
+      "path": "VEXA_MAP_Server/map_quality159.py",
+      "size": 18822,
+      "sha256": "ea5e7bdd7a93d9600de59eed7c5e49a353276e9241a992caf7ab29380622819a"
+    },
+    {
+      "path": "VEXA_MAP_Server/map_storage165.py",
+      "size": 11837,
+      "sha256": "d28cffe3161f12d06547e8e663c8eb7ad6b71ce115995cd6b2d84036943e38c8"
+    },
+    {
+      "path": "VEXA_MAP_Server/map_versions163.py",
+      "size": 11782,
+      "sha256": "a04f9ebc0e076f07d7f84040c59f16bb40aca6250c73d0130a9922572a7ef0ea"
     },
     {
       "path": "VEXA_MAP_Server/offline_packages.py",
-      "size": 6748,
-      "sha256": "b1f39e4063d4f2581d8c0ad7a07377710a27cda3ec0232a6310510e34715577f"
+      "size": 8007,
+      "sha256": "06c399acfb961404a36aaa174bba2f78ef45031074eb11fe40f09e9635d50849"
+    },
+    {
+      "path": "VEXA_MAP_Server/package_certification162.py",
+      "size": 10512,
+      "sha256": "2fb4f1dfae6b95dd649eef0220530bffa98bfc9b770d60762773e1aada60d6d7"
+    },
+    {
+      "path": "VEXA_MAP_Server/partner_api146.py",
+      "size": 9166,
+      "sha256": "5f0e902edcee0cf2acb5c8c75b443e1d3315a5f8f32b3d2f14f2d80cf8757081"
     },
     {
       "path": "VEXA_MAP_Server/road_hd.py",
@@ -540,89 +184,54 @@
       "sha256": "a25f9ba56498e4b0ea5d12dc2b245da464d08c3e9ce7e9016a9636af18800fdb"
     },
     {
-      "path": "VEXA_MAP_Server/server.py",
-      "size": 24192,
-      "sha256": "fc754f4bbc4d2ce3ceae5fc77e3a8fb2a813803dbb8bc937221e08f764539dc4"
+      "path": "VEXA_MAP_Server/routing_shortcuts.py",
+      "size": 1890,
+      "sha256": "ab4f23dc15ce751396934f3877701d311fc05fbe61566450bef0915d6d1f69e4"
     },
     {
-      "path": "VEXA_MAP_Server/test_server.py",
-      "size": 6551,
-      "sha256": "a986aa20ffd9733f776866b1fa2164f03586237b3b36ce89ce316c4a8909e314"
+      "path": "VEXA_MAP_Server/sequence_bundle.py",
+      "size": 3954,
+      "sha256": "03f90c010f1be54746af13ee49cac8be14cac18ae489d18d3f0bad7891441670"
+    },
+    {
+      "path": "VEXA_MAP_Server/sequence_turns.py",
+      "size": 2520,
+      "sha256": "e03889019b8cb0505098f50070d5f27bcc6040bf1a2eaaa970d2f7ea7d87d72b"
+    },
+    {
+      "path": "VEXA_MAP_Server/server.py",
+      "size": 35171,
+      "sha256": "c7b320e0808de752eae7d71e9b592b748d9e31be287a57bd3a50333fb386cb51"
+    },
+    {
+      "path": "VEXA_MAP_Server/smart_eta.py",
+      "size": 3129,
+      "sha256": "aaf8d493680095d83e6eeb59bf1745c921d2aa1ba6ef2a262b6b0bdb58112d83"
+    },
+    {
+      "path": "VEXA_MAP_Server/timed_bundle.py",
+      "size": 5697,
+      "sha256": "ff68ce68d6d71ce66a12f801561b997d24b77aa880a85959710757dde66667f4"
+    },
+    {
+      "path": "VEXA_MAP_Server/timed_turns.py",
+      "size": 3316,
+      "sha256": "cceca773521e2310f193b1dd49fb33532e0ea380b28550a8563d7d21c17098bd"
+    },
+    {
+      "path": "VEXA_MAP_Server/unified_pipeline161.example.json",
+      "size": 316,
+      "sha256": "b37cb9a37ce58720aee00e7318a1a3ce643b693673e5e604566e6afef15190e0"
+    },
+    {
+      "path": "VEXA_MAP_Server/unified_pipeline161.py",
+      "size": 11794,
+      "sha256": "a7e809fea7411b678e5ccd134abf06c7e2002b7c0889a5833a97a1a021495c5e"
     },
     {
       "path": "VEXA_MAP_Server/vexa_map_server.py",
-      "size": 51492,
-      "sha256": "1564cd384358a331040de695fc7a88630c9b4f01d3ee027e5759ae966318e6c3"
-    },
-    {
-      "path": "VEXA_PRICING_REVIEW_0.3.11.md",
-      "size": 8159,
-      "sha256": "0b1e24062d471a461288dc5e67eb8365bc535bd269f82f137fe36116bb69cbd6"
-    },
-    {
-      "path": "VEXA_PRICING_ROADMAP_0.3.12.md",
-      "size": 9213,
-      "sha256": "19fc2f1a66d5199a86986abf69c3e966152fe79d02747eb1269a301051e36e10"
-    },
-    {
-      "path": "VEXA_Project_Description.docx",
-      "size": 44333,
-      "sha256": "5db456166a2ad17dd6f044e360be6fae708ab1bd7930df916d1203edff268b90"
-    },
-    {
-      "path": "VEXA_RELEASE_0.3.19.md",
-      "size": 6947,
-      "sha256": "393286582c21cbebda8419d8f196e304e3ef347267c6f7fc03cf8c5319661be3"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_0.3.22_NOTES.md",
-      "size": 3534,
-      "sha256": "5ef0bc3d1bc958ad3363bb48d566dde64f96c3ca5e02b33a4b7f748c595763d0"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_0.3.23.md",
-      "size": 4518,
-      "sha256": "494d5dcd9d00c25fcc340807a326a82cc633e897b570dc643410aedbd83cd2d2"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_0.3.24.md",
-      "size": 3495,
-      "sha256": "e61193835d26a553f9fa9551301d10e539302430c312458dd5b552d33fadc4f9"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_0.3.25_GRAPH_CONNECTION.md",
-      "size": 3220,
-      "sha256": "be72edb2a6cd587f88cc30e67706f5ce3695892fa366d67d79fe988b6a122784"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_0.3.26.md",
-      "size": 2081,
-      "sha256": "cc65956e5eeaa6cca124cf770d7da18268df680e3006c1fde21c6689e25d0218"
-    },
-    {
-      "path": "VEXA_ROUTE_INTELLIGENCE_STAGE1.md",
-      "size": 4856,
-      "sha256": "ce81e5980533f58cdbefa92459513f70b989a846c7870b0f7185393c73c98be6"
-    },
-    {
-      "path": "VEXA_UX_FEATURE_ROADMAP.md",
-      "size": 5789,
-      "sha256": "6d7f29075e0fbc84cab26af7319564c19e30d4759c0f930394cfdc3021b5cd74"
-    },
-    {
-      "path": "VEXA_WALLET_0.3.43_README_RU.md",
-      "size": 7450,
-      "sha256": "fbdbbb9bcefe136c138c861c35723ecf5e99940205a754464a6b4f80d6051184"
-    },
-    {
-      "path": "VPS_CHANGE_REPORT.md",
-      "size": 5447,
-      "sha256": "3c8e0d9e5534c2ca7ea951b15404ad0a2ffd612109d5ae79d99c80b94d0a02d0"
-    },
-    {
-      "path": "VPS_PRODUCTION_REPORT_0.3.42.md",
-      "size": 2643,
-      "sha256": "d54d2f1cac57662c9a2c8b73df164b7eae82e6cb3b5ce42f19a68ab3d2f70499"
+      "size": 54147,
+      "sha256": "dfa664f475e13cdc0efd958acc48a50c0b1c4d1bb10d3bb93729739dc12db398"
     },
     {
       "path": "VPS_START_HERE.md",
@@ -630,1359 +239,9 @@
       "sha256": "0ba54d2618efb1236eeb018934275e20cc4d97e4fe94d3d7e5957830f868b3a8"
     },
     {
-      "path": "android/CLIENT_AUDIT_RU.md",
-      "size": 4327,
-      "sha256": "d497aebeca8245783a5d7f1c63391df175c7d3e9b83aec35d66bc8ba78df39d0"
-    },
-    {
-      "path": "android/START_RU.md",
-      "size": 3987,
-      "sha256": "07527738cddb735fef58c9542c2a1024fd433aae416161781f25ac4908495f78"
-    },
-    {
-      "path": "android/client/VEXA_CLIENT_512.png",
-      "size": 319712,
-      "sha256": "c457cec54b140c6b90b53e664bde33cba3634210406d9ea93f7a343c7506da22"
-    },
-    {
-      "path": "android/client/VEXA_CLIENT_96.png",
-      "size": 16861,
-      "sha256": "642451666e7a5c9352db1b9fdd880785141afb319c5321ddbfa3e3a62a067b10"
-    },
-    {
-      "path": "android/client/app/build.gradle.kts",
-      "size": 4807,
-      "sha256": "ae11ddb61c8bc0e4edb9652d26ad8f70705b870ec65314538ea80dcae51b5615"
-    },
-    {
-      "path": "android/client/app/src/debug/res/xml/vexa_network_security_config.xml",
-      "size": 225,
-      "sha256": "a603931b29ae211a8d13e4a04946c676fce812831976b48ca284e145df201ef4"
-    },
-    {
-      "path": "android/client/app/src/main/AndroidManifest.xml",
-      "size": 1711,
-      "sha256": "db0404ba75c435e6dbc9254123338eae3970e81aa824a8494fcb8464f7078334"
-    },
-    {
-      "path": "android/client/app/src/main/ic_launcher-playstore.png",
-      "size": 284207,
-      "sha256": "7bf8d3821aad60034aaf4dc30a61550d8223b4be74f9b46f09e0d2b88ecbf7f4"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/AddressSearch.kt",
-      "size": 4202,
-      "sha256": "3e1ff523aad1277f5ab5a7cc2005169926ace30a1df0481e94c2db636bd7c786"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/ApiClient.kt",
-      "size": 20664,
-      "sha256": "e08f498fc173f3b9ed9c17bf2c4514711f4a47e6de1a52740821f7b05c96632c"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/FareComponents.kt",
-      "size": 2527,
-      "sha256": "feebc840dad0bae552a0fe94809f3f406a39a09276da654fbbc602d2bae78f86"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/MainActivity.kt",
-      "size": 58503,
-      "sha256": "26cadb3e3b6e9db4ec3fb58f0cbf4da281db34dadb8a29c67df72c6111be1ef1"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/MapVisual63.kt",
-      "size": 8939,
-      "sha256": "1b901fa98f16826bc958889d58b137a0ea7c2b053e9eff01da38b717d8ccb366"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerAuthDialog.kt",
-      "size": 13428,
-      "sha256": "40d69130e3d8d2dbc3de78ece10d56d6365d5f858d1e02c88718a2cd26a1f553"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerCamera92.kt",
-      "size": 371,
-      "sha256": "9fb401ccf8fde9f98f3a9eefa23724814d87ebb91679a9f428512893055f45a6"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerChoiceSheets.kt",
-      "size": 5554,
-      "sha256": "dc8da1992923419fa824aa27cc84291a9fe38e247a93bde84c789210a644f71a"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerDraft.kt",
-      "size": 3773,
-      "sha256": "1016ad4a9248c1756227a4f118799e1ffed21b0c5034e8a498c096d9b256ec9d"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerDriverCard.kt",
-      "size": 10887,
-      "sha256": "51dbced571d4fd9ab252d22c08554c3cab47952c7c154083741e33d27522d8f6"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerFare.kt",
-      "size": 546,
-      "sha256": "da705042f25ae3837e57e53dc0365f8cf5f4488c2964f475c63994540d02f144"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerForeground.kt",
-      "size": 745,
-      "sha256": "8b1ae58bd15f5a2629e26d55f2bb2b62117c232b429b422741e326d516704d27"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerLocation.kt",
-      "size": 2854,
-      "sha256": "47ba6fdd8c6a5ede6cac84011dab0d2bb79f73d72b51feb4b3ad6a0c0ea05136"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerLocationShareButton94.kt",
-      "size": 1186,
-      "sha256": "fd5eff2e494b3edfe2985f0f79032f6bdc522a81e2ac5445401bc33bb86a2a98"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerLocationSharingService.kt",
-      "size": 12610,
-      "sha256": "5171993a295f7d0da7ea5ed069a16bf34c804039797f2d3f78180da16fa509b9"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerMapLabels.kt",
-      "size": 1777,
-      "sha256": "07dd569f6c89746d275d9cb6830c979f826a571ff41da8cd7be611c1ecceac72"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerOrderExtras.kt",
-      "size": 662,
-      "sha256": "47f8e6ab788db732122a71bcbc66d5a47174630b4a196a29ecfe144457c47b11"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerOrderRepository.kt",
-      "size": 13013,
-      "sha256": "ae039eede5e75967df28bf90d7398fa3dc4581e98b610e2165860338f22eea3e"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerOrderStatusPanel.kt",
-      "size": 24635,
-      "sha256": "bad29c09c3611bc4d7d33f255e69440caca756f08fc7b4a4f65b966c02c84bea"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerPanelHeader96.kt",
-      "size": 5870,
-      "sha256": "09ede9d29d624551a55ff0e0765259fb27c12e289d1bc10c6bcf45333067b116"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerPanelRules91.kt",
-      "size": 1125,
-      "sha256": "3c0f7d1a45392f907f792ec3148ce6ae67fae8868fee658e941ba5f0f1bdea76"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerPickupEntrance.kt",
-      "size": 841,
-      "sha256": "99fabe8d7d3d253f3aba2edaaa0203c62bb1e452d3c89ba12f4d3db8093b00c8"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerPickupPin94.kt",
-      "size": 2863,
-      "sha256": "6c463ff09afb988e6cd2928c7a67b8c21b9c2260508fe167a618d48d13c7a2b1"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerRouteCodec93.kt",
-      "size": 4183,
-      "sha256": "46c4fe5a60e7b2901a1048b7a1d4d9bbe56923084fb1b72b02fff3889891149f"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerRouteEditor.kt",
-      "size": 7388,
-      "sha256": "43e5b3666aa260529372ff3e2fcdd1afbdca0b2c61a738e4b6cec1d393a7a25e"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerRouteMemory.kt",
-      "size": 1851,
-      "sha256": "b331872bf293cf28eefe2da54e13a7be60f076ec76e910ca9be4645d868a05f2"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerRouteRules93.kt",
-      "size": 1424,
-      "sha256": "1743f679861a3348d6e88000a0adcbe7b7a7685c9b14da17bd9fe9c6310258d3"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerSearchPulse.kt",
-      "size": 2869,
-      "sha256": "6192132d79cb43a44bd22f287468255475970dab1ca414589e244482fab8a101"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerSessionStore.kt",
-      "size": 6041,
-      "sha256": "fcafb87fab3e0172a6db4f9a694c9ce10d09c677f14f0dccd005d23efb241388"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerTripReceipt.kt",
-      "size": 1741,
-      "sha256": "5ec362393976a1fb47a27a5d7c771fefae1ec13ef5b7df2099c9250b2ac970ff"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerVisuals.kt",
-      "size": 7956,
-      "sha256": "d5591ffe09c45a8bfc3954a217c0bba3aa74527f70a59256bd2c6ff48844681f"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerYardDetails.kt",
-      "size": 1878,
-      "sha256": "81ad96a66989ed19271a8f36f77f51f626f713c84766de649493e51f25f3ede5"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/PassengerYellowAddressButton.kt",
-      "size": 2198,
-      "sha256": "116a6b5cc6da10b3edf51eb79b18fa59a16aa138f1a8d32937df477bd62e0289"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/TripDetails.kt",
-      "size": 3817,
-      "sha256": "a92719955328cb718c1cd6eb2496b95066120a9d0c8e3b3e2f59f62e75f2e0a8"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/TripFeedbackForm.kt",
-      "size": 11871,
-      "sha256": "6b86460974d045b3edab1d322d26b9d49f7809addce8ecf367b8913bc8260288"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaApplication.kt",
-      "size": 273,
-      "sha256": "7b7a8e8e77b4cbd345d4697c0f6cf4617298fe17d1a409616a4ecdf0066c6057"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaClientPreferences.kt",
-      "size": 1509,
-      "sha256": "ffdade11f6ab1c9f08784ff447e21e78aa6edbccc7d5593db930f8e60b8a39ad"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaClientQuickDestinations.kt",
-      "size": 2070,
-      "sha256": "c516d44c7f66075e5c178d6acb0147be3110b6ab526d2e9e1618f6f422d08394"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaClientSettingsScreen.kt",
-      "size": 19029,
-      "sha256": "1e7e245b89a0310f968457bfef41146135cb7eeb7223d72950660aa6d8151711"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaDesign.kt",
-      "size": 2575,
-      "sha256": "b0a660368ac97e6c7e37d3c846fef81fe6ca2df0f93afebc9c4db259bd7bb8f5"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaMapView.kt",
-      "size": 42335,
-      "sha256": "1ff9ca502d55578e72cf803c07ff8536878c3bf60373c013b65c92be0bf0a825"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaRideShare.kt",
-      "size": 1098,
-      "sha256": "73dfa61072e2bf43d3f3b63e412409ddbe98129a350bc7ded8a6f4eb79e4b0aa"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaRouting.kt",
-      "size": 3580,
-      "sha256": "683d9ee6cb3318e1ea0d3f1a64a50d7d9dc60bf4a4bf04af090194a39ae481b9"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaSavedPlaces.kt",
-      "size": 2907,
-      "sha256": "ad6f080e114574bdd15072bf1727094ed60944f315faea855a5f11dfbaa58993"
-    },
-    {
-      "path": "android/client/app/src/main/java/ru/vexa/client/VexaTripHistoryDialog.kt",
-      "size": 15378,
-      "sha256": "4101aa88d1ff23956a9b409d789eafec91117deb9bad4a912da8c76ce425f0ce"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable-mdpi/vexa_passenger_car.png",
-      "size": 3110,
-      "sha256": "b18475059cbb0ac15f9c07f667034a2d4e48b7ab766ebe54db2b65a61ae2865c"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable-nodpi/vexa_destination_flag.png",
-      "size": 7829,
-      "sha256": "df3af735158fa25ef00daa7d9535a03678656cbe32cffd6a20c298ad59f519bc"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable-nodpi/vexa_panel96.png",
-      "size": 4660,
-      "sha256": "e830257f6a8513a3fccca1565ab8b52273526d9557fd0cdadd5773afa84c0fbb"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable-nodpi/vexa_pedestrian94.png",
-      "size": 20418,
-      "sha256": "0288d3d735a11acacb502e5ffb8ef56a74d0df512a913947fd2146ac7f75ec55"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable-nodpi/vexa_pickup_waving.png",
-      "size": 9180,
-      "sha256": "3b382a5874a7f398bd0d47348db1730ff58cf5027b7ae1854d4b04102310d7d9"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable/ic_launcher_background.xml",
-      "size": 295,
-      "sha256": "f94c7f23f0aabed9e09626e6f566c930219771c2508a56d8182db282e46d3585"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable/vexa_action_finish99.xml",
-      "size": 935,
-      "sha256": "23cef681addb96408b15c347c4ddd346db32538c2f3d2d6e12c091d4e32eb057"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable/vexa_action_pickup99.xml",
-      "size": 681,
-      "sha256": "c606ba867807cd365c12e7f1319e71789f74c3b2d8ed6dff456c0598ad24c51e"
-    },
-    {
-      "path": "android/client/app/src/main/res/drawable/vexa_launcher_monochrome.xml",
-      "size": 540,
-      "sha256": "a3bdb6a2f4fdf60aa0e65341c281343cb70d9d6d8e232a836da91a3e62702b37"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-      "size": 344,
-      "sha256": "8c4b03f19497169793a3636a7d62d90c035e4a064a185d885e02937b1bc374f1"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-      "size": 344,
-      "sha256": "8c4b03f19497169793a3636a7d62d90c035e4a064a185d885e02937b1bc374f1"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-hdpi/ic_launcher.webp",
-      "size": 6862,
-      "sha256": "2382d3108345300a0ec96ebd940151de7de61176a9d374b39e8afa663bb8c452"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp",
-      "size": 11132,
-      "sha256": "6952fb56fb69a796145a6be452f18aaa5e76e92b648d2f2f2a9c97a67f031cf7"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
-      "size": 6448,
-      "sha256": "461df56f12cbcb3d76a826f139c4d2611afd72f8ef7dddc794ff28d743356c1d"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-mdpi/ic_launcher.webp",
-      "size": 3580,
-      "sha256": "e1ec48b299a1110c3ab23e9cb54c5f7e17cc2b2f6abd2420ee6eac89c4c2e850"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp",
-      "size": 5808,
-      "sha256": "8bca04fce71951cc6806a16dbb60272ee623eaee2896956c83b668c4b1a72958"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
-      "size": 4182,
-      "sha256": "a28048b61d018e86e7bf90645a440ef67a44e671535c4ee446fc1b164e037dd3"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
-      "size": 10870,
-      "sha256": "43e830c8785339f5a66f29a801fcef60a01702cb1be9f150a5650d745524e2db"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp",
-      "size": 17792,
-      "sha256": "ded70f52d0f5dba7aeaa47f434557e741f41201a3637ff863d35ed3b16f00d06"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
-      "size": 9814,
-      "sha256": "0c7b4d8c15fb32e7d37c0b4aadf579ebbd2805018e2572117941b9b376fc078f"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
-      "size": 21186,
-      "sha256": "bed187ac09f825d8e05d0b0e10bdcb9d69f68adbb5536e808e6297db0163f5de"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp",
-      "size": 34052,
-      "sha256": "f0589ae1bf2aa110b83bc0d055f53d6f6d46d72f4c755138e8062986726c2ac2"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
-      "size": 18328,
-      "sha256": "4c2fcf58fd71487c34314caf87dd569c396280a710cfe51cfff4a0e8dd95059e"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
-      "size": 35240,
-      "sha256": "8dcf3f8bf62508d6c797996227531669e11c72795a81af80ef1babee014d1e2d"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp",
-      "size": 55694,
-      "sha256": "6ef64a7c61080dd1f32d4c6c68b7fe8433b07496eefcbace85d04ee3eac844e6"
-    },
-    {
-      "path": "android/client/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
-      "size": 29352,
-      "sha256": "ddd64573e964efaa69ae0135a38f207fa8c614453e5c1be7c05b5ef60d86e7c9"
-    },
-    {
-      "path": "android/client/app/src/release/res/xml/vexa_network_security_config.xml",
-      "size": 334,
-      "sha256": "7cde0588d3b1ef0b646315443e82dc0ed6a8aead145e977430ddbb9de20c2e39"
-    },
-    {
-      "path": "android/client/build.gradle.kts",
-      "size": 276,
-      "sha256": "0ffdb107fe2ffc9bced7eb93ee1f51b19ba9b26f97efcb828af75fbb2b8cd57a"
-    },
-    {
-      "path": "android/client/gradle.properties",
-      "size": 727,
-      "sha256": "b513d6729f8a8ccb4b3c58939c487fd548c6bfac088dd292eec4f922f1f85076"
-    },
-    {
-      "path": "android/client/gradle/gradle-daemon-jvm.properties",
-      "size": 1138,
-      "sha256": "daa91ceb696d3c9cd03165d282d0636e22970ff908342c344ae03d0b336b5ac1"
-    },
-    {
-      "path": "android/client/gradle/wrapper/gradle-wrapper.jar",
-      "size": 48462,
-      "sha256": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7"
-    },
-    {
-      "path": "android/client/gradle/wrapper/gradle-wrapper.properties",
-      "size": 232,
-      "sha256": "69a57ecbeb8a0036e9eb6bbeebcae5724ba15e633ca091803f0e1861759107b3"
-    },
-    {
-      "path": "android/client/gradlew",
-      "size": 8656,
-      "sha256": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59"
-    },
-    {
-      "path": "android/client/gradlew.bat",
-      "size": 2848,
-      "sha256": "d539676c48b596afda64c963ec8f7ee56c7b3fe7e3b81d1dbe2d1a1e3dd9e9f8"
-    },
-    {
-      "path": "android/client/settings.gradle.kts",
-      "size": 429,
-      "sha256": "a9e04dc6147af1b2bf9525b03fc7c7bb6dfd45c67ef332b59a473aa4504051fc"
-    },
-    {
-      "path": "android/driver/VEXA_DRIVER_512.png",
-      "size": 322717,
-      "sha256": "245e727359a1fb5968b4f36caf75e3253909e266a94fcfcc5dcce5d05f9622e9"
-    },
-    {
-      "path": "android/driver/VEXA_DRIVER_96.png",
-      "size": 16975,
-      "sha256": "26be766b74186e94333ddce2d297d141341fb72b227e770df99697553a151956"
-    },
-    {
-      "path": "android/driver/app/build.gradle.kts",
-      "size": 4964,
-      "sha256": "5bc5b01b518a0b6d4dcfe9032d517393210bba8e595894c791334a43130771d8"
-    },
-    {
-      "path": "android/driver/app/src/debug/res/xml/vexa_network_security_config.xml",
-      "size": 225,
-      "sha256": "a603931b29ae211a8d13e4a04946c676fce812831976b48ca284e145df201ef4"
-    },
-    {
-      "path": "android/driver/app/src/main/AndroidManifest.xml",
-      "size": 3091,
-      "sha256": "75074a4b8c079567ce7f16d817a12cd996ed084add5837070df892c9cd6de679"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/auto.png",
-      "size": 1524,
-      "sha256": "5a86a93b1742a4c65fa1853a9f33469557f268174a3727d5d418566b559cc19a"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/bank.png",
-      "size": 1344,
-      "sha256": "a1694b96dc5c6a407fd06cc3efcd1264c11034c4869385fd734ae365faadd501"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/barrier.png",
-      "size": 1629,
-      "sha256": "6b56a9d815292f951f539d0244261d0b6a6807fcc880a62a0577887e8130a3eb"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_alfa.png",
-      "size": 862,
-      "sha256": "42275f4afaaf588a98f72d73601078700db0697f17c5977476515f8cc03a934d"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_april.png",
-      "size": 903,
-      "sha256": "7e588adeade830a345dd5cccfa86b2c697a555bd9d2b1a8ec8bfa4b4e2daec69"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_boxberry.png",
-      "size": 829,
-      "sha256": "5451de6310223c168dd7abb123b9b279a70b150604860413f2a85a2a707b903b"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_bristol.png",
-      "size": 914,
-      "sha256": "ac856dbd8ca3b9049f882fc2a63ff0cc40ef87e3ad8168606441f22b9585a61e"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_cdek.png",
-      "size": 1521,
-      "sha256": "745296e8be11f6faf7bc1e26a95a7792ba77fbac2d8254cf5995263d6107eb02"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_dixy.png",
-      "size": 641,
-      "sha256": "654fe0a56d85e5a5b03b8ed1b1a250ba797337fa6928d2a63623458039258826"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_dns.png",
-      "size": 1248,
-      "sha256": "09ad009d212c203f1b59186eb877fa5f9d3d963a4a497f74260154eaf88d73ad"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_eldorado.png",
-      "size": 1038,
-      "sha256": "0cc7bf5a0577b1f47c8c1cd4e5a33d8ae304d74f84ffc216022fd4b75d4cda32"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_fixprice.png",
-      "size": 887,
-      "sha256": "876573b166af14612a30134687d840a5cd3b77425e01814b80f16f8b1f8895f2"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_gorzdrav.png",
-      "size": 1033,
-      "sha256": "835b4ef80270cf235fed62adffff83deb3e8fc84368283cf30d87b3889aadc24"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_kb.png",
-      "size": 1000,
-      "sha256": "3afb3296e15231c3d4e4b8d57cfccbfd24d4a5937f7faab0776100f47bb03d6d"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_lenta.png",
-      "size": 691,
-      "sha256": "ca7baa49fe9feaca62a10544507f301e7e8616a5725fbc1f6c231df1563b1a96"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_magnit.png",
-      "size": 780,
-      "sha256": "13e4f3de35d631713453dfac64628206fc89650e3498887deb4bde0b90fb8754"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_metro.png",
-      "size": 1178,
-      "sha256": "ad63b6e47fa50e8e9c5ac90561a994cfa5a3444539efe253feaca09f1c2043b3"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_mvideo.png",
-      "size": 1172,
-      "sha256": "e6649657c8d4d989b0176cef831feb39a5c4f7e988ff0caaaf93c53eeb08416c"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_ozon.png",
-      "size": 1258,
-      "sha256": "0a244bb9822fb78228f68d11a9e872a410ac12616ee20fdf416454403e6b1aca"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_perekrestok.png",
-      "size": 444,
-      "sha256": "8b8af5d6a03588c401743b9f1edf885f18fc815497f303cddd9de64e961e66cb"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_post.png",
-      "size": 722,
-      "sha256": "e6083810456e36b711d1cc5d22245eea485a6dcbd7f38ccf9dc8d6f0d5cdc359"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_pyaterochka.png",
-      "size": 801,
-      "sha256": "28df2c36ac4e054ef5242b7e97abd4b8114456dbc3793ea1071522cd5b535faa"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_rigla.png",
-      "size": 701,
-      "sha256": "564f231683b768068e89752f22ce57c0a19d6824016d3b98bda92f49b8aac282"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_sber.png",
-      "size": 966,
-      "sha256": "7af416a032ee29f5ba6126d800c9286d8159a4cd44578e68899723f5a79d8ac5"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_svetofor.png",
-      "size": 1576,
-      "sha256": "e23613f06bc46dc5fceb78f20cdc5698b83afe136418338f38556321efb375f7"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_tbank.png",
-      "size": 451,
-      "sha256": "95515c4bbe3cb1c154d6edee1dca55934c0439a8c177772e9348dfba929a34e2"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_vkusvill.png",
-      "size": 829,
-      "sha256": "0298e6469aded67104cfd394ce0facdb42b783cddbec05e3ab221de50216fc95"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_vtb.png",
-      "size": 870,
-      "sha256": "17881fbf5f62748d2bca6bf0581de81fb1fe286ab82241cf3d442c1ea4d53572"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_wildberries.png",
-      "size": 1462,
-      "sha256": "47dcde69dd01cff47a7de7f345e8c38c64d2a68317b0d5836a5c201eb0a9b1a1"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_yandex.png",
-      "size": 798,
-      "sha256": "0c7fc08c5730109b470a07c3beeabdf028e2c121adbf7e5d1e808075af0e0db1"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brand_yandex_market.png",
-      "size": 1169,
-      "sha256": "1bef570f736f99d01f4ebe742006bf7a27f2f5cd63ae0261180f112c40b35710"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/brands.json",
-      "size": 5229,
-      "sha256": "18d1b0cff6ee4b0ab1599e3e80170f7e9160bac27e8f80479bb3bcbb0219a282"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/classification.json",
-      "size": 51331,
-      "sha256": "f091f8e858408406311820c5288ec97e782f449f3c95bfc592178242eb442f03"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/culture.png",
-      "size": 1509,
-      "sha256": "cb47c8ffb83e9712f7d98f11ff78403f9a536b74b9ece992754c9e597134b52f"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/education.png",
-      "size": 1838,
-      "sha256": "72cc208a8197b7ad98160472ab73493020603875f2ba6b9ab5245f67e1a94812"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/food.png",
-      "size": 1655,
-      "sha256": "9acd29af30b2080051720f687a8d9a0bbb81c34dbd0d0a4a29514ad50f4c0c47"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/fuel.png",
-      "size": 1691,
-      "sha256": "db5ecc17da188f46e4d3fddb05535531ca1892dfe1fde513b39f937cccdd5fac"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/hotel.png",
-      "size": 1462,
-      "sha256": "4c5f0f1a0d43c70cd80856c28333f46c661663f4a05eaaab9c7206a3f81b49fc"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/medical.png",
-      "size": 1321,
-      "sha256": "bd8ca76b7c4fc8b872ee53312721e8afc2bf9fbefbc5ce9a5548c39886dfb76b"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/office.png",
-      "size": 1421,
-      "sha256": "6bc8004d4387ae154724ec717d872f6599da42753c8d0b6fb713522e14445568"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/park.png",
-      "size": 1687,
-      "sha256": "64ebb5eb0ce2e2e1e4aa40dfd8e72ebb7e701b194c232f53d45e7deded7e5968"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/parking.png",
-      "size": 1391,
-      "sha256": "88f7443589a209cdc7fdd4c89ecef9480f4daad21fea4e3c7328f0890a885b6d"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/pharmacy.png",
-      "size": 1341,
-      "sha256": "8b5c248fcccfa49a4f327921febb59636d8cd9e69dd1b5b2c6decad000c7d344"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/pickup.png",
-      "size": 1652,
-      "sha256": "d37c63fefa6c9f186d3dcbf569314c5cee6b2be82efead0bbd1a9810467cf98a"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/shop.png",
-      "size": 1801,
-      "sha256": "8570fd71fbb609b90f38f0b7be88a674d15e6ceffa93aab2ae42b034a9799027"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/transport.png",
-      "size": 1534,
-      "sha256": "9613687ea5249acb1a20dc89e5609af416c299ad31b5820c03440f5cdcf40d9c"
-    },
-    {
-      "path": "android/driver/app/src/main/assets/vexa_poi/unknown.png",
-      "size": 1379,
-      "sha256": "76411303a4f6371b07b26879c571aca3d766b5a1e2dcfb7d334e8b441f90ea53"
-    },
-    {
-      "path": "android/driver/app/src/main/ic_launcher-playstore.png",
-      "size": 286632,
-      "sha256": "ecce82cccd87347fc735240e8aa2acb315b79117c52f6c20feb8216cffbfc5f4"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/CameraControl76.kt",
-      "size": 2542,
-      "sha256": "2b8ecbe3a30d85a3997678a9bbd9816c67097a98ce02af0ec26e1bde8af5c62e"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/CameraControl87.kt",
-      "size": 832,
-      "sha256": "ef082a2872d1765ecc5fe9f05b695e074aa4e0c0b43f7f5e67bbf3d7856d212e"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/CurrentStreet73Smoke.kt",
-      "size": 2167,
-      "sha256": "b099c02b3b8170ce91674994c0b94b551b01f17bd808583f5fc2ecd0e3d17adf"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/CurrentStreetMatching.kt",
-      "size": 4698,
-      "sha256": "da113bb881ad1dd7d13bf719a110a3c842b7e598f71c1a0c46976199a248f370"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DestinationCompassRules.kt",
-      "size": 1677,
-      "sha256": "15be03f48ae361c792cd34c4981c4918aa66c0e80dd5e97c1d3df664cd1f1b6b"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverAcceptedOrder.kt",
-      "size": 2906,
-      "sha256": "abc733f9f1db55fe004ce66b238c4d98a7f381e1d911e11e2687fa89e3cb8d3d"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverAcceptedOrderRules.kt",
-      "size": 735,
-      "sha256": "5ea5e77df3520759eaf70eecb31fe4d469ca571f8563068e400388de50d9df94"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverApiClient.kt",
-      "size": 27285,
-      "sha256": "ac36840e0a7d5fd7416a2a565e55b47ddaddd5719ce5d1c7bfb9fb27c4533f45"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverCurrentStreet.kt",
-      "size": 8405,
-      "sha256": "14518ad88e68bc1d36d3a25d46052e285f46c3c552fcd62712bc2098385ae196"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverDashboardWidgets.kt",
-      "size": 1761,
-      "sha256": "b0d00a0ca0988c8f2e0bb5f3e15b9698c70623ba9098d11acb61253cb0861551"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverDutyRules.kt",
-      "size": 352,
-      "sha256": "adf3d8ab4642d279cc8f97e3353b4c868c4229d56d2d53f32c208bed8e0c69ac"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverFinanceActivity.kt",
-      "size": 3603,
-      "sha256": "5b31defc79e685768200c7891cf4fc98c8ec668447a0b890ea005de697ae6108"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverFinancePanel.kt",
-      "size": 33275,
-      "sha256": "727d0cf74899b8a7835726da953473953f6e80516c3dee8f0e1c68cb440aacc9"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverGpsQuality.kt",
-      "size": 2054,
-      "sha256": "85837c26f1db0188e590b9432df6c7105bfdd14ef908601b990d3676173869de"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverGpsReporter.kt",
-      "size": 4987,
-      "sha256": "4401a1858a1d3ae80c7c253743c6bae93dcfaa0985ea4329a64d7dd43b11f4d2"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverGuidance.kt",
-      "size": 5111,
-      "sha256": "b8be655fbae20e5d01e8c2f22c88779d688528a9315f5f8cc95ab6b64ca3a801"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverHomeMapCard.kt",
-      "size": 509,
-      "sha256": "f4156855defcdd2febaa57360ffec000c0b6453adcfbfebbca86f258a6364eff"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverLocationService.kt",
-      "size": 28814,
-      "sha256": "309d53aa01fa53a95ae7dbeb9149d670933204f10adb497139ccc528161d0c7e"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverMap.kt",
-      "size": 137550,
-      "sha256": "00085c6718b2f7dd16329375737207993f9e6ea0a620cc5ff4705bd3dd85f127"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverMapQuality.kt",
-      "size": 422,
-      "sha256": "0cd82b19f999e7a342a16f910bb01fde14e294e72da9592c02ebbf25f8dedb32"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverMarkerStyle.kt",
-      "size": 15364,
-      "sha256": "8310d2b63a356906167c10cb43b3b46283cc1967e2c9d8831ce56dac6b76a470"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverNavigator.kt",
-      "size": 1851,
-      "sha256": "ce26d82c29f62abb97d7b0325dbccb647f6b27ba2ed5f23bfbb93bcd802b27ac"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOfferActionGate.kt",
-      "size": 576,
-      "sha256": "300d6d58785d9a15206482eb88ad547d6e1a68cc1a4327e6b8f2f52fbd16e5ce"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOfferAlertPolicy.kt",
-      "size": 439,
-      "sha256": "a5c2bc2f11d7035efe1cf1f88bb76c7ef85c71fb32f449aff95386c6f78cee17"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOfferAlerts.kt",
-      "size": 9177,
-      "sha256": "1ae229ba1a226f3718d62041bd1e2bbdde7e40b2f60b0d226c3939e947dbd375"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOfferSeen95.kt",
-      "size": 565,
-      "sha256": "2beef118bd40bb8f220f139b3c8412a414bf241cfe0a840dc9b475461ce1c7e4"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderDetails.kt",
-      "size": 1255,
-      "sha256": "3036bf659589b068691f7f96fcc467cedfa48ca090392104aa7e7d32be3785d6"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderNavigation.kt",
-      "size": 3621,
-      "sha256": "84202e0513cbe9743b440b663ec1e5f43e7f43a9695e9349dbb019250b7c9466"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderNavigationRules.kt",
-      "size": 645,
-      "sha256": "1ca78637ce46ae68044df67496351e4b972349da0604364a1e7fb7cba8e014e8"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderOverlay.kt",
-      "size": 12464,
-      "sha256": "3114f5c43c1f82574a2ae971c38d268e77bf8f06f9cd1d18dba3311944932db3"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverOrderSoundSettings.kt",
-      "size": 5780,
-      "sha256": "bb5948ccee27887e67e78b9c223e0ac9e5eed3e1a7dd50b1ca818bb48d80d574"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverPoiIcons.kt",
-      "size": 2184,
-      "sha256": "515bfd94988f118b4e5614563e8eefb1da70c28359a05abf390fed761747f46a"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverPositionFix.kt",
-      "size": 1302,
-      "sha256": "2cd9e1a0e2e8032d7c6e05b97ce337fc8dfa0c06a9f994c053e30c147d4b83d4"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverPreferences.kt",
-      "size": 2073,
-      "sha256": "72aa49ff568c3a38032ce8c3d4aa38ef4eca510f1f29f37b6cbc9965e079f3b1"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverProfilePhotoCard.kt",
-      "size": 16193,
-      "sha256": "ec4b4aeebb633b9f51ce083199992fcc7d5d2314d4687d90265aa2129c7c0df6"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverQuickActions.kt",
-      "size": 2654,
-      "sha256": "dc5c732c26cf2e51d4c374fb76324521f76f0c77d5401b4296353ff02d9082d4"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverRoadCursor.kt",
-      "size": 3757,
-      "sha256": "fbb89287825962b06c2ff57dad7041131defc486612d41774f76314818e62c5c"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverRoadHd.kt",
-      "size": 16478,
-      "sha256": "9e5d52cddba8499361c3f554745a9ca2f4a02a973ab0c0d83a4f787df31de212"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverRouteRecovery.kt",
-      "size": 1768,
-      "sha256": "952784784243a8d6a814808f57dcc77ed3343f9f855121ae9164d3e0d48d909e"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverRouteStore90.kt",
-      "size": 4956,
-      "sha256": "cfb2b4f6d61a575f3aaf9c7f2396afc30817b17657f778548faef5ae0fe8cadc"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverRouteVoice.kt",
-      "size": 11553,
-      "sha256": "8c0afead8709b3ad6db0dd7b137d3b77e3dfa97f0a96aeab0497ef836e8ae3e1"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverSettingsScreen.kt",
-      "size": 16447,
-      "sha256": "969d7d46ef77660446f7e216b6e695d916f08b2e0a8725b6e33d7273954a0e81"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverShiftClock.kt",
-      "size": 975,
-      "sha256": "959cc4e218083ef166bda2bb0f9f9fb20d12af92674882cc82459ccf9cfadbac"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverShiftScreen.kt",
-      "size": 12995,
-      "sha256": "a03112fd329a01b984276c78cea101aa9ae1fcd29a21cca97519433b4d960ef2"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverSpeedometer.kt",
-      "size": 7023,
-      "sha256": "a088e598997eebf1859da3050f8f6ce3ade1fb333533b393f6bbf94f3d3653fa"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/DriverVehicleMesh.kt",
-      "size": 10266,
-      "sha256": "d458e3d9c67590906e20475fc303690e282592530436ddd5229f1a13ede2641f"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/MainActivity.kt",
-      "size": 58742,
-      "sha256": "3882e1ddc661b640933d9beb7dec7ce42684aacedadbf665673383f444509e60"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/MapVisual63.kt",
-      "size": 6969,
-      "sha256": "845c46db1fb1b6368fe07cb5256a86347af7bec41fe0aa049dce11442506e27d"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/RouteIdentity90.kt",
-      "size": 748,
-      "sha256": "33c847b83802b62627cf72c1de52847969762afee5130589bbbbe7d513980807"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/SpeedZoom92.kt",
-      "size": 2712,
-      "sha256": "7c3814c15c3a23f51d6ee05ef09b4cb085d07a261c74fbde8877550c35eba7cc"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/VexaApplication.kt",
-      "size": 365,
-      "sha256": "c50a5ad7c564962be874623aaf726ce22c2702ddddbbbfd613cc18c05d71845b"
-    },
-    {
-      "path": "android/driver/app/src/main/java/ru/vexa/driver/VexaDesign.kt",
-      "size": 2575,
-      "sha256": "d5f02007be91bf776bdadfc7dc68af01cb3f6c62a8da5627d0c59eed506cd224"
-    },
-    {
-      "path": "android/driver/app/src/main/res/drawable-nodpi/vexa_destination_flag.png",
-      "size": 7829,
-      "sha256": "df3af735158fa25ef00daa7d9535a03678656cbe32cffd6a20c298ad59f519bc"
-    },
-    {
-      "path": "android/driver/app/src/main/res/drawable-nodpi/vexa_pedestrian94.png",
-      "size": 20418,
-      "sha256": "0288d3d735a11acacb502e5ffb8ef56a74d0df512a913947fd2146ac7f75ec55"
-    },
-    {
-      "path": "android/driver/app/src/main/res/drawable-nodpi/vexa_pickup_waving.png",
-      "size": 9180,
-      "sha256": "3b382a5874a7f398bd0d47348db1730ff58cf5027b7ae1854d4b04102310d7d9"
-    },
-    {
-      "path": "android/driver/app/src/main/res/drawable/ic_launcher_background.xml",
-      "size": 295,
-      "sha256": "f94c7f23f0aabed9e09626e6f566c930219771c2508a56d8182db282e46d3585"
-    },
-    {
-      "path": "android/driver/app/src/main/res/drawable/vexa_launcher_monochrome.xml",
-      "size": 540,
-      "sha256": "60a2a1e9a03ef82c4a00a97c5421f731a80657ed7fd9bd95272d740aae2b2592"
-    },
-    {
-      "path": "android/driver/app/src/main/res/ic_launcher-playstore.png",
-      "size": 386947,
-      "sha256": "72d2c0ce9cba50591bc5317826937d9e0d6e4d24b403e5568b507245fa0b55d1"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-      "size": 344,
-      "sha256": "8c4b03f19497169793a3636a7d62d90c035e4a064a185d885e02937b1bc374f1"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-      "size": 344,
-      "sha256": "8c4b03f19497169793a3636a7d62d90c035e4a064a185d885e02937b1bc374f1"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-hdpi/ic_launcher.webp",
-      "size": 6968,
-      "sha256": "668343fdda6b556a788214f06ee3cd84ea7d555445a0d2686d7510deb00d647d"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp",
-      "size": 11530,
-      "sha256": "66516f38cfff82c3665e3f8ff57d16c26b020df4d0088e4418c56fc491e7a9cf"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
-      "size": 6438,
-      "sha256": "d205809d3227bec64beb666efb8741b1ab909e6dad36b25b61085ae1de91d7f5"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-mdpi/ic_launcher.webp",
-      "size": 3680,
-      "sha256": "5821d59b77c19fae0e1a3b57bcfc691b587b4055d1c6b9b4aa86eba951e73d0e"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp",
-      "size": 5948,
-      "sha256": "8ffe8cf91bc80d75c32c69f4477cec65da5294848eccb553f7cbd56b80171ade"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
-      "size": 4222,
-      "sha256": "ed185f08919543ab3e15e83b30a7c43672256d77c595eaf6e0bbec43dfab7c6e"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
-      "size": 11088,
-      "sha256": "49d579a1af3a10a894a90a4d82e8345629a17a146a29b5cbf8e0d09dd5b09ac3"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp",
-      "size": 18064,
-      "sha256": "21d98ae0127a53e335bccec14b982310c2661ac783b2bfc9dd754b290add1203"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
-      "size": 9820,
-      "sha256": "34752314b17384856a4212a6e3944576634297ed24aac30845350b7d55be9729"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
-      "size": 21722,
-      "sha256": "cfc2a3e2381a93e2ca166bdd8fbc7cd8676f9d0f2b374efce5ccd6066f16b32d"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp",
-      "size": 35152,
-      "sha256": "d3734b24869c500099d492cfdc2b84855a817adcafb92ee71a39deba36a15dc0"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
-      "size": 18676,
-      "sha256": "9a1b353d92e4766d5a02a16a88932fbe60ab8e9841c2478f17aac0cdbaa07de0"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
-      "size": 35628,
-      "sha256": "542242968833cba6f0fac1095e36a2ba0591646d915c5d31903545fcc6f56849"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp",
-      "size": 58118,
-      "sha256": "487335d89259ac2cc87a112b011e4e5efe96de54957b39b78a24b63acf059784"
-    },
-    {
-      "path": "android/driver/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
-      "size": 29686,
-      "sha256": "84fa98966542990bf221254e783d4e87cc76ea0caf0c3ab0eb3ee3abd5f2bb33"
-    },
-    {
-      "path": "android/driver/app/src/main/res/raw/vexa_order_original.ogg",
-      "size": 9544,
-      "sha256": "710dbcf90cd5a3400e6f013d045d6f5effa4ddf7d6d945214349106717fb13b5"
-    },
-    {
-      "path": "android/driver/app/src/main/res/raw/vexa_order_pulse.ogg",
-      "size": 8183,
-      "sha256": "b8203e5f7be4292d1bb66ac019813c5fdb4b2b13f359ecd29625916941d395e2"
-    },
-    {
-      "path": "android/driver/app/src/main/res/raw/vexa_order_sprint.ogg",
-      "size": 7851,
-      "sha256": "743c08f38fd227a82573c7bd5f57927608db98e816731e54835afebbea5db4ac"
-    },
-    {
-      "path": "android/driver/app/src/main/res/xml/profile_camera_paths.xml",
-      "size": 140,
-      "sha256": "cb462fa23e6559968183baf71134e489d94f38b1e93df9faeba2ad52fb6e779e"
-    },
-    {
-      "path": "android/driver/app/src/release/res/xml/vexa_network_security_config.xml",
-      "size": 334,
-      "sha256": "7cde0588d3b1ef0b646315443e82dc0ed6a8aead145e977430ddbb9de20c2e39"
-    },
-    {
-      "path": "android/driver/build.gradle.kts",
-      "size": 265,
-      "sha256": "671b831555c0d6de5589fb4df55a1cfb252b0d065a711f53c78fe71c0d99b805"
-    },
-    {
-      "path": "android/driver/gradle.properties",
-      "size": 727,
-      "sha256": "b513d6729f8a8ccb4b3c58939c487fd548c6bfac088dd292eec4f922f1f85076"
-    },
-    {
-      "path": "android/driver/gradle/gradle-daemon-jvm.properties",
-      "size": 1138,
-      "sha256": "daa91ceb696d3c9cd03165d282d0636e22970ff908342c344ae03d0b336b5ac1"
-    },
-    {
-      "path": "android/driver/gradle/wrapper/gradle-wrapper.jar",
-      "size": 48462,
-      "sha256": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7"
-    },
-    {
-      "path": "android/driver/gradle/wrapper/gradle-wrapper.properties",
-      "size": 232,
-      "sha256": "69a57ecbeb8a0036e9eb6bbeebcae5724ba15e633ca091803f0e1861759107b3"
-    },
-    {
-      "path": "android/driver/gradlew",
-      "size": 8656,
-      "sha256": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59"
-    },
-    {
-      "path": "android/driver/gradlew.bat",
-      "size": 2848,
-      "sha256": "d539676c48b596afda64c963ec8f7ee56c7b3fe7e3b81d1dbe2d1a1e3dd9e9f8"
-    },
-    {
-      "path": "android/driver/settings.gradle.kts",
-      "size": 432,
-      "sha256": "b54bf18fac4e9db4b4518b34980ccf4f574739d30845accb8a2758d6e0fc03cd"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/build.gradle.kts",
-      "size": 956,
-      "sha256": "0ea57299bac45158ee8b72f1b430b5711dd81b28ab0b750109f76a9077b2daa4"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/AndroidManifest.xml",
-      "size": 111,
-      "sha256": "c8fe08b06e479efc7e3d00476fffe693a3e943e2b874b3c6a1ba5156fc180751"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/DriverMapPreference.kt",
-      "size": 757,
-      "sha256": "3b48d86d0eb049b4aa777d8f4ec0cd5d609a17cf46a1fadfff171ebc2763ec09"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/EntranceDoorIcon.kt",
-      "size": 3954,
-      "sha256": "67c2e64586b6143600aa461ffc9fdb100086b5bedb5f62cba8fe0d32d8aa29dd"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/LocalMapGlyphs.kt",
-      "size": 5160,
-      "sha256": "3de39cf964927670a3487e67ffd5881517b0e70d78bb2392029754ef177f7296"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapAppearance.kt",
-      "size": 2097,
-      "sha256": "0284ff17c42a4c830b889607d558587773dc6a0cdb1d86f81827d027ed99c5ae"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapBrand96.kt",
-      "size": 6743,
-      "sha256": "670d5126b1f4daa2261f01d22d2028af2d942086a031c7a4f1a81cd2eb0d2c0d"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapCamera92.kt",
-      "size": 1455,
-      "sha256": "2af0bb394c072607780efe2bfb3be80a86d510db2b793a58a1fd2d2d20518cee"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapSourcePolicy.kt",
-      "size": 1091,
-      "sha256": "63ab056494a37cd87e2d753f2b213873520ed3375abf48b844c394d1453004ea"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/MapVisualSettings.kt",
-      "size": 9122,
-      "sha256": "3abd4e2ea155abeccfa705cc27b8a899eb62bc24d9819601fa6bcea3c5fdcf22"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/NavigationCameraRules.kt",
-      "size": 754,
-      "sha256": "12a0a591c28a89c07d0d34413b5cec0191d99a4f8e915ef7df48c2dda9b6c5d8"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineGraph.kt",
-      "size": 10838,
-      "sha256": "5087a69aa7db7ea1be52116350cd8ea401cd4eaf29be81885bde47f07591a921"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMapFileImporter.kt",
-      "size": 6963,
-      "sha256": "b1468793f3840ce6c1a5b6f4b4148e377caeed6af8887361898f494b6a556809"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMapMode.kt",
-      "size": 2162,
-      "sha256": "e987003d9fa764f4ac4439b8a449f2ddef008e7ea7120e4a1bd6ad971f4cd54f"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMapRules.kt",
-      "size": 1730,
-      "sha256": "87794cbc40c922300103846b28eebfb73c46a2fc5ad39d86734f9aa4c11b67ac"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMapsRepository.kt",
-      "size": 13148,
-      "sha256": "21ed44bf620e75662e7c63acf2e5f4c7005701ab6609419772dcc0da0d733993"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMapsScreen.kt",
-      "size": 23585,
-      "sha256": "4dea3cecd1efbb7bba922388a9bc4f4988953014d1bc9a2a5e3cd39be1903275"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineMbtilesServer.kt",
-      "size": 39618,
-      "sha256": "693f0563c300a3b45b0af0327240f0a789a0af0b6502f0f54dd5d314cf07e250"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineNavigation.kt",
-      "size": 19409,
-      "sha256": "04059fe4de459be9e0c4a2531d6e71a3d52b85b789dfab12ae4819ea3e201766"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineSearchTerms.kt",
-      "size": 352,
-      "sha256": "a0386dd65868885520ff68f52b6eac28b1c4810c0797fbe6fa8b01db6cfab465"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/OfflineTileMath.kt",
-      "size": 817,
-      "sha256": "5b21055071993250a584d1aee1a165dbabe9feb180105882a8e27a5d84e6ef75"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RealisticMap97.kt",
-      "size": 3107,
-      "sha256": "b9d3706deb67c0083c72b1eef91603ebb03c83573c385a1a8367308c70ee1315"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadAwareMatching.kt",
-      "size": 3369,
-      "sha256": "51aa48c375cb4cdd8ab3dd9167b25ec0ffe26519a40439d3edac605a3da3d32c"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadLabelFit65.kt",
-      "size": 3998,
-      "sha256": "703bf2353e1664a958f48731e142ae5aade95fe1d9e1f0c22f6d0ef57390a99e"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadObjects97.kt",
-      "size": 8389,
-      "sha256": "5fd50bcea11771374a4767fc70f34e048d173789bc7ea7b9454016ca7c5873f6"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RoadStyleEditor68.kt",
-      "size": 10009,
-      "sha256": "597e43ca8fc58bdc6397356dbc5c5f13bcd5b32136b48231a31c0ff035434848"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RouteGuidance.kt",
-      "size": 2426,
-      "sha256": "9381291ebf20f642802aac136012aee55818a6598b5ce6fc1dfd0b5e5ec7df14"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RouteIntelligence.kt",
-      "size": 5233,
-      "sha256": "666c9deadab235cad3c2b1bb8300575e03bc8ff47c7063a4285d216ef8233c66"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/RouteMatching.kt",
-      "size": 2064,
-      "sha256": "d2d7f1488a3e2f497d449302934084c1aac33bf368f325d248b8e216f59668b9"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/TravelEstimate.kt",
-      "size": 773,
-      "sha256": "58c5f61f47caec46b66452a77c6aeee7d08351cb6a4d84ab5b349a2dc2bbd0df"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/VexaCompactSettings.kt",
-      "size": 2318,
-      "sha256": "60902322a2558115f6e3b9cbbefd1925fe2fd0d14194bae0edcdf40f89b16866"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/VexaInsetDivider.kt",
-      "size": 1160,
-      "sha256": "553b15d9a51ff5ba227631e81c29bf390f7aa7b9b225f555cbcd991d2556c017"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/java/ru/vexa/offline/VexaSectionUi.kt",
-      "size": 5485,
-      "sha256": "83e98acfd26d45e84bc1c2c9b12958861ec8cf542b8fcb3add4170edc7a7bef0"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy96_day.png",
-      "size": 1599,
-      "sha256": "15514a986e5eb2a47c7b4d2c6f8ac8945a21b9161eda3f6585e1b876afe6af9c"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy96_night.png",
-      "size": 1590,
-      "sha256": "c99b22642ec1639bc290c6a32922f16a22dcdff8542bcedcc9eea7c057ebe3f7"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy97_day.png",
-      "size": 174666,
-      "sha256": "036763035adbc931a8f1e0269bc835ef2ad52d2c8b339b31468d84d7485f1611"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_canopy97_night.png",
-      "size": 175184,
-      "sha256": "56e0e7a8a89c998c655b4e13017b9f852ad3e3741e84a14bd151dbb1dc589439"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/main/res/drawable-nodpi/vexa_finish96.png",
-      "size": 1577,
-      "sha256": "54d764ac9c08f3df652f03041831c64638d4982303cec3bec419ddc5589cc1c5"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/test/kotlin/ru/vexa/offline/Fix10GraphSmoke.kt",
-      "size": 827,
-      "sha256": "e7c19ca6ba2488f2ba6d8000eb6f62cba38bd4a9182f6c0fe510772da622f971"
-    },
-    {
-      "path": "android/shared/vexa-map-offline/src/test/kotlin/ru/vexa/offline/RouteMatchingSmoke.kt",
-      "size": 1183,
-      "sha256": "2d7da9828b17d0c0aa5e39f03f2f3f2deb3b2e13c3a79bc63b0755ac6a000c46"
-    },
-    {
       "path": "backend/.dockerignore",
       "size": 43,
       "sha256": "f7c892115761c007dde70c924ef81b4d9195ba355d7b07ba976facbc6f39bcee"
-    },
-    {
-      "path": "backend/.env.wallet-local.example",
-      "size": 307,
-      "sha256": "183616516a3ca4a65dca0f31fb1877eedac7c2ba00832335634ed2aa7c77138e"
     },
     {
       "path": "backend/Dockerfile",
@@ -2005,6 +264,11 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
+      "path": "backend/app/access_sessions.py",
+      "size": 2884,
+      "sha256": "6f8eb3b851973f1a0af1f1e8ef2251072f52020c16f45ca92a18250bdfa70e79"
+    },
+    {
       "path": "backend/app/application_models.py",
       "size": 7853,
       "sha256": "4a6d7d3e04b762c2a79a1b5630a1fc088b842ccad6f8bc7d27e83829a076ca16"
@@ -2021,8 +285,8 @@
     },
     {
       "path": "backend/app/config.py",
-      "size": 4310,
-      "sha256": "0c24b5e590b91a051d5c0dce94bf120d0f20355a8129d47cf40457e58075c243"
+      "size": 4340,
+      "sha256": "1215c5bf3cb09ec7e9bd20e9e6282e7eebe08d8259e4eb8cbb84e30cb7c1aa30"
     },
     {
       "path": "backend/app/create_admin.py",
@@ -2041,23 +305,23 @@
     },
     {
       "path": "backend/app/dispatch_driver_api.py",
-      "size": 37331,
-      "sha256": "56831400066b24c66bc02e9f5a829341639131eed95178869854661fd77e102d"
+      "size": 37357,
+      "sha256": "e1b67026b73701b28922044606caf5da02d2c5b5935234b12a7700f8d00fc35a"
     },
     {
       "path": "backend/app/dispatch_engine.py",
-      "size": 6540,
-      "sha256": "db5e3d840c81fb58e7a483492902829d47ad97e0616e7b61847080db50fb3865"
+      "size": 6922,
+      "sha256": "f2f73978fb763c49aa629f1f76b1129ea79c421da23f5e19f151d8b8a12ab716"
     },
     {
       "path": "backend/app/dispatch_monitoring.py",
-      "size": 7393,
-      "sha256": "441a23518cab821bf1147e8d783077f29dec70b6f3183fe34c6cbe78ba73ad3c"
+      "size": 8277,
+      "sha256": "f4736dda93f7b8d4853b9284376a1fe83c5c14f83c24245fe406a7f39e8c84fd"
     },
     {
       "path": "backend/app/dispatch_order_api.py",
-      "size": 40704,
-      "sha256": "74595294a10023af64a7fd3a90ab01beb5ce2d4eedfbb32564bbe976daa93ecc"
+      "size": 44834,
+      "sha256": "84268fa5b67cca73d2f90f0e15a8c19033b794d1696b45ad11812c47cbb6c22a"
     },
     {
       "path": "backend/app/dispatch_worker.py",
@@ -2066,13 +330,23 @@
     },
     {
       "path": "backend/app/driver_api.py",
-      "size": 49955,
-      "sha256": "2a48a27cc5fb4d72e9590082c267374f6ca1f415e6f1e8d4c58ac9a45c6deff0"
+      "size": 45991,
+      "sha256": "ea623f01a7d253a7694d0bf2c21eb350700dfe273df7fe60af58c48ea0ab88ec"
+    },
+    {
+      "path": "backend/app/driver_application_api.py",
+      "size": 2878,
+      "sha256": "d53af332ac11b8c91e0554345d037f86603f563ccbd0ffbcf3cbf4d43ffcff09"
+    },
+    {
+      "path": "backend/app/driver_application_service.py",
+      "size": 5030,
+      "sha256": "70127c48db5eeb1e1b8e624b0b33d5bd01b6d8cc67e7a8c2b456595644d26df2"
     },
     {
       "path": "backend/app/driver_order_offer_models.py",
-      "size": 3944,
-      "sha256": "2d5fc68f0d81b754efd8289c20b64a4aeeccd8f9ebd502d43b8ca986694d3d9b"
+      "size": 4132,
+      "sha256": "6034f846d4e6a26d1647118e1a23bb25c5d7a1f22de94e0a1d68124a2eb2f46a"
     },
     {
       "path": "backend/app/driver_profile_photo_api.py",
@@ -2081,8 +355,8 @@
     },
     {
       "path": "backend/app/driver_transfer_api.py",
-      "size": 6595,
-      "sha256": "0487083f6b021b17159cba8ff107287228d0fbef51ab1bf86727a2ffb473d48a"
+      "size": 6621,
+      "sha256": "1f6101fec200c122271637ca27ac216d10f7beeafebec5102befe75530cabe67"
     },
     {
       "path": "backend/app/driver_transfer_models.py",
@@ -2096,13 +370,28 @@
     },
     {
       "path": "backend/app/dynamic_pricing_api.py",
-      "size": 14934,
-      "sha256": "2590fc6527932b71459ebe172865c3bdca780d6a1a8c570a17513a1495c7e9a9"
+      "size": 14976,
+      "sha256": "a000c04b55c9d3c0f7a56a8d13053fa6fae488a149756ef204c06c5df373e57b"
     },
     {
       "path": "backend/app/dynamic_pricing_service.py",
       "size": 11623,
       "sha256": "ccaf1e1e9ab7c80a48cf164d53cddea222f06f1a9b72bc93adef3eb8302c0433"
+    },
+    {
+      "path": "backend/app/finance_admin_api.py",
+      "size": 3312,
+      "sha256": "5db0ed9216fa29c892eafeab990e24d5757ca3879815b2a3afb195fb71b4525b"
+    },
+    {
+      "path": "backend/app/finance_admin_service.py",
+      "size": 7320,
+      "sha256": "4a687deadc4f1bf217443b7e7d622e75df0b8c03f2757491b671fa6af1a81c82"
+    },
+    {
+      "path": "backend/app/integration_policy153.py",
+      "size": 2557,
+      "sha256": "253790bdbf68c195104e4772616080363399e2ff10b86c2af7fa0ca183cc0ba4"
     },
     {
       "path": "backend/app/legal_acceptance_models.py",
@@ -2116,8 +405,8 @@
     },
     {
       "path": "backend/app/legal_account_api.py",
-      "size": 2783,
-      "sha256": "4aed705cdd6d7085309538e52f2e07d1949a4b8039493efa2948e8bb11916bd4"
+      "size": 2781,
+      "sha256": "caaced4726a5b2d1df7ab221717f839372b1391389af123bbe476375cbd4d5fb"
     },
     {
       "path": "backend/app/legal_compliance.py",
@@ -2145,14 +434,39 @@
       "sha256": "e349565db1751bdcfd8bdeb3e8efed99106b2a1fb8220460f30a70c70119c6e3"
     },
     {
+      "path": "backend/app/live_route49.py",
+      "size": 2575,
+      "sha256": "52a21183b521a53399c2bb0c7a6b18ff13faccdfffb48d2cf744db05ee6d8b10"
+    },
+    {
+      "path": "backend/app/login_guard.py",
+      "size": 1329,
+      "sha256": "8fe7f1814bf9b3844563ca5c41d4e8d22d05cab112515ec344021c46ef7d43b8"
+    },
+    {
       "path": "backend/app/main.py",
-      "size": 62805,
-      "sha256": "98b9bbce458376ae134ae15587932f631b3f58623adb378ea9ef76aa24707775"
+      "size": 69612,
+      "sha256": "41e314b614f706e07a6bfa5c0dd49bb9c2268b8447be7c9e9f874dd365e4c5c0"
+    },
+    {
+      "path": "backend/app/mobile_payment_status.py",
+      "size": 719,
+      "sha256": "47c59d5fc69bb2b65cc80eb4703ef46fa2eab554766fc7e5c734f1660823afe9"
+    },
+    {
+      "path": "backend/app/mock_payment_provider.py",
+      "size": 4272,
+      "sha256": "b7a3ddbd6c6ec394ed9b63f7b5ccccdad89239b697397b47dcd1b2d3a5583115"
+    },
+    {
+      "path": "backend/app/mock_payment_workflow.py",
+      "size": 3267,
+      "sha256": "d03a4ce395f930d76db10f5fbbc1eb5df7aa6be527927a17869fd7094c09199c"
     },
     {
       "path": "backend/app/models.py",
-      "size": 49266,
-      "sha256": "ec9cd57e92f51171697a3c5b33b7c1fd405fad50ba5846bfc6d740fc8052840f"
+      "size": 53405,
+      "sha256": "cae45ca7fc07cc261f81bf6f76a564f8c4eb92032f697acd9d8614821bffc266"
     },
     {
       "path": "backend/app/operational_pricing.py",
@@ -2180,9 +494,19 @@
       "sha256": "3bdd5cded8b467c6e978fade2e26dde9d019e90e102ef978ce69abb518c552db"
     },
     {
+      "path": "backend/app/own_api_service.py",
+      "size": 4432,
+      "sha256": "4cbbda8a300cbb5129725bbc18a879501eaa5a3799da7ac2394c26161bbe0ed5"
+    },
+    {
+      "path": "backend/app/own_live_api.py",
+      "size": 4407,
+      "sha256": "e76567d8a266acbc574f56856d7c21a5dea39e474d9f4e115f7d3f43e32400b2"
+    },
+    {
       "path": "backend/app/passenger_auth.py",
-      "size": 16646,
-      "sha256": "6abc1e1bf7cbda57793a00b977035aa2d26a55ad5cca4e9d03f75560a5a73d1f"
+      "size": 16869,
+      "sha256": "0a7f37758b0c1ea0fb5bb792411fbde41f34af98feecf1f5cc0b56da6a0cd4fc"
     },
     {
       "path": "backend/app/passenger_live_location_queries.py",
@@ -2191,8 +515,8 @@
     },
     {
       "path": "backend/app/passenger_location_api.py",
-      "size": 9042,
-      "sha256": "ab00ddab7b7302fe03ae376eaa2c209abdb7e5a0c20fe8fc7d14232e6c7f1abf"
+      "size": 9151,
+      "sha256": "c89f9992d0208eb6adebc176813e5c5f943217fa169c5466fb3b21814faebbf0"
     },
     {
       "path": "backend/app/passenger_location_query.py",
@@ -2201,8 +525,8 @@
     },
     {
       "path": "backend/app/payment_providers.py",
-      "size": 1384,
-      "sha256": "c8a9ce576a3ae69e8f04ca68a0d4fa5b288549f7297bb614c5b5d073cf2485e5"
+      "size": 1472,
+      "sha256": "4c22267827f6d8a0eb2fb2ae78b6347123b9fc746e9180d8cedc7d018fcd56f5"
     },
     {
       "path": "backend/app/phone_utils.py",
@@ -2211,13 +535,18 @@
     },
     {
       "path": "backend/app/platform_admin_auth.py",
-      "size": 3688,
-      "sha256": "23113d55323c96504d3b63869ab55e37cb1213501b210d4208a7084303c30b01"
+      "size": 3243,
+      "sha256": "32f1aa770541dd007fa862728e5826d05890e08ea7d7dc1a60b8bc1142479a1b"
     },
     {
       "path": "backend/app/platform_admin_cities.py",
-      "size": 6454,
-      "sha256": "0bfd25b24ab6758fe9fb0f09cfe163e1c67959c66a89c0c6c086683cd4139847"
+      "size": 6672,
+      "sha256": "89301cbea1f5d6c1cc4a8a589eca2dac625ecf0d3400af03cd00404ad2c1ca98"
+    },
+    {
+      "path": "backend/app/platform_admin_integrations.py",
+      "size": 1512,
+      "sha256": "196d1db88e906dbfc09fc00d8db1a7c14d098c631879d49d8b073b215d467b69"
     },
     {
       "path": "backend/app/platform_admin_orders.py",
@@ -2226,8 +555,8 @@
     },
     {
       "path": "backend/app/platform_admin_router.py",
-      "size": 576,
-      "sha256": "2ba843863a7c1338d269cdff67387700b821ceb95518ba66b73be0874d503d34"
+      "size": 851,
+      "sha256": "74e253232d3e2dcd55eb6c0df5163ca1630e55bd2bdacd14f77e6e2f2fff773e"
     },
     {
       "path": "backend/app/price_breakdown.py",
@@ -2238,6 +567,11 @@
       "path": "backend/app/pricing.py",
       "size": 4250,
       "sha256": "162ed52ffd4ecb20bf72a4dd2e0340e96d96fc75ac5236d8797649e4a4ae5c35"
+    },
+    {
+      "path": "backend/app/prune_access_sessions.py",
+      "size": 712,
+      "sha256": "a13c99f57be68dadd7a8fc9f4f84485fe5923dd43b2725fcde9b9d1f9bf46a3b"
     },
     {
       "path": "backend/app/route_pricing.py",
@@ -2256,18 +590,38 @@
     },
     {
       "path": "backend/app/schemas.py",
-      "size": 13753,
-      "sha256": "30396c4a099032195d2d0bb44e531ca4034d6f02729a7f2c9199c67561daf95b"
+      "size": 14086,
+      "sha256": "3f34a7d000acdc70af2613d51ecd61c4673d281c45683cb4da02b301b9ac5c8d"
     },
     {
       "path": "backend/app/security.py",
-      "size": 4475,
-      "sha256": "d8a6c3d9b976e61351b6653184779863faed2baf217b1812defcfbef39015f6e"
+      "size": 6641,
+      "sha256": "1270de0eed3865876d01919e265d9f30cb82edc0f41844af4af04f42ad1d39f1"
     },
     {
       "path": "backend/app/seed_pilot.py",
-      "size": 2512,
-      "sha256": "d77f738e826295cd090e98a20c6e5b89bdc1efa03c9e13a459fb529d1fd0583d"
+      "size": 2606,
+      "sha256": "3ec0fc1632ef975f997fa0536f7c9bc7491e888b8633357d66f35e64041aee99"
+    },
+    {
+      "path": "backend/app/session_api.py",
+      "size": 2283,
+      "sha256": "a2008378c7973de76e5cb1e722ac4c700abc6d160fdfe86746a5fc14ddb5a81a"
+    },
+    {
+      "path": "backend/app/tariff_defaults.py",
+      "size": 1325,
+      "sha256": "a9fe04888b95fb3f7bebdfd5bd38fc91e03cc74916780e18eece1f474ed30656"
+    },
+    {
+      "path": "backend/app/tariff_permissions.py",
+      "size": 3644,
+      "sha256": "08fffd4ef8b76cefa4565a879920f14d407505408aa9cf9e1e270cdad0ea77b6"
+    },
+    {
+      "path": "backend/app/tariff_permissions_api.py",
+      "size": 2215,
+      "sha256": "d080e9a64d136d95dd980b786ae7c825a2c29c5cc71fd3096470da1b87b722b8"
     },
     {
       "path": "backend/app/trip_feedback.py",
@@ -2275,14 +629,54 @@
       "sha256": "21514c5995d52e5f5d11579acc28ea0e93cea0df47149e4512f3a134c6807108"
     },
     {
+      "path": "backend/app/trip_finance54.py",
+      "size": 1576,
+      "sha256": "56ee5ae56ac5f010f1b0afa923c6a8dc0f6f634e02851e07ea5acd56c3072965"
+    },
+    {
+      "path": "backend/app/trip_wait53.py",
+      "size": 610,
+      "sha256": "517fafe97b0e95e7fe0e295f1f0d23643cc6c04d7f0eed1bd5cec55e2299a503"
+    },
+    {
+      "path": "backend/app/vehicle_catalog.json",
+      "size": 111644,
+      "sha256": "1a397fd977487c2ce33d557ef1bb25593a1134084e0bee371158a8490f2af9e2"
+    },
+    {
+      "path": "backend/app/vehicle_catalog.py",
+      "size": 5839,
+      "sha256": "bd01d71d7d72c5193eafa61abaad897d7bcdf9970abef9ffa2a7070b78929b02"
+    },
+    {
+      "path": "backend/app/vehicle_catalog_api.py",
+      "size": 7965,
+      "sha256": "854c8326287ee168b8954de6d215490fdd644fccf8f3c4cdcd26b085845b3d25"
+    },
+    {
+      "path": "backend/app/vehicle_catalog_russia.json",
+      "size": 590356,
+      "sha256": "c0190358bd1c47241d00b1bd3b7c80dcedc3109ea85783dbf29a13457bd2a6f6"
+    },
+    {
+      "path": "backend/app/vehicle_reference.py",
+      "size": 6543,
+      "sha256": "bf7484ae192d1e4a4c77fab7e607b4fdd3f9146d7478a2131702df3f1c7c55a1"
+    },
+    {
+      "path": "backend/app/wallet_reconcile.py",
+      "size": 11689,
+      "sha256": "793ad9a0bf3d6a67be766b66cc7a75e03970f4fce33cc6fb604ad9fa56e758a7"
+    },
+    {
       "path": "backend/app/wallet_service.py",
-      "size": 6683,
-      "sha256": "1fda428bc74ad239078b6d12a3726036b91a9dc3baf9bb9595bc55ee8163fd6f"
+      "size": 17015,
+      "sha256": "c14a6f1409da2ddfaffc3b2109090cc5e0722caeb01bdc1e6b5254a2418e1b6b"
     },
     {
       "path": "backend/migrations/env.py",
-      "size": 2647,
-      "sha256": "47ad70f85e5498acecfd840412835a12f0909bbbf243c70b3b2a9192ab130166"
+      "size": 2787,
+      "sha256": "5f66bd7b16ba4b097a6fda2e481a13a1391c082f6d0db9e0dcf364cdd63fd460"
     },
     {
       "path": "backend/migrations/script.py.mako",
@@ -2455,24 +849,74 @@
       "sha256": "d087968dd36c5fc1b79da74f771f14a6f0a83128a4828222164873139c012927"
     },
     {
+      "path": "backend/migrations/versions/0030_wallet_reserve.py",
+      "size": 1181,
+      "sha256": "5e75a57023edc327639f8678c08f1d85d5eada3e1d73a920d9e463c4456940aa"
+    },
+    {
+      "path": "backend/migrations/versions/0030_wallet_reserve_safety.py",
+      "size": 802,
+      "sha256": "7b205d62f637006832020c3917fa6614c303831f0dcf55a8e0e9fadc70a59f64"
+    },
+    {
+      "path": "backend/migrations/versions/0031_driver_join.py",
+      "size": 1598,
+      "sha256": "8de138205f51d323a107e260d512baa7a22c1aa96078c4e6db860cee7f933b50"
+    },
+    {
+      "path": "backend/migrations/versions/0032_merge_wallet_own_api.py",
+      "size": 372,
+      "sha256": "b5140aa3d6be7ce70452aeb57f089de74766318077701e9e9ec74073eff5e047"
+    },
+    {
+      "path": "backend/migrations/versions/0033_access_sessions.py",
+      "size": 894,
+      "sha256": "61524a5b435ad7a686bb619a8cd1ca6358ff0b72745fc6330f3bb34d3bf88d39"
+    },
+    {
+      "path": "backend/migrations/versions/0034_dispatch_invariants.py",
+      "size": 1356,
+      "sha256": "01e2053297e8ba887311cca26764313d1b775a3a3f14909c4efd23384170dc9e"
+    },
+    {
+      "path": "backend/migrations/versions/0035_vehicle_catalog.py",
+      "size": 1656,
+      "sha256": "b82e9241bfdb94ce116cd6a2be773208169fe87fe0936417fb48044865383355"
+    },
+    {
+      "path": "backend/migrations/versions/0036_vehicle_catalog_region.py",
+      "size": 640,
+      "sha256": "0b14bced68142fa603191a7d83dea26a123e4e162d4186eed528c855830a69dc"
+    },
+    {
+      "path": "backend/migrations/versions/0037_tariff_permissions.py",
+      "size": 2473,
+      "sha256": "9ee4f76a2aef9d0b946ab93b8fdbffb1c3d2c35fc223840d6ec1ce67c945248c"
+    },
+    {
+      "path": "backend/migrations/versions/0038_live_route.py",
+      "size": 726,
+      "sha256": "38e2a828734326838283d2fdf46aa49a43645bf7378ab64cafefe78e820ee56c"
+    },
+    {
+      "path": "backend/migrations/versions/0039_route_eta.py",
+      "size": 484,
+      "sha256": "92feb0cd65fce29b66570457a3be897419db500b1a57c250296497ac40beddeb"
+    },
+    {
+      "path": "backend/migrations/versions/0040_wait_settlement.py",
+      "size": 3932,
+      "sha256": "a593578a621401fe83949acaa441bd9a8e7bace6911eecea48a61ebf368b87a6"
+    },
+    {
       "path": "backend/requirements.txt",
       "size": 258,
       "sha256": "afc99c1764baf0c2965889c3e4a7c2cb8c2875b35995bc2daa0325f53349ed7f"
     },
     {
-      "path": "backend/scripts/init_wallet_demo_db.py",
-      "size": 776,
-      "sha256": "a9c5a75eb9f4fe2fc2e1b4e61b17769664d3cfb6f9d16ae4c8e87c011c54d9df"
-    },
-    {
-      "path": "backend/scripts/wallet_demo.py",
-      "size": 2424,
-      "sha256": "b7ef1c448564502ded546dd5ba9e28a31154247036b94aa56f4dea000768fe49"
-    },
-    {
       "path": "backend/tests/test_admin_portal_contract.py",
-      "size": 2778,
-      "sha256": "c9cd987117ea69e2a30e074db29ff4e32c9bde06712ef1bd9b5c3900d345a884"
+      "size": 3080,
+      "sha256": "eb12bdbd187155df6127c1515628fdbb6f29637257acc3b0fc629d2c4e36debc"
     },
     {
       "path": "backend/tests/test_admin_summary_66.py",
@@ -2481,8 +925,18 @@
     },
     {
       "path": "backend/tests/test_automatic_dispatch.py",
-      "size": 12956,
-      "sha256": "c36df2a9d3062227d9beba74c8fcdc9f56cf0acd1072ea93e34ac838f0fcbcd6"
+      "size": 14134,
+      "sha256": "3eb3f05c8afc1879f6908065271246e6817151ffb127af623b0960825e7b1695"
+    },
+    {
+      "path": "backend/tests/test_dispatch_fix110.py",
+      "size": 8167,
+      "sha256": "6c658ac4bae4a19b4c7af9e35e87313b98cc99ba78c933d12f214a0cd628547d"
+    },
+    {
+      "path": "backend/tests/test_dispatch_fix151.py",
+      "size": 5162,
+      "sha256": "5da6a66a11acf2597cd66f40144e71e6f794d23c2cb13aea6bd0950dfb927903"
     },
     {
       "path": "backend/tests/test_dispatch_heartbeat_schema_67.py",
@@ -2495,9 +949,14 @@
       "sha256": "7ed9ec9f36e6ef333083d574a75224e58bc91cdfbf109cf2670a00821f58e87a"
     },
     {
+      "path": "backend/tests/test_dispatch_postgres_fix110.py",
+      "size": 4337,
+      "sha256": "a798312f6adb08f6da99854b196cab9f497cdc81d48b25ae3a6975c25c28ea23"
+    },
+    {
       "path": "backend/tests/test_dispatch_retries_52.py",
-      "size": 2624,
-      "sha256": "833516ec07fb014e11c572fb3da62d68b9cffdd0a352b1ec3fd082b39d2c7a1e"
+      "size": 2633,
+      "sha256": "a479388b3b1430b61f61713a07e9b4901e357a255e33ade0b6798aa075ca4cc9"
     },
     {
       "path": "backend/tests/test_driver_order_contract_65.py",
@@ -2511,8 +970,23 @@
     },
     {
       "path": "backend/tests/test_driver_status_retry_contract.py",
-      "size": 4312,
-      "sha256": "0412b4e4a1035878117aaad67343655d149008b65c713300e684b6dd04146f31"
+      "size": 4870,
+      "sha256": "8680fb3d70a1a70519b30abbc1ce3c1a97d5f3ac0b7c40accce71f7098adf84c"
+    },
+    {
+      "path": "backend/tests/test_finance_admin_fix107.py",
+      "size": 3924,
+      "sha256": "3db6c723eeb306d9b2448a2103b6ab7716ce168357e125990991f5de1e9b728e"
+    },
+    {
+      "path": "backend/tests/test_integration_http153.py",
+      "size": 4057,
+      "sha256": "d513aad272d78740ccaddc2c93b0e8a5c30e1266d9fc88cad696d2cf5be56b0b"
+    },
+    {
+      "path": "backend/tests/test_integration_policy153.py",
+      "size": 2534,
+      "sha256": "ef5587c1aa30bf09a7358ba57029aedc225a1e775a58e1362cc0207fda017701"
     },
     {
       "path": "backend/tests/test_legal_acceptance_service.py",
@@ -2536,13 +1010,23 @@
     },
     {
       "path": "backend/tests/test_mobile_integration_contract.py",
-      "size": 8710,
-      "sha256": "adf940c0a37c43dd3f5c1afff063094195a1a12faee6e19604b3b587f088ed6e"
+      "size": 9221,
+      "sha256": "582ada8b7254c6b16fe20fcf4e032c30380c9838d83fcc0bc7f6d68797150172"
+    },
+    {
+      "path": "backend/tests/test_mobile_sync_fix108.py",
+      "size": 1407,
+      "sha256": "55128e8752198954fa77261724b832682e154f05fdbe8296286b44dfea3ec789"
+    },
+    {
+      "path": "backend/tests/test_mock_payment_fix105.py",
+      "size": 6085,
+      "sha256": "41654cdf8f39a1a6de727b2dbb3e43d18165af815999b9ac8fac000b998b8494"
     },
     {
       "path": "backend/tests/test_order_diagnostics_69.py",
-      "size": 4429,
-      "sha256": "e1694b90e4ce3530a3dd27baddecc99a1fda60a0a58a3aa8e62f8a08049a5ce9"
+      "size": 4475,
+      "sha256": "43f671d4b38b714df1c104241d68cefcbece134dc4d8fc0f9d7e64ad880ce03f"
     },
     {
       "path": "backend/tests/test_order_fare_breakdown_migration.py",
@@ -2560,6 +1044,11 @@
       "sha256": "938864e843d2398eaa5e819c83040a24fc8cbac68e754bdbe2da496de464afcf"
     },
     {
+      "path": "backend/tests/test_order_lifecycle149.py",
+      "size": 9693,
+      "sha256": "539ce407a97e961d6a41914d8c4e7ab1869809661b450b82a89e5f32064e27d0"
+    },
+    {
       "path": "backend/tests/test_order_response.py",
       "size": 2950,
       "sha256": "152055e69b48f60e2b7ddb905036b832260f112df147348c480b8667efcdd78a"
@@ -2570,9 +1059,14 @@
       "sha256": "9d94cf19019e45625173e83129fdcdfee899cd4c38224e03b595d6bfd7381543"
     },
     {
+      "path": "backend/tests/test_own_api_fix104.py",
+      "size": 8026,
+      "sha256": "5e7531c3d52aea465a9d276f062ac3547da4fbcc21f1944c379080d459785798"
+    },
+    {
       "path": "backend/tests/test_passenger_live_location_contract.py",
-      "size": 4409,
-      "sha256": "d2f97f12b25274e626b8b2a5a5857cbba10f23d817766f7b0f70ff632274454a"
+      "size": 5022,
+      "sha256": "214dc45119db8275d8820428a55953d0f7fdaa6f668f56c3865aa2ef7b0d1095"
     },
     {
       "path": "backend/tests/test_passenger_location_sql.py",
@@ -2581,8 +1075,8 @@
     },
     {
       "path": "backend/tests/test_passenger_order_cancel.py",
-      "size": 5586,
-      "sha256": "5bb1156646a9cd48d70286815d7f8d3144f06e3ed37cf8b65d8c79bb1a93df93"
+      "size": 6022,
+      "sha256": "f851c2d20f66d447156b9137e6479bea84eb01b8ec10fcf02198ca3c5dc05d13"
     },
     {
       "path": "backend/tests/test_position_ttl_70.py",
@@ -2598,6 +1092,11 @@
       "path": "backend/tests/test_pricing.py",
       "size": 5841,
       "sha256": "3c1e5fef5cf538d8b15017cd0a0c36891f2265f60d9dafa41ea4b25c27573fe2"
+    },
+    {
+      "path": "backend/tests/test_release_modes_fix107.py",
+      "size": 1352,
+      "sha256": "3bb0201f9605aec7b747384442875f6d657e05814b99c71a0bd1d5a9394b2a54"
     },
     {
       "path": "backend/tests/test_remove_anonymous_order_migration.py",
@@ -2620,6 +1119,16 @@
       "sha256": "48af37bae60d0430df4cb8106b20c8ab259efc7336e0432f1b9e5569fc1f5ef9"
     },
     {
+      "path": "backend/tests/test_security_fix109.py",
+      "size": 4835,
+      "sha256": "87874f992faba26300c37c47a71c9162c4938f28531c311e4ad3be648f2dc577"
+    },
+    {
+      "path": "backend/tests/test_security_http_fix109.py",
+      "size": 3368,
+      "sha256": "deed348afc6fb602feb1be9d3f13eb0e153c3cbe9759fbd88b3817c6acedcb9f"
+    },
+    {
       "path": "backend/tests/test_support_receipts_64.py",
       "size": 4873,
       "sha256": "4a484cf1544f94eb19308d8ddb689ae9ce68b79a99c1471f55125aba43ef22de"
@@ -2630,9 +1139,49 @@
       "sha256": "d3ec3f8d05673d8afe5d88e8298007d48c94f4d8872df7493f4ba23583308829"
     },
     {
+      "path": "backend/tests/test_tariff_permissions_fix114.py",
+      "size": 6922,
+      "sha256": "f01d0a86899c83d3eb9e696249e67e753fe3a7b44654bdc8280062c5e2b57429"
+    },
+    {
+      "path": "backend/tests/test_trip_wait53.py",
+      "size": 525,
+      "sha256": "0e47a446ce238803b360a7f22b913fcdcb73f2c0cd32c91e03d800a612a19fb9"
+    },
+    {
+      "path": "backend/tests/test_vehicle_catalog_fix111.py",
+      "size": 6847,
+      "sha256": "194ccfbc8b59b10adf373b83a270d5fc728fa0ccc91440561635284a19d95aa3"
+    },
+    {
+      "path": "backend/tests/test_wait_settlement58.py",
+      "size": 969,
+      "sha256": "4e93257702a18072389d77184ee21e2bcb33e232f673f10785a552e5bdba0822"
+    },
+    {
+      "path": "backend/tests/test_wallet_audit_fix152.py",
+      "size": 7124,
+      "sha256": "3e97137fe7da2031f5dc930da9b9b85576781907567569abf0c8e81784519618"
+    },
+    {
+      "path": "backend/tests/test_wallet_fix103.py",
+      "size": 10880,
+      "sha256": "dc541e531ee2cff0223e5a97951b09a9c5e11a8cf1b9aee8b621c02b01c501f1"
+    },
+    {
       "path": "backend/tests/test_wallet_foundation_0343.py",
-      "size": 9700,
-      "sha256": "a51abc1778772eaf130dbd3521e2a673fc6b4541293ecd407dd06a32b3867782"
+      "size": 7604,
+      "sha256": "abe9048949482daf8a7d0762e2fdf392fd1d0f09da2bc4bd996760d9607dcb0e"
+    },
+    {
+      "path": "backend/tests/test_wallet_migration_fix103.py",
+      "size": 1782,
+      "sha256": "5f410a62adb5663d71f7122865bbeec9b0f4eb4ff8f1106442cbc58dccd5a879"
+    },
+    {
+      "path": "backend/tests/test_wallet_postgres_fix104.py",
+      "size": 5302,
+      "sha256": "f5c58dad4a371a2f0f43a6accde8b24528c9bbea818da137a02447c028405a8c"
     },
     {
       "path": "database/schema.sql",
@@ -2643,26 +1192,6 @@
       "path": "database/tariffs.json",
       "size": 3438,
       "sha256": "586fc34340a1f4238c3f7d0eb29c70a73c4ce9799e8f57c0ff2d57e6fd051d22"
-    },
-    {
-      "path": "design/VEXA_DESIGN_GUIDE_RU.md",
-      "size": 3439,
-      "sha256": "e1505f953999929c1c5a47947431d210518a877df353497e8ee2f905399a2ff1"
-    },
-    {
-      "path": "design/markers/vexa_pedestrian94.svg",
-      "size": 3574,
-      "sha256": "b5c78944d28d17d8d2751d3baec6dc98b677a9c6aa0ba710c22290781dd64c85"
-    },
-    {
-      "path": "design/palette.json",
-      "size": 711,
-      "sha256": "dd99c756b6b4ecd133cf74b6bc625df23c4e89187176eaf9a4d33356d4beff0e"
-    },
-    {
-      "path": "design/tokens.json",
-      "size": 1720,
-      "sha256": "2dd2887c8db6dab04f9e4e89bcc58cbdf1ce84c2650e9c32d438d0282a7c189e"
     },
     {
       "path": "dispatcher/.dockerignore",
@@ -2705,9 +1234,24 @@
       "sha256": "423685bb0b209081eda2ee9734b8186f503572fd2f642c3cb3d54fa20ed578e7"
     },
     {
+      "path": "dispatcher/src/automation/Automation.tsx",
+      "size": 11218,
+      "sha256": "69afe5d453cd44776e89261716c73d4664200a735c4ab12402fdf359c44a3d98"
+    },
+    {
+      "path": "dispatcher/src/automation/automation.css",
+      "size": 7473,
+      "sha256": "23d5795bf9e0443c623bf81df3c0052e0fad7d57758e608a128bfcbcb5b04ea2"
+    },
+    {
+      "path": "dispatcher/src/automation/contract.ts",
+      "size": 3613,
+      "sha256": "a47b715b801bb533def6ab8c57472cbf145779ba4ff6581ea572ac2e5dcbf062"
+    },
+    {
       "path": "dispatcher/src/brand.css",
-      "size": 612,
-      "sha256": "c0c9fe1d443fc5e2006a4954754367ab0263e034a16d73426a42a872ec499d58"
+      "size": 809,
+      "sha256": "9fc8cfc954a95af4c0288c8cf5ba00368b775d6611d43917c945f183db36f091"
     },
     {
       "path": "dispatcher/src/components/DriverFinancePanel.tsx",
@@ -2726,8 +1270,8 @@
     },
     {
       "path": "dispatcher/src/components/OperationsCard.tsx",
-      "size": 7124,
-      "sha256": "a356c37976f1552c1b9ed9623e42d29276a024e88f45d96020f29474d4c78ea9"
+      "size": 7546,
+      "sha256": "b60f35dc3acadfcdcebf9d149cf218f1c10bc8b676d5c9b5c97be470688ba3a6"
     },
     {
       "path": "dispatcher/src/components/OrderDiagnostics.tsx",
@@ -2735,19 +1279,24 @@
       "sha256": "03475210012efabc31212cfb8dc3c30c39a921e80883b7deccfe8a89739230c9"
     },
     {
+      "path": "dispatcher/src/components/Pricing.tsx",
+      "size": 6338,
+      "sha256": "770abc256c4a78e696290a6249c1fcfa63af69ecef2fe4888ca0d1fa8a0216ac"
+    },
+    {
       "path": "dispatcher/src/components/VexaMap.tsx",
-      "size": 5018,
-      "sha256": "373f33a9a40016d6bc293c7fa40d37390386dbd6d29e6514ff89d4755e7281de"
+      "size": 5893,
+      "sha256": "fd0a33c312a71b3ee55075f3a96c16f5551b48d0fa5dd2df12b5e2f1556434ef"
     },
     {
       "path": "dispatcher/src/main.tsx",
-      "size": 59299,
-      "sha256": "b7405cba589c44153eb598924079a4031235e7c79c68675f5f059ddf2e8121fb"
+      "size": 68616,
+      "sha256": "01ae6beda2f32bc52a0c2c6dbde0aa6e5ff04c30a89feb1206039ace2a1db0b6"
     },
     {
       "path": "dispatcher/src/style.css",
-      "size": 10064,
-      "sha256": "19d61c5ba077a6c1a7b14416689dd6670fbed75fd035fc90f86075b484632e33"
+      "size": 14817,
+      "sha256": "1ca6c4ef727666fd83d9ea737d1d3969cc936e981f0b7188f2798f29c4b025cc"
     },
     {
       "path": "dispatcher/src/useListRefresh.ts",
@@ -2758,6 +1307,11 @@
       "path": "dispatcher/src/vite-env.d.ts",
       "size": 38,
       "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "dispatcher/tests/ecosystem-sync148.cjs",
+      "size": 2594,
+      "sha256": "4f18ff1aa43ccc9b49a4d9e1c9273743cc8dff460b01a0e83c091e3ddeab9104"
     },
     {
       "path": "dispatcher/tests/session-races.cjs",
@@ -2840,6 +1394,11 @@
       "sha256": "915b4101f9ace88fdb0ff54f92ca26688d193ed895fe54d91f462dd6543669c3"
     },
     {
+      "path": "docs/FIX99_DISPATCHER_RU.md",
+      "size": 1545,
+      "sha256": "f7c7cc14ee2069e8c0a15511ce479b2dae45c77767b1b5fab2c5fe9983bc4371"
+    },
+    {
       "path": "docs/INSTALLATION.md",
       "size": 1739,
       "sha256": "65f084371bcc10a88b81fb682751c5885e7b21e1900155b6d2c27c3c3450cc3f"
@@ -2853,6 +1412,11 @@
       "path": "docs/STATUS.md",
       "size": 2689,
       "sha256": "5baaced05d077fa713659212c6a19c3253908eb1ec97a0697894cf33d7a496f6"
+    },
+    {
+      "path": "docs/V4_FIX187_RU.md",
+      "size": 732,
+      "sha256": "447244642e1dfa842c0001e07ae07959cc67ab3b87aad7b1f34a1bb9d1d23c01"
     },
     {
       "path": "docs/VEXA_0.3.38_RELEASE.md",
@@ -2895,19 +1459,24 @@
       "sha256": "e1466793b5bb67279623917dfd2cf59014e8cc53e54d5512b847aa9522513a70"
     },
     {
+      "path": "docs/partner_eta146.openapi.json",
+      "size": 8089,
+      "sha256": "b09cffc5f8ff8453da34c11e73e2b44166c9230243b99d5ede989641a99bfd74"
+    },
+    {
       "path": "infrastructure/Caddyfile.production",
       "size": 1029,
       "sha256": "1a7647bdc8e27db4e2e6374e6b064e2f1cb4098e02bb1f48eb5a761c719d1082"
     },
     {
       "path": "infrastructure/compose.production.yml",
-      "size": 6482,
-      "sha256": "cd49b5abaf91a46613c866e29152bf0b7dd7672efadf77c36e72339163f1a8d9"
+      "size": 6612,
+      "sha256": "0584c86f9107a2c3c258de6b25983f68d14f0406c228b7c2d7fbde6c9ba8c196"
     },
     {
       "path": "infrastructure/docker-compose.yml",
-      "size": 3878,
-      "sha256": "2420cddc754c8e80caa487cb5b4b9018d7457f8784986c408c9196ceeb93dac2"
+      "size": 4002,
+      "sha256": "da80f71b754755988328a6efb78b305675e808e70d9e8252173af6fb9b966c70"
     },
     {
       "path": "infrastructure/nginx-vexa.conf.example",
@@ -2961,8 +1530,8 @@
     },
     {
       "path": "platform-admin/src/App.tsx",
-      "size": 13935,
-      "sha256": "4282551777a6d4618b026ce354d2033ff91b5c6d76601de1826223f2248865be"
+      "size": 17030,
+      "sha256": "0670d79b766139c965afb974e267d1f510ea584ed53de80b833e38a5ae8de118"
     },
     {
       "path": "platform-admin/src/Cities.tsx",
@@ -2970,9 +1539,19 @@
       "sha256": "5ce904e05cf9f8880d3ea21344c2a63d5f22cd2a634690dbb2dc8d3fa925222c"
     },
     {
+      "path": "platform-admin/src/Finance.tsx",
+      "size": 12837,
+      "sha256": "9e7b6eb11716f12f2cc40a6599c094cd8f1ad90b1077f6f6c6d3d99c6dc85d1e"
+    },
+    {
+      "path": "platform-admin/src/Integrations.tsx",
+      "size": 3039,
+      "sha256": "0ad106f89579490f2a75feb74f53c13b8ede02c7c554e333848978e79dba9622"
+    },
+    {
       "path": "platform-admin/src/OperationsCard.tsx",
-      "size": 7124,
-      "sha256": "a356c37976f1552c1b9ed9623e42d29276a024e88f45d96020f29474d4c78ea9"
+      "size": 7128,
+      "sha256": "924d389c2cc11c4fd50b3ee454332b434bc11e79efd2405ecc86b02c5b067b72"
     },
     {
       "path": "platform-admin/src/OrderDiagnostics.tsx",
@@ -2981,18 +1560,43 @@
     },
     {
       "path": "platform-admin/src/Orders.tsx",
-      "size": 14937,
-      "sha256": "5e5c1a05799ff1d626d658ad6494bd50e8531a8690758b703ec49be007a3a28b"
+      "size": 14996,
+      "sha256": "d39c83afd87cd4fed3e2ddeea1d49ed063d51d3773b4b44df42bca03165fc285"
     },
     {
       "path": "platform-admin/src/Organizations.tsx",
-      "size": 24777,
-      "sha256": "c4c62b9b091370b483c58a4f10a15f74cd2a5fdf63317002c528f57276f509aa"
+      "size": 27131,
+      "sha256": "819c1619152e7fdf900a3fc50df2e580f334f2bd42c39d9fc7aa7c04df7f1fd2"
+    },
+    {
+      "path": "platform-admin/src/Permissions.tsx",
+      "size": 5369,
+      "sha256": "e07f18f8100da3ac2c9a601795abd715e06ec947609262f95bc45d6bdc3aa69c"
+    },
+    {
+      "path": "platform-admin/src/Pricing.tsx",
+      "size": 6338,
+      "sha256": "770abc256c4a78e696290a6249c1fcfa63af69ecef2fe4888ca0d1fa8a0216ac"
+    },
+    {
+      "path": "platform-admin/src/Vehicles.tsx",
+      "size": 9373,
+      "sha256": "2ef1495f0efe49af580639df4e9d2cf381a0674d50c2df48a4377ef3bfee492a"
     },
     {
       "path": "platform-admin/src/components/LegalDocumentsPanel.tsx",
       "size": 6071,
       "sha256": "9b92b2ec58ae3b6e0c4690ac94ecff9800d35d9095aa9b0f190fa351a4b7e4af"
+    },
+    {
+      "path": "platform-admin/src/finance.css",
+      "size": 1326,
+      "sha256": "24d4266d76786575296b007f06d24dfa82610f670a88e9ab64049f6f4385b1bd"
+    },
+    {
+      "path": "platform-admin/src/integrationInventory.ts",
+      "size": 1848,
+      "sha256": "60372ed75864c0f7fcef9114d52cf15ba29766344b756bb6ba8c810b5c86b19b"
     },
     {
       "path": "platform-admin/src/main.tsx",
@@ -3006,8 +1610,8 @@
     },
     {
       "path": "platform-admin/src/styles.css",
-      "size": 23666,
-      "sha256": "6e9e24fc5250436ab70d9b252fab25bcb6e126374f4f0e06d9c3bef6c6904951"
+      "size": 24244,
+      "sha256": "6fe13e3bccf727b9351c98f385eda6a923305351a1d5bd9eecfd5eab13ebf60f"
     },
     {
       "path": "platform-admin/src/useListRefresh.ts",
@@ -3016,8 +1620,13 @@
     },
     {
       "path": "platform-admin/src/vexa-brand.css",
-      "size": 612,
-      "sha256": "c0c9fe1d443fc5e2006a4954754367ab0263e034a16d73426a42a872ec499d58"
+      "size": 809,
+      "sha256": "9fc8cfc954a95af4c0288c8cf5ba00368b775d6611d43917c945f183db36f091"
+    },
+    {
+      "path": "platform-admin/tests/integration-inventory153.cjs",
+      "size": 1984,
+      "sha256": "3702649aae973cfb93481aa950239746f6f1f467c504df38158c7b3461e80b46"
     },
     {
       "path": "platform-admin/tsconfig.json",
@@ -3035,534 +1644,19 @@
       "sha256": "5c85ecfee7b63f93bcaf1e2faa0045341239312991ea5839f2f3b05102648a13"
     },
     {
-      "path": "quality-tests/Camera92Smoke.kt",
-      "size": 2877,
-      "sha256": "33e463ef105bce6ad3b1f2665d74f07cdc5d1e3347564fb4d5d336ac4b0fa097"
+      "path": "tools/acceptance_guard157.py",
+      "size": 5499,
+      "sha256": "58507fffc32587ffb685ca64aa496b04d6004aa83f26f743e208dff63b76b557"
     },
     {
-      "path": "quality-tests/Compass88Smoke.kt",
-      "size": 1653,
-      "sha256": "2af20066088defbb5c80e1333b7770ec594af668d5c1c5cb497acef11c549525"
-    },
-    {
-      "path": "quality-tests/CurrentStreet73Smoke.kt",
-      "size": 2167,
-      "sha256": "b099c02b3b8170ce91674994c0b94b551b01f17bd808583f5fc2ecd0e3d17adf"
-    },
-    {
-      "path": "quality-tests/Offer95Smoke.kt",
-      "size": 921,
-      "sha256": "1f261ba2d0ea50b1e50214b15d8c79d45e7836dfbc7d76d7dd39908a4191a9c1"
-    },
-    {
-      "path": "quality-tests/Panel91Smoke.kt",
-      "size": 727,
-      "sha256": "c634fa5dc8997f9c5c9840f183770f59a96cd3faad7a24b4f0ee9e463c319861"
-    },
-    {
-      "path": "quality-tests/PassengerRoute93Smoke.kt",
-      "size": 5315,
-      "sha256": "04e43cac5e04792a0533639b1fb86a3282c5444539b94a7d4f092d669b54a896"
-    },
-    {
-      "path": "quality-tests/ReconciliationSmoke.kt",
-      "size": 1971,
-      "sha256": "fa2b772dd3630dee0ead42182ab04acc07fa7d48badd4faba7a5e6fbb9d6293d"
-    },
-    {
-      "path": "quality-tests/Route90Smoke.kt",
-      "size": 1669,
-      "sha256": "c3fe808b5aabc80ee34fa8abb49ccfe6778513c1d157df87d7896768e6e62e29"
-    },
-    {
-      "path": "quality-tests/Smoke76.kt",
-      "size": 2641,
-      "sha256": "7ccbfed349eefc9f10a2c19c5a93abb873f6dfc3f01f39a880fe56cfaa605145"
-    },
-    {
-      "path": "quality-tests/Smoke87.kt",
-      "size": 1283,
-      "sha256": "447daf57f57f2b49a8015426c5bb38793d8aa60ecc5fe219e28ca4ca37417e00"
-    },
-    {
-      "path": "quality-tests/backend-existing-failures.txt",
-      "size": 765,
-      "sha256": "77803061bbaa6d65b3be75b323705c261c296164fd159d409ff5c799c4fbebc3"
-    },
-    {
-      "path": "quality-tests/builder-auto-test.txt",
-      "size": 151,
-      "sha256": "d07363787aa44140b68a61566e234b88620d5c9d32017cec445aaa6134041e1b"
-    },
-    {
-      "path": "quality-tests/builder-fusion-test.txt",
-      "size": 157,
-      "sha256": "23b2b1d5b330d686297e09ee45cd9c0a7157a75aea8af9e04dad9d414f804572"
-    },
-    {
-      "path": "quality-tests/compass88-jvm-results.txt",
-      "size": 393,
-      "sha256": "fd2ef34f84a3f329307e1f072608385a31ee4e2f35c88318a71b5b01070639c9"
-    },
-    {
-      "path": "quality-tests/compass88-syntax.txt",
-      "size": 24,
-      "sha256": "d981756b9b3b58a8a258a3093c8957a711e19f57a2ed882214f91d8527a50eae"
-    },
-    {
-      "path": "quality-tests/dispatcher-session-tests.txt",
-      "size": 62,
-      "sha256": "73819b88390ade468e8fb02171886287cd2c1de8c1bcd556d4b4dc90daf25f2d"
-    },
-    {
-      "path": "quality-tests/fix87-jvm-results.txt",
-      "size": 360,
-      "sha256": "1adb85c6c7f5b13d987ff9f870b5a6a0546eedbc55fb239f97dbedb977b7b40a"
-    },
-    {
-      "path": "quality-tests/fix87-regression-smoke76.txt",
-      "size": 512,
-      "sha256": "973aeb596708ea896628be7089dc3e2cb4fd56fb80c8c406573fdf7bbeb2ba81"
-    },
-    {
-      "path": "quality-tests/fix88-changes.tsv",
-      "size": 5775,
-      "sha256": "417e391a0926fb6d728b43058c244723bfbcccf14f031d05d1353a66da7efc82"
-    },
-    {
-      "path": "quality-tests/fix88-kotlin-syntax.txt",
-      "size": 26,
-      "sha256": "5b218286bdf198f87a488d869e4f65e041102df07aafdf2c941311536109e8bd"
-    },
-    {
-      "path": "quality-tests/fix88-live-location-merge.txt",
-      "size": 1943,
-      "sha256": "b1bdfbf48de0fbe1c1e27a7fe7663467235f284f53e7eec14772e118d1d95921"
-    },
-    {
-      "path": "quality-tests/fix88-regression.txt",
-      "size": 2725,
-      "sha256": "3fe29405cf15c46ed6d5a091ea5c79c41039d26cc67e65ad24f0f0e6b6fb7a1c"
-    },
-    {
-      "path": "quality-tests/fix88-smoke76.txt",
-      "size": 512,
-      "sha256": "973aeb596708ea896628be7089dc3e2cb4fd56fb80c8c406573fdf7bbeb2ba81"
-    },
-    {
-      "path": "quality-tests/fix88-smoke87.txt",
-      "size": 360,
-      "sha256": "1adb85c6c7f5b13d987ff9f870b5a6a0546eedbc55fb239f97dbedb977b7b40a"
-    },
-    {
-      "path": "quality-tests/fix88-typescript-syntax.txt",
-      "size": 25,
-      "sha256": "33050d59eb02d3b4c095af32360315ab76d66e6b8973476ad07330b62dc56b60"
-    },
-    {
-      "path": "quality-tests/fix88-web-gesture-results.txt",
-      "size": 851,
-      "sha256": "1cd9a608a802b587fa792c640a742533d5d48bc2be5f61f4843c37543276790f"
-    },
-    {
-      "path": "quality-tests/fix88-web-gesture.cjs",
-      "size": 3175,
-      "sha256": "809e9765190d7c0172114741aaffebff4d067f18b8431614a8027974e98029e6"
-    },
-    {
-      "path": "quality-tests/fix89-kotlin-syntax.txt",
-      "size": 250,
-      "sha256": "abc6f10ad1933e1e02a23b1f4968d68b2c833af458ffbb42a4edd05a65866901"
-    },
-    {
-      "path": "quality-tests/fix89-regression.txt",
-      "size": 2787,
-      "sha256": "ccd6742932768583a7eb99480693f0642c06b9150b4b9b1dab0ae342c065eee8"
-    },
-    {
-      "path": "quality-tests/fix90-compass.txt",
-      "size": 393,
-      "sha256": "fd2ef34f84a3f329307e1f072608385a31ee4e2f35c88318a71b5b01070639c9"
-    },
-    {
-      "path": "quality-tests/fix90-jvm.txt",
-      "size": 446,
-      "sha256": "d5a3c13cc64b6660ac29f23a7b1f7da97e2f5610fc2e05c0278f69835deb9ffe"
-    },
-    {
-      "path": "quality-tests/fix90-regression.txt",
-      "size": 2746,
-      "sha256": "718c28a88cabaa2f00188552a3b7c51b026ee3287fc24c4b15ac18c6fda0f333"
-    },
-    {
-      "path": "quality-tests/fix90-syntax.txt",
-      "size": 150,
-      "sha256": "48c95e8dd8d4ea14ad796ee03769875f50892dfd7a9a828c72063ae8490280b9"
-    },
-    {
-      "path": "quality-tests/fix91-changes.tsv",
-      "size": 1277,
-      "sha256": "379c243f5773d1f6178febb466a38114b4e608dc014a3025496df3b0bbde7dd5"
-    },
-    {
-      "path": "quality-tests/fix91-kotlin-syntax.txt",
-      "size": 808,
-      "sha256": "ce9cb6645390ae0c804134864362d07c5d3800f6428566af9eb3382ed17bd55a"
-    },
-    {
-      "path": "quality-tests/fix91-map-tests.txt",
-      "size": 110,
-      "sha256": "39e7806315594eb84cfc2267c022efae86c51c2a53c0410973a49cd7ac7be485"
-    },
-    {
-      "path": "quality-tests/fix91-panel-jvm.txt",
-      "size": 26,
-      "sha256": "d0e7b9f042fe0be6f4ad5bedffc6de5bf653874444cabbe7603bf56cd70299ea"
-    },
-    {
-      "path": "quality-tests/fix91-regression.txt",
-      "size": 2735,
-      "sha256": "c826fc40364ba63b92e8337855c871e169abb88cf567f26f5f9a9df27b1b5688"
-    },
-    {
-      "path": "quality-tests/fix91-standalone-map-tests.txt",
-      "size": 98,
-      "sha256": "d8ef4cee21874f98bf30204c34cb95775e4df52d46243d11634e647be3b9391e"
-    },
-    {
-      "path": "quality-tests/fix92-camera-jvm.txt",
-      "size": 1038,
-      "sha256": "39bbf10596689683231512e5041f5ac03b8d5b90588142db31107f39c48a50b2"
-    },
-    {
-      "path": "quality-tests/fix92-changes.tsv",
-      "size": 1489,
-      "sha256": "ebca87560370244793c195b29cb7837d0f6178f2a305d1ebee054b7df4305796"
-    },
-    {
-      "path": "quality-tests/fix92-kotlin-syntax.txt",
-      "size": 1169,
-      "sha256": "aff283da1cf4872da6c1f2085f2ea41043c69e7c000db495932598e3506f6932"
-    },
-    {
-      "path": "quality-tests/fix92-map-tests.txt",
-      "size": 110,
-      "sha256": "12fb3d4a07015a617652d3dc0629a443a3c0634adab845f0111ea6bdd4982a13"
-    },
-    {
-      "path": "quality-tests/fix92-regression-jvm.txt",
-      "size": 873,
-      "sha256": "07b9d32f961a15733a4d8b33bfaf3aaf3f6990da6a3cc4f8a2c7d3c2f34b01a0"
-    },
-    {
-      "path": "quality-tests/fix92-regression.txt",
-      "size": 2777,
-      "sha256": "a3020348ca3ded3b22551214aecc2ccf9e625b5b3b7b007150201d937c29c8fc"
-    },
-    {
-      "path": "quality-tests/fix92-standalone-map-tests.txt",
-      "size": 98,
-      "sha256": "16654b626590a03b08bd8b9e743a2002c839af82919e76119e287a59e2980ddc"
-    },
-    {
-      "path": "quality-tests/fix93-changes.tsv",
-      "size": 797,
-      "sha256": "d13e33ca9a8bd80c31b2cbb72a485ad7b7742abb6f2e93f5cb88f56115b6fdc4"
-    },
-    {
-      "path": "quality-tests/fix93-kotlin-syntax.txt",
-      "size": 532,
-      "sha256": "17cfa01a377df653c3783d8bbd43cea3de72b1630c95f19260d95935599acb3f"
-    },
-    {
-      "path": "quality-tests/fix93-regression.txt",
-      "size": 2770,
-      "sha256": "b9759596c2fa5f7cc109509d2df87f2b154fd351f16668d88c50d7cb1995fae7"
-    },
-    {
-      "path": "quality-tests/fix93-route-memory-jvm.txt",
-      "size": 1200,
-      "sha256": "6dbfdf3bc028c7cd1139d652912df0e3afd245991e5cdcf34788484f3b60707b"
-    },
-    {
-      "path": "quality-tests/fix94-changes.tsv",
-      "size": 811,
-      "sha256": "bfcee39597813332401be07399313e23f3f05446b53e40db733e50081028df94"
-    },
-    {
-      "path": "quality-tests/fix94-client-contracts.txt",
-      "size": 98,
-      "sha256": "15be9e29acfb9af509f76be546e214ba2e874086568562b11118d8a499c56aad"
-    },
-    {
-      "path": "quality-tests/fix94-kotlin-syntax.txt",
-      "size": 203,
-      "sha256": "98049faa0ef340a8aa1718566ef3c4e11cd055bd9aaa11a2c71cc11ce4aed7e3"
-    },
-    {
-      "path": "quality-tests/fix94-location-backend-contracts.txt",
-      "size": 98,
-      "sha256": "ad430bcd751b836a91fab4ff65c168e7e4f252c79243c40745308b866b554cb7"
-    },
-    {
-      "path": "quality-tests/fix94-regression.txt",
-      "size": 2770,
-      "sha256": "b4000e511d755df9898d6a9272734a51c320378c06fee70683c0de715d1b21c4"
-    },
-    {
-      "path": "quality-tests/fix95-changes.tsv",
-      "size": 1622,
-      "sha256": "b59ec63abed39528768b09f26670a04fbc8a3b5c99719d71cd4581c711efe713"
-    },
-    {
-      "path": "quality-tests/fix95-results.txt",
-      "size": 4407,
-      "sha256": "412bf88131031c44e12622d4641b674784ec584f569ace47baeecf9be8dd1a85"
-    },
-    {
-      "path": "quality-tests/fix96-changes.tsv",
-      "size": 1170,
-      "sha256": "746638006006a0c447eb015f02425f59a93cd0bfd518413fab0c97021656d6c0"
-    },
-    {
-      "path": "quality-tests/fix96-kotlin-syntax.txt",
-      "size": 206,
-      "sha256": "e85f0cc518e294acf3018d4953374ee4829b7360877cbe3781a4296297b5f4b7"
-    },
-    {
-      "path": "quality-tests/fix96-map-tests.txt",
-      "size": 208,
-      "sha256": "beb258865c9e600336bcb824a09e9c36441611448d1f5c8dd63aa8c69bbafd5d"
-    },
-    {
-      "path": "quality-tests/fix96-root-tests.txt",
-      "size": 3867,
-      "sha256": "12e866b1c2ced47967419212b64724ebe7e1df8e2ae13d3f5695c1ff17dae425"
-    },
-    {
-      "path": "quality-tests/fix97-changes.tsv",
-      "size": 1971,
-      "sha256": "5b875bab41fc5f30c1b5b213de43104bbe03c70f47f7967ccd66abfe6a3dcfd0"
-    },
-    {
-      "path": "quality-tests/fix97-kotlin-syntax.txt",
-      "size": 364,
-      "sha256": "356e74712041108617f8a795d60a8dfb551c63b475bc4a05d68f6b89bcfd4279"
-    },
-    {
-      "path": "quality-tests/fix97-map-tests.txt",
-      "size": 110,
-      "sha256": "56389ff02098438c6c54df3cd744423b4c0d19ba2c5209d00cc1ca7bda26b072"
-    },
-    {
-      "path": "quality-tests/fix97-root-tests.txt",
-      "size": 3947,
-      "sha256": "fc9d8521bc5a062e0900d24f91d6f73df92b27721cb8d0f87dc4875b96fc121e"
-    },
-    {
-      "path": "quality-tests/fix97-standalone-map-tests.txt",
-      "size": 98,
-      "sha256": "bfd113c5e751e6051d74e971f06431e063e6845d4180d3fa85e2d75c68e00f51"
-    },
-    {
-      "path": "quality-tests/gradle-blocker.txt",
-      "size": 194,
-      "sha256": "64c00f275b70f8eb96f6b30a5d4e3c0f4daeb4806dc0071809743ea64b437a71"
-    },
-    {
-      "path": "quality-tests/kotlin-jvm-results.txt",
-      "size": 784,
-      "sha256": "c4687ece942fa25f00ea2b29cc59944bcfc04a96b4d2a2913c351549a026b533"
-    },
-    {
-      "path": "quality-tests/kotlin-syntax.txt",
-      "size": 26,
-      "sha256": "150bdf2b4184c9eb249b8f825242c7deb47c19ce2f1043e4afc471b54f352103"
-    },
-    {
-      "path": "quality-tests/map-tests.txt",
-      "size": 110,
-      "sha256": "d755fce747eef509842973cb30b124ee5806d7f97da2bbc572360d11d51ad23d"
-    },
-    {
-      "path": "quality-tests/patch-comparison.tsv",
-      "size": 11588,
-      "sha256": "3685352c305999b92cb57ea9b6ed1f22516aa5fac866509f82a2bc3f2aeec661"
-    },
-    {
-      "path": "quality-tests/root-existing-failures.txt",
-      "size": 2690,
-      "sha256": "95af33414c4379e72bb46c951351e14dfb04278bb1ed94ba08a5cebddae6e4af"
-    },
-    {
-      "path": "quality-tests/source-changes.txt",
-      "size": 1495,
-      "sha256": "dda7e47a22c735bc182681994e42c28cadcee0b7f252c478b518a60edb4314ad"
-    },
-    {
-      "path": "quality-tests/standalone-map-tests.txt",
-      "size": 98,
-      "sha256": "6faecb9363b754feb1dcb1207e8bd6f1835343fa769ba58cab553c6c51d160a4"
-    },
-    {
-      "path": "tests/driver_duty_rules_smoke.kt",
-      "size": 501,
-      "sha256": "2c1abee9caaed8dc8700a7d0722b2354beab32d0204379189e6afe00e8e87374"
-    },
-    {
-      "path": "tests/driver_gps_quality_smoke.kt",
-      "size": 1667,
-      "sha256": "e9e2543006549609363b8d829ef1fb89be9e2c0598de4b7c179d05123661254e"
-    },
-    {
-      "path": "tests/driver_road_cursor_smoke.kt",
-      "size": 2219,
-      "sha256": "6194d06026b56f4544e650acc6c46b79187ea5da27f559c3f73efd8e5b5f2fb6"
-    },
-    {
-      "path": "tests/test_additional_features_0_3_8_contract.py",
-      "size": 4443,
-      "sha256": "b06652f6cbdde83ca765fad18abbd76ab0df878c88fa5f9bd7d2c710f4151f72"
-    },
-    {
-      "path": "tests/test_android_offline_manager_0316.py",
-      "size": 3434,
-      "sha256": "ddafbbb4038ee2b96be0d15900c06a6c1b4ebc5388a60d091999fa3c3d17d32a"
-    },
-    {
-      "path": "tests/test_client_settings_contract.py",
-      "size": 3360,
-      "sha256": "b46a387e8acbe25dc97016e73c86f860b3ab91a1c25f7f92eb673394b17ff393"
-    },
-    {
-      "path": "tests/test_design_map_0344.py",
-      "size": 2275,
-      "sha256": "8085ebca5621d549cf9cce060832d3e0db3b6c754755248420b13b32df3b9e4e"
-    },
-    {
-      "path": "tests/test_design_system_0_3_14.py",
-      "size": 5855,
-      "sha256": "7823721ef4ca493584f8a949b367784dfa98888ef008fb20d78ba448922a006a"
-    },
-    {
-      "path": "tests/test_driver_settings_money_contract.py",
-      "size": 3078,
-      "sha256": "fe5ebc008d4ff76b630d3a6dc2c2878ebf4d9847adad97ebe4903787afb2768c"
-    },
-    {
-      "path": "tests/test_fix89_unified_mobile_ui.py",
-      "size": 3321,
-      "sha256": "70646932a2ea08070ad45b4a17738dd895bdc0315bc3c49550abb232419ee83b"
-    },
-    {
-      "path": "tests/test_fix94_client_map_contract.py",
-      "size": 3951,
-      "sha256": "c73ce9c5dc7af445673a2976da91afd65f63891381f4d78f70872158aa110f60"
-    },
-    {
-      "path": "tests/test_fix95_stability_contract.py",
-      "size": 2640,
-      "sha256": "0774962eb44bcc8602935b832a3c25ae029bac3fff3f238d757a815c24bed447"
-    },
-    {
-      "path": "tests/test_fix96_visual_contract.py",
-      "size": 3865,
-      "sha256": "7ecb3eb585244ac981689d711578b3f3a28770c6b552597f4b9c77f1d1cabf9d"
-    },
-    {
-      "path": "tests/test_fix97_realistic_world.py",
-      "size": 2888,
-      "sha256": "489fa1d0e243030651ef6be15475f1f1ec55ca8d79486aa11e4a4b3c67923aaf"
-    },
-    {
-      "path": "tests/test_fix98_address_choice.py",
-      "size": 2604,
-      "sha256": "c49cc83e391993c0c4e525d1bf1571e343f27750f8bcb8a74efbea452dca98c7"
-    },
-    {
-      "path": "tests/test_fix99_client_address_icons.py",
-      "size": 2299,
-      "sha256": "7ba2f615cc85c9c31cc7652c7b22d89e7fa02fd0d7322417d7aabcab847db2bf"
-    },
-    {
-      "path": "tests/test_integration_preflight_0341.py",
-      "size": 819,
-      "sha256": "491c35787a495f4d7c06f0bfb329f0979eb4b1e5b1a9bc0331211b44ef190d5a"
-    },
-    {
-      "path": "tests/test_legal_web_ui_contract.py",
-      "size": 810,
-      "sha256": "0e3c60886d7a77ff8f83b9fc79bde0e05f77954d0db0572f835e56fbfb99af72"
-    },
-    {
-      "path": "tests/test_map_labels_0344_fix3.py",
-      "size": 2045,
-      "sha256": "b917bc88209354c843cef262a31fcd94ca7fb3193191f0386c0b3ff4bf229b94"
-    },
-    {
-      "path": "tests/test_offline_navigation_0318.py",
-      "size": 3077,
-      "sha256": "f3dbea237eba1514d84af0676fac7cf9962fd81c26679eba974dc57f7a2bebf5"
-    },
-    {
-      "path": "tests/test_offline_renderer_0317.py",
-      "size": 4717,
-      "sha256": "349ecd17e80471d0c637cf87853111f33a97059fcd4bcfa75e08b4b93e03e181"
-    },
-    {
-      "path": "tests/test_production_0342.py",
-      "size": 2181,
-      "sha256": "53bc0c2940d2e10d80fe9546f667b7d96cb29325c3f819a5a0e7a7cb146da58b"
-    },
-    {
-      "path": "tests/test_release_contracts.py",
-      "size": 2858,
-      "sha256": "febee789e002c3aeea7c30615b1c2e650533525ce4dff9c4bbeaf757fad8ad0b"
-    },
-    {
-      "path": "tests/test_release_preflight.py",
-      "size": 2023,
-      "sha256": "0e2940adc8ce58d4eb095352a58c372821d78e9b09fbb82b61b6a5c57221f452"
-    },
-    {
-      "path": "tests/test_ux_contracts_0_3_13.py",
-      "size": 2996,
-      "sha256": "0f1edec8e0e9bd6b3272f36dde688cf8330aecedd3e874dea1bb95513384749f"
-    },
-    {
-      "path": "tests/test_vector_camera_0319.py",
-      "size": 3293,
-      "sha256": "53673117c73efa4a555af54d166ced1fd698a372f7001ec8c261516d84856be8"
-    },
-    {
-      "path": "tests/test_vps_config.py",
-      "size": 1618,
-      "sha256": "0195bceba6c1f9ad8b4b4a5d158f58f696cd5a41a3f3dbcb29c594b01cc15787"
+      "path": "tools/acceptance_http157.py",
+      "size": 5147,
+      "sha256": "449e5c7ca39d36e8a79a71bd4bddad85d81e6897bcf1ba8dbf6748f1eedb111d"
     },
     {
       "path": "tools/backup_postgres.sh",
       "size": 1384,
       "sha256": "3a3042801e6bf4fa8195009a3740227694c7fba186cf8d2980dad86188bd13df"
-    },
-    {
-      "path": "tools/check_admin_portals.ps1",
-      "size": 1428,
-      "sha256": "3c8b1703cd4221ef552b9bb426a3f37630d098f0462e03d1bfbc7204e9b3f778"
-    },
-    {
-      "path": "tools/check_local_system.ps1",
-      "size": 944,
-      "sha256": "53bcb3422809ce97b93f0b47b7a34833b02a792c7c9552fb9ff4281fc41598b3"
-    },
-    {
-      "path": "tools/ci_smoke.py",
-      "size": 1471,
-      "sha256": "7f3672634a7a48c3099fde5ef6cdd136a138e01ef7de32604aedc83232ec4239"
-    },
-    {
-      "path": "tools/configure_local_ip.ps1",
-      "size": 2226,
-      "sha256": "aae360f2fc25733a73a3b0359bc92704bb1136dca87aed79f11333809e834e8d"
     },
     {
       "path": "tools/deploy_vps.sh",
@@ -3575,34 +1669,14 @@
       "sha256": "de5c445b2c91e6a5fbeeb36264b7f314a047c51405e83c4d9fc989b0393528ed"
     },
     {
-      "path": "tools/fetch_osm_region.ps1",
-      "size": 2072,
-      "sha256": "b605628f9ff35d18fefe10a38447c1b4ec8126ad1648c8d9e1ace96b8535a186"
-    },
-    {
-      "path": "tools/generate_canopy97.py",
-      "size": 2784,
-      "sha256": "d8d43642ec6cd36d6000d8cd278606cb8a2c5d9a1efe5dd27ca4275caf072778"
-    },
-    {
       "path": "tools/healthcheck.sh",
       "size": 1506,
       "sha256": "4d90bc53fd3643f9e749106289610b4827849a1cf503dea54dad38f73125a160"
     },
     {
-      "path": "tools/integration_preflight.py",
-      "size": 3801,
-      "sha256": "4ba89ad5682a493a8a4a783a8668da404fc78bdae5f85108b5fefdc0094d07da"
-    },
-    {
-      "path": "tools/prepare_osrm_region.ps1",
-      "size": 2502,
-      "sha256": "f39b067340b37bcc1f69d8d7c0c2891465adb8f91098bbe0867c6567456d0b2f"
-    },
-    {
       "path": "tools/release_preflight.py",
-      "size": 6570,
-      "sha256": "ff894f8513d240f9138621054ab7d02621c221491d2c610e60bc27b34d84219f"
+      "size": 9467,
+      "sha256": "5f2ee6d3a26966c49f24b57be5b524100a0081fc6fe33966fb40f2c70f6eb4a7"
     },
     {
       "path": "tools/restore_test.sh",
@@ -3610,19 +1684,14 @@
       "sha256": "ae235914d3ed3fc2d86cb2d4db920cfc9ee390514c744c16fd444e36add7d364"
     },
     {
+      "path": "tools/server_preflight.sh",
+      "size": 5305,
+      "sha256": "c69fb3e94db5a0f74814f6f1fe57c7ca69ee80e373facbc148512aaecd7eeb6c"
+    },
+    {
       "path": "tools/setup_vps.sh",
-      "size": 2790,
-      "sha256": "2487334e334a55be19d8d0897923c1d80c348dc398330154a981ed2809542e9e"
-    },
-    {
-      "path": "tools/sync_design_tokens.py",
-      "size": 5541,
-      "sha256": "0c15ec285a539479285c8a311c4e41786ab60b01a1c4ac4bd18c1f4ffe2cb648"
-    },
-    {
-      "path": "tools/verify_fix67.py",
-      "size": 3660,
-      "sha256": "17e4f70217a19fcfb76f0a1dd65e6da38b28496a6a5ddec71e255a95572e35bc"
+      "size": 2684,
+      "sha256": "202b52207c3496fccbeda8187f93214e1a848bb2f042c2d6e46c76aaf935fa59"
     }
   ]
 }

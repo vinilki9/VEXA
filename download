@@ -1,0 +1,61 @@
+# VEXA: never commit real credentials or local development state.
+.env
+.env.*
+!.env.production.example
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+**/local.properties
+**/build/
+**/.gradle/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+*.apk
+*.aab
+*.log
+
+# Regional maps, OSRM graphs and SQLite indices belong to local storage.
+VEXA_MAP/data/**/*.mbtiles
+VEXA_MAP/data/**/*.osrm*
+VEXA_MAP/data/places.sqlite*
+VEXA_MAP/data/**/*.pbf
+# Never commit a local Windows IP override with user-specific addresses.
+# Private database backups
+backups/
+# VEXA MAP 0.3.20 - large source extracts and staged processing outputs.
+VEXA_MAP/data/osm/
+VEXA_MAP/data/builds/
+VEXA_MAP/data/**/*.pending/
+VEXA_MAP/data/**/*.partial
+!.env.wallet-test.example
+.venv/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+node_modules/
+VEXA_MAP/data/**
+!VEXA_MAP/data/**/.gitkeep
+!.env.*.example
+*.mbtiles
+*.osrm*
+__pycache__/
+dist/
+!VEXA_MAP/data/**/
+# Keep only sample env files
+!.env.*.example
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+**/local.properties
+
+# Private isolated test credentials
+.env.test
